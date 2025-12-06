@@ -1,0 +1,152 @@
+[
+  {
+    "question": "Please list the IDs of all the trains that run in the east direction and have less than 4 cars.",
+    "evidence": "less than 4 cars refers to carsNum < 4",
+    "sql": "SELECT T1.id FROM trains AS T1 INNER JOIN ( SELECT train_id, MAX(position) AS carsNum FROM cars GROUP BY train_id ) AS T2 ON T1.id = T2.train_id WHERE T1.direction = 'east' AND T2.carsNum < 4"
+  },
+  {
+    "question": "Please list the directions in which the trains with at least one empty-loaded car run.",
+    "evidence": "at least one empty-loaded car run refers to load_num = 0",
+    "sql": "SELECT T2.direction FROM cars AS T1 INNER JOIN trains AS T2 ON T1.train_id = T2.id WHERE T1.load_num = 0"
+  },
+  {
+    "question": "In which direction does the train with an ellipse-shape car run?",
+    "evidence": "shape = 'ellipse'",
+    "sql": "SELECT T2.direction FROM cars AS T1 INNER JOIN trains AS T2 ON T1.train_id = T2.id WHERE T1.shape = 'ellipse'"
+  },
+  {
+    "question": "Please list the shapes of all the head cars on the trains that run in the east direction.",
+    "evidence": "head cars refers to position = 1;",
+    "sql": "SELECT T1.shape FROM cars AS T1 INNER JOIN trains AS T2 ON T1.train_id = T2.id WHERE T2.direction = 'east' AND T1.position = 1 GROUP BY T1.shape"
+  },
+  {
+    "question": "Among the cars on a train that runs in the east direction, how many of them have a flat roof and a circle load shape?",
+    "evidence": "flat roof refers to roof = 'flat'; load_shape = 'circle'",
+    "sql": "SELECT SUM(CASE WHEN T1.load_shape = 'circle' THEN 1 ELSE 0 END)as count FROM cars AS T1 INNER JOIN trains AS T2 ON T1.train_id = T2.id WHERE T2.direction = 'east' AND T1.roof = 'flat' "
+  },
+  {
+    "question": "Please list the directions in which the trains with 4 short cars run.",
+    "evidence": "short refers to len = 'short'; 4 cars run refers to position = 4",
+    "sql": "SELECT T2.direction FROM cars AS T1 INNER JOIN trains AS T2 ON T1.train_id = T2.id WHERE T1.len = 'short' AND T1.position = 4"
+  },
+  {
+    "question": "What is the average number of cars on trains that run in the east direction?",
+    "evidence": "calculation = DIVIDE(count(id), count(train_id))",
+    "sql": "SELECT CAST(COUNT(T1.id) AS REAL) / COUNT(DISTINCT T1.train_id) FROM cars AS T1 INNER JOIN trains AS T2 ON T1.train_id = T2.id WHERE T2.direction = 'east'"
+  },
+  {
+    "question": "Among the trains running east, how many trains have at least 4 cars?",
+    "evidence": "east is a direction; at least 4 cars refers to carsNum > = 4",
+    "sql": "SELECT SUM(CASE WHEN T1.direction = 'east' THEN 1 ELSE 0 END)as count FROM trains AS T1 INNER JOIN ( SELECT train_id, COUNT(id) AS carsNum FROM cars GROUP BY train_id ) AS T2 ON T1.id = T2.train_id WHERE T2.carsNum >= 4"
+  },
+  {
+    "question": "Which direction do most of the trains with rectangle-shaped second cars run?",
+    "evidence": "most of the trains refers to MAX(count(id)); second cars refers to position = 2",
+    "sql": "SELECT T2.direction FROM cars AS T1 INNER JOIN trains AS T2 ON T1.train_id = T2.id WHERE T1.position = 2 AND T1.shape = 'rectangle' GROUP BY T2.direction ORDER BY COUNT(T2.id) DESC LIMIT 1"
+  },
+  {
+    "question": "Among the trains running west, how many trains have no more than one car with an open roof?",
+    "evidence": "running west refers to direction = 'west'; open roof refers to roof = 'none'",
+    "sql": "SELECT SUM(CASE WHEN T1.direction = 'west' THEN 1 ELSE 0 END)as count FROM trains AS T1 INNER JOIN ( SELECT train_id, COUNT(id) FROM cars WHERE roof = 'none' GROUP BY train_id HAVING COUNT(id) = 1 ) AS T2 ON T1.id = T2.train_id "
+  },
+  {
+    "question": "How many cars running east have double-sided tail cars?",
+    "evidence": "east is an direction; double-sided refers to sides = 'double'; tail refers to carsposition = trailPosi",
+    "sql": "SELECT COUNT(T1.id) FROM trains AS T1 INNER JOIN cars AS T2 ON T1.id = T2.train_id INNER JOIN ( SELECT train_id, MAX(position) AS trailPosi FROM cars GROUP BY train_id ) AS T3 ON T1.id = T3.train_id WHERE T1.direction = 'east' AND T2.position = T3.trailPosi AND T2.sides = 'double'"
+  },
+  {
+    "question": "List all the directions of the trains that have empty cars.",
+    "evidence": "empty cars refers to load_num = 0",
+    "sql": "SELECT T2.direction FROM cars AS T1 INNER JOIN trains AS T2 ON T1.train_id = T2.id WHERE T1.load_num = 0"
+  },
+  {
+    "question": "Among the trains running west, how many trains have three-wheeled, jagged roof cars?",
+    "evidence": "west is an direction; three-wheeled refers to wheels = 3; jagged roof refers to roof = 'jagged'",
+    "sql": "SELECT SUM(CASE WHEN T2.direction = 'west' THEN 1 ELSE 0 END)as count FROM cars AS T1 INNER JOIN trains AS T2 ON T1.train_id = T2.id WHERE T1.wheels = 3 AND T1.roof = 'jagged'"
+  },
+  {
+    "question": "Provide the directions for all the trains that have 2 or less cars.",
+    "evidence": "2 or less cars refers to trailPosi < = 2",
+    "sql": "SELECT T1.direction FROM trains AS T1 INNER JOIN ( SELECT train_id, MAX(position) AS trailPosi FROM cars GROUP BY train_id ) AS T2 ON T1.id = T2.train_id WHERE T2.trailPosi <= 2"
+  },
+  {
+    "question": "What is the percentage of all the trains with at least 4 cars? List the directions of the said trains.",
+    "evidence": "at least 4 cars refers to trailPosi > = 4; calculation = MULTIPLY(DIVIDE(count(trailPosi > = 4 then id), count(id)), 100)",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T2.trailPosi >= 4 THEN T1.id ELSE NULL END) AS REAL) * 100 / COUNT(T1.id) FROM trains AS T1 INNER JOIN ( SELECT train_id, MAX(position) AS trailPosi FROM cars GROUP BY train_id ) AS T2 ON T1.id = T2.train_id UNION ALL SELECT T1.direction FROM trains AS T1 INNER JOIN ( SELECT train_id, MAX(position) AS trailPosi FROM cars t GROUP BY train_id ) AS T2 ON T1.id = T2.train_id AND T2.trailPosi >= 4"
+  },
+  {
+    "question": "How many trains are there that run in the east direction?",
+    "evidence": "east is a direction",
+    "sql": "SELECT COUNT(id) FROM trains WHERE direction = 'east'"
+  },
+  {
+    "question": "How many cars are there on train no.1?",
+    "evidence": "train no.1 refers to train_id = 1",
+    "sql": "SELECT COUNT(id) FROM cars WHERE train_id = 1"
+  },
+  {
+    "question": "What is the shape of the tail car on train no.1?",
+    "evidence": "train no.1 refers to train_id = 1; tail car refers to position = 4",
+    "sql": "SELECT shape FROM cars WHERE train_id = 1 AND position = 4"
+  },
+  {
+    "question": "Please list the IDs of all the trains with at least one car in a non-regular shape.",
+    "evidence": "non-regular shape refers to shape in ('elipse', 'bucket')",
+    "sql": "SELECT train_id FROM cars WHERE shape IN ('elipse', 'bucket') GROUP BY train_id"
+  },
+  {
+    "question": "What are the load shapes of all the short ellipse cars?",
+    "evidence": "short refers to len = 'short'; ellipse cars refers to shape = 'ellipse'",
+    "sql": "SELECT load_shape FROM cars WHERE shape = 'ellipse' AND len = 'short'"
+  },
+  {
+    "question": "What are the ids of the train running east?",
+    "evidence": "east is a direction",
+    "sql": "SELECT id FROM trains WHERE direction = 'east'"
+  },
+  {
+    "question": "How many wheels do the long cars have?",
+    "evidence": "long cars refers to len = 'long'",
+    "sql": "SELECT SUM(wheels) FROM cars WHERE len = 'long'"
+  },
+  {
+    "question": "How many trains running west have double sided cars in 3rd position?",
+    "evidence": "west is a direction; double sided cars refers to sides = 'double'; 3rd position refers to position = 3",
+    "sql": "SELECT COUNT(T.train_id) FROM (SELECT T1.train_id FROM cars AS T1 INNER JOIN trains AS T2 ON T1.train_id = T2.id WHERE T1.position = 3 AND T2.direction = 'west' AND T1.sides = 'double' GROUP BY T1.train_id)as T"
+  },
+  {
+    "question": "How many eastbound trains have rectangular-shaped head cars?",
+    "evidence": "eastbound refers to direction = 'east'; head cars refers to position = 1",
+    "sql": "SELECT COUNT(T.train_id) FROM (SELECT T1.train_id FROM cars AS T1 INNER JOIN trains AS T2 ON T1.train_id = T2.id WHERE T1.position = 1 AND T2.direction = 'east' AND T1.shape = 'rectangle' GROUP BY T1.train_id)as T"
+  },
+  {
+    "question": "Please list the IDs of all the cars on train no.1 that have 2 wheels.",
+    "evidence": "train no.1 refers to train_id = 1; 2 wheels refers to wheels = 2",
+    "sql": "SELECT id FROM cars WHERE train_id = 1 AND wheels = 2"
+  },
+  {
+    "question": "What is the total number of short cars on all the trains that run in the east direction?",
+    "evidence": "short cars refers to len = 'short'",
+    "sql": "SELECT SUM(CASE WHEN T1.len = 'short' then 1 ELSE 0 END)as count FROM cars AS T1 INNER JOIN trains AS T2 ON T1.train_id = T2.id WHERE T2.direction = 'east'"
+  },
+  {
+    "question": "How many cars on a train that runs in the east direction have a flat roof?",
+    "evidence": "flat roof refers to roof = 'flat'",
+    "sql": "SELECT SUM(CASE WHEN T1.roof = 'flat' THEN 1 ELSE 0 END)as count FROM cars AS T1 INNER JOIN trains AS T2 ON T1.train_id = T2.id WHERE T2.direction = 'east'"
+  },
+  {
+    "question": "How many short cars are in the shape of hexagon?",
+    "evidence": "short cars refers to len = 'short'; in the shape of hexagon refers to shape = 'hexagon'",
+    "sql": "SELECT COUNT(id) FROM cars WHERE shape = 'hexagon' AND len = 'short'"
+  },
+  {
+    "question": "How many trains are running west?",
+    "evidence": "west is a direction",
+    "sql": "SELECT COUNT(id) FROM trains WHERE direction = 'west'"
+  },
+  {
+    "question": "Among the trains that run in the east direction, how many of them have at least one car in a non-regular shape?",
+    "evidence": "non-regular shape refers to shape in ('elipse', 'bucket')",
+    "sql": "SELECT SUM(CASE WHEN T1.shape IN ('bucket', 'elipse') THEN 1 ELSE 0 end)as count FROM cars AS T1 INNER JOIN trains AS T2 ON T1.train_id = T2.id WHERE T2.direction = 'east'"
+  }
+]

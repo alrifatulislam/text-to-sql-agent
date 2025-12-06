@@ -1,0 +1,347 @@
+[
+  {
+    "question": "What types of food are served at the 4 top-reviewed restaurants?",
+    "evidence": "top-reviewed refers to review = 4; type of food refers to food_type\n\n",
+    "sql": "SELECT food_type FROM generalinfo WHERE review = ( SELECT MAX(review) FROM generalinfo ) LIMIT 4"
+  },
+  {
+    "question": "List all the cities in Sonoma County.",
+    "evidence": "",
+    "sql": "SELECT city FROM geographic WHERE county = 'sonoma county'"
+  },
+  {
+    "question": "What type of food is there in the restaurants on Adeline Street in Berkeley city?",
+    "evidence": "Adeline Street refers to street_name = 'adeline st'; type of food refers to food_type\n\n",
+    "sql": "SELECT T1.food_type FROM generalinfo AS T1 INNER JOIN location AS T2 ON T1.id_restaurant = T2.id_restaurant WHERE T2.street_name = 'adeline st' AND T2.city = 'berkeley'"
+  },
+  {
+    "question": "In which counties are there A&W Root Beer Restaurants?",
+    "evidence": "A&W Root Beer Restaurant refers to label = 'a & w root beer'",
+    "sql": "SELECT DISTINCT T2.county FROM generalinfo AS T1 INNER JOIN geographic AS T2 ON T1.city = T2.city WHERE T1.label = 'a & w root beer'"
+  },
+  {
+    "question": "Identify all restaurants in Contra Costa County by id.",
+    "evidence": "",
+    "sql": "SELECT T1.id_restaurant FROM location AS T1 INNER JOIN geographic AS T2 ON T1.city = T2.city WHERE T2.county = 'contra costa county'"
+  },
+  {
+    "question": "Identify all the restaurants in Yolo County by their label.",
+    "evidence": "",
+    "sql": "SELECT T1.id_restaurant, T1.label FROM generalinfo AS T1 INNER JOIN geographic AS T2 ON T1.city = T2.city WHERE T2.county = 'yolo county'"
+  },
+  {
+    "question": "On what street in Tuolumne County is Good Heavens restaurant located?",
+    "evidence": "street refers to street_name; Good Heavens restaurant refers to label = 'good heavens'",
+    "sql": "SELECT T1.street_name FROM location AS T1 INNER JOIN generalinfo AS T2 ON T1.id_restaurant = T2.id_restaurant INNER JOIN geographic AS T3 ON T2.city = T3.city WHERE T2.label = 'good heavens' AND T3.county = 'tuolumne county'"
+  },
+  {
+    "question": "Identify all the restaurants in Marin County by their id.",
+    "evidence": "",
+    "sql": "SELECT T1.id_restaurant FROM generalinfo AS T1 INNER JOIN geographic AS T2 ON T1.city = T2.city WHERE T2.county = 'marin county'"
+  },
+  {
+    "question": "Calculate the average rating of reviews for restaurants in Santa Cruz County.",
+    "evidence": "average rating = divide(sum(review where county = 'santa cruz county'), count(id_restaurant where county = 'santa cruz county'))",
+    "sql": "SELECT AVG(T2.review) FROM geographic AS T1 INNER JOIN generalinfo AS T2 ON T1.city = T2.city WHERE T1.county = 'santa cruz county'"
+  },
+  {
+    "question": "What percentage of restaurants in Monterey County have Mexican food?",
+    "evidence": "Mexican food refers to food_type = 'mexican'; percentage = divide(count(id_restaurant where food_type = 'mexican'), count(id_restaurant)) where county = 'monterey county' * 100%",
+    "sql": "SELECT CAST(SUM(IIF(T2.food_type = 'mexican', 1, 0)) AS REAL) * 100 / COUNT(T2.id_restaurant) FROM geographic AS T1 INNER JOIN generalinfo AS T2 ON T1.city = T2.city WHERE T1.county = 'monterey county'"
+  },
+  {
+    "question": "What percentage of streets named 11th Street are in Alameda County?",
+    "evidence": "street named 11th Street refers to street_name = '11th st'; percentage = divide(count(street_name = '11th st' and County = 'alameda county'), count(street_name where County = 'alameda county')) * 100%",
+    "sql": "SELECT CAST(SUM(IIF(T1.street_name = '11th st', 1, 0)) AS REAL) * 100 / COUNT(T1.id_restaurant) FROM location AS T1 INNER JOIN geographic AS T2 ON T1.city = T2.city WHERE T2.County = 'alameda county'"
+  },
+  {
+    "question": "How many American food restaurants are unpopular in Carmel?",
+    "evidence": "American Food Restaurant refers to food_type = 'ameraican'; unpopular refers to min(review); Carmel refers to city = 'Carmel'",
+    "sql": "SELECT COUNT(id_restaurant) FROM generalinfo WHERE food_type = 'american' AND city = 'carmel' AND review = ( SELECT MIN(review) FROM generalinfo WHERE food_type = 'american' AND city = 'carmel' )"
+  },
+  {
+    "question": "Please name any three restaurants that have an unidentified region.",
+    "evidence": "restaurant name refers to label; unidentified region refers to region = 'unknown'",
+    "sql": "SELECT T2.label FROM location AS T1 INNER JOIN generalinfo AS T2 ON T1.id_restaurant = T2.id_restaurant INNER JOIN geographic AS T3 ON T2.city = T3.city WHERE T3.region = 'unknown' LIMIT 3"
+  },
+  {
+    "question": "What is the name of the restaurant that is located in El Dorado County, Lake Tahoe region?",
+    "evidence": "restaurant name refers to label",
+    "sql": "SELECT T2.label FROM geographic AS T1 INNER JOIN generalinfo AS T2 ON T1.city = T2.city WHERE T1.region = 'lake tahoe' AND T1.county = 'el dorado county'"
+  },
+  {
+    "question": "What is the percentage of restaurants in the Bay Area region that scored over 4 for the review rating?",
+    "evidence": "scored over 4 refers to review > 4; percentage = divide(count(id_restaurant where region = 'bay area' and review > 4), count(id_restaurant where region = 'Bay Area')) * 100%",
+    "sql": "SELECT CAST(SUM(IIF(T2.review > 4, 1, 0)) AS REAL) * 100 / COUNT(T2.id_restaurant) FROM geographic AS T1 RIGHT JOIN generalinfo AS T2 ON T1.city = T2.city WHERE T1.region = 'bay area'"
+  },
+  {
+    "question": "Which county is El Cerrito from?",
+    "evidence": "El Cerrito refers to city = 'el cerrito'",
+    "sql": "SELECT county FROM geographic WHERE city = 'el cerrito'"
+  },
+  {
+    "question": "Provide a list of restaurants from Marin county.",
+    "evidence": "restaurant refers to label",
+    "sql": "SELECT T1.label FROM generalinfo AS T1 INNER JOIN geographic AS T2 ON T1.city = T2.city WHERE T2.county = 'marin county'"
+  },
+  {
+    "question": "What is the address of the Peking Duck restaurant?",
+    "evidence": "address refers to street_num, street_name; Peking Duck restaurant refers to label = 'peking duck restaurant'",
+    "sql": "SELECT T2.street_name FROM generalinfo AS T1 INNER JOIN location AS T2 ON T1.id_restaurant = T2.id_restaurant WHERE T1.label = 'peking duck restaurant'"
+  },
+  {
+    "question": "List all the streets with more than 10 restaurants in Alameda county.",
+    "evidence": "street refers to street_name; more than 10 restaurants refers to count(id_restaurant) > 10",
+    "sql": "SELECT T2.street_name FROM geographic AS T1 INNER JOIN location AS T2 ON T1.city = T2.city WHERE T1.county = 'alameda county' GROUP BY T2.street_name HAVING COUNT(T2.id_restaurant) > 10"
+  },
+  {
+    "question": "List all of the restaurant addresses from an unknown region.",
+    "evidence": "restaurant address refers to street_num, street_name; unknown region refers to region = 'unknown'",
+    "sql": "SELECT T2.street_name FROM geographic AS T1 INNER JOIN location AS T2 ON T1.city = T2.city WHERE T1.region = 'unknown'"
+  },
+  {
+    "question": "How many labels of the restaurant have an unknown country?",
+    "evidence": "unknown county refers to county = 'unknown'",
+    "sql": "SELECT COUNT(T1.label) FROM generalinfo AS T1 INNER JOIN geographic AS T2 ON T1.city = T2.city WHERE T2.county = 'unknown'"
+  },
+  {
+    "question": "Find the percentage of restaurant in Napa Valley.",
+    "evidence": "Napa Valley refers to region = 'Napa Valley'; percentage = divide(count(id_restaurant where region = 'Napa Valley'), count(id_restaurant)) * 100%",
+    "sql": "SELECT CAST(SUM(IIF(region = 'Napa Valley', 1, 0)) AS REAL) * 100 / COUNT(region) FROM geographic"
+  },
+  {
+    "question": "Give the review of the restaurant located in Ocean St., Santa Cruz.",
+    "evidence": "Ocean St. refers to street_name = 'ocean st'; Santa Cruz refers to city = 'santa cruz'",
+    "sql": "SELECT T2.review FROM location AS T1 INNER JOIN generalinfo AS T2 ON T1.id_restaurant = T2.id_restaurant WHERE T2.city = 'santa cruz' AND T1.street_name = 'ocean st'"
+  },
+  {
+    "question": "Give the street number of a bar in Oakland with a 2.7 review.",
+    "evidence": "street number refers to street_num; bar refers to food_type = 'bar'; Oakland refers to city = 'oakland'; 2.7 review refers to review = 2.7",
+    "sql": "SELECT T2.street_num FROM generalinfo AS T1 INNER JOIN location AS T2 ON T1.id_restaurant = T2.id_restaurant WHERE T1.review = 2.7 AND T2.city = 'oakland' AND T1.food_type = 'bar'"
+  },
+  {
+    "question": "List the review and label of the restaurants in Mission Blvd., Hayward.",
+    "evidence": "Mission Blvd. refers to street_name = 'mission blvd'; Hayward refers to city = 'hayward'",
+    "sql": "SELECT T2.review, T2.label FROM location AS T1 INNER JOIN generalinfo AS T2 ON T1.id_restaurant = T2.id_restaurant WHERE T2.city = 'hayward' AND T1.street_name = 'mission blvd'"
+  },
+  {
+    "question": "Among all indian restaurants in Castro St., Mountainview, how many of them is about cookhouse in their label?",
+    "evidence": "indian restaurant refers to food_type = 'indian'; Castro St. refers to street_name = 'castro st'; Mountainview refers to city = 'mountainview'; have the word \"Indian\" in label refers to label = 'indian'",
+    "sql": "SELECT COUNT(T1.id_restaurant) FROM location AS T1 INNER JOIN generalinfo AS T2 ON T1.id_restaurant = T2.id_restaurant WHERE T1.street_name = 'castro st' AND T1.city = 'mountain view' AND T2.food_type = 'indian' AND T2.label LIKE '%cookhouse%'"
+  },
+  {
+    "question": "In restaurants with a review of 2, how many restaurants have a street number below 500?",
+    "evidence": "review of 2 refers to review = 2; street number below 500 refers to street_num < 500",
+    "sql": "SELECT COUNT(T1.id_restaurant) FROM location AS T1 INNER JOIN generalinfo AS T2 ON T1.id_restaurant = T2.id_restaurant WHERE T2.review = 2 AND T1.street_num < 500"
+  },
+  {
+    "question": "What is the name of the most popular restaurant serving Asian foods in San Francisco?",
+    "evidence": "the most popular refers to max(review); Asian food refers to food_type = 'asian'; San Francisco refers to city = 'san francisco'",
+    "sql": "SELECT label FROM generalinfo WHERE food_type = 'asian' AND city = 'san francisco' AND review = ( SELECT MAX(review) FROM generalinfo WHERE food_type = 'asian' AND city = 'san francisco' )"
+  },
+  {
+    "question": "In the Bay Area, what is the most common type of food served by restaurants?",
+    "evidence": "the Bay Area refers to region = 'bay area'; the most common type of food refers to max(count(food_type))",
+    "sql": "SELECT T2.food_type FROM geographic AS T1 INNER JOIN generalinfo AS T2 ON T1.city = T2.city WHERE T1.region = 'bay area' GROUP BY T2.food_type ORDER BY COUNT(T2.food_type) DESC LIMIT 1"
+  },
+  {
+    "question": "In which region can you find the highest number of Baskin Robbins restaurants?",
+    "evidence": "the highest number refers to max(count(city)); Baskin Robbins restaurant refers to label = 'baskin robbins'",
+    "sql": "SELECT T2.region AS num FROM generalinfo AS T1 INNER JOIN geographic AS T2 ON T1.city = T2.city WHERE T1.label = 'baskin robbins' GROUP BY T2.region ORDER BY COUNT(T1.city) DESC LIMIT 1"
+  },
+  {
+    "question": "In which counties can you find the restaurant with the highest number of branches?",
+    "evidence": "restaurant refers to label; the highest number of branches refers to max(count(city))",
+    "sql": "SELECT T2.county FROM generalinfo AS T1 INNER JOIN geographic AS T2 ON T1.city = T2.city GROUP BY T2.county ORDER BY COUNT(T1.label) DESC LIMIT 1"
+  },
+  {
+    "question": "Which region has the highest number of restaurants?",
+    "evidence": "the highest number refers to max(count(id_restaurant))",
+    "sql": "SELECT T1.region FROM geographic AS T1 INNER JOIN location AS T2 ON T1.city = T2.city GROUP BY T1.region ORDER BY COUNT(T2.id_restaurant) DESC LIMIT 1"
+  },
+  {
+    "question": "How many restaurants have not obtained a minimum of 3 in their reviews?",
+    "evidence": "have not obtained a minimum of 3 in review refers to review < 3",
+    "sql": "SELECT COUNT(id_restaurant) FROM generalinfo WHERE review < 3"
+  },
+  {
+    "question": "What counties are not in the Bay Area Region?",
+    "evidence": "not in the Bay Area region refers to region ! = 'bay area'",
+    "sql": "SELECT DISTINCT county FROM geographic WHERE region != 'bay area'"
+  },
+  {
+    "question": "List all cities in the Northern California Region.",
+    "evidence": "",
+    "sql": "SELECT city FROM geographic WHERE region = 'northern california'"
+  },
+  {
+    "question": "Indicate street and number of the Adelitas Taqueria Restaurants.",
+    "evidence": "street refers to street_name; number refers to street_num; Adelitas Taqueria Restaurant refers to label = 'adelitas taqueria'",
+    "sql": "SELECT T1.street_name, T1.street_num FROM location AS T1 INNER JOIN generalinfo AS T2 ON T1.id_restaurant = T2.id_restaurant WHERE T2.label = 'adelitas taqueria'"
+  },
+  {
+    "question": "List all counties where there is no Bakers Square Restaurant & Pie Shop.",
+    "evidence": "no Bakers Square Restaurant & Pie Shop refers to label <> 'bakers square restaurant & pie shop'",
+    "sql": "SELECT DISTINCT T2.county FROM generalinfo AS T1 INNER JOIN geographic AS T2 ON T1.city = T2.city WHERE T1.label != 'bakers square restaurant & pie shop'"
+  },
+  {
+    "question": "What is the rating of each restaurant reviews on Atlantic Ave?",
+    "evidence": "Atlantic Ave refers to street_name = 'atlantic ave'; rating refers to review",
+    "sql": "SELECT T1.review FROM generalinfo AS T1 INNER JOIN location AS T2 ON T1.id_restaurant = T2.id_restaurant WHERE T2.street_name = 'atlantic ave'"
+  },
+  {
+    "question": "What restaurant on Drive Street in San Rafael doesn't serve American food?",
+    "evidence": "Drive Street refers to street_name = 'drive'; San Rafael refers to city = 'san rafael'; American food refers to food_type\u00a0<> 'american'",
+    "sql": "SELECT T1.label FROM generalinfo AS T1 INNER JOIN location AS T2 ON T1.id_restaurant = T2.id_restaurant WHERE T2.street_name = 'drive' AND T1.food_type != 'american' AND T2.city = 'san rafael'"
+  },
+  {
+    "question": "On which streets in the city of San Francisco are there restaurants with a review of 1.7?",
+    "evidence": "street refers to street_name; review of 1.7 refers to review = 1.7",
+    "sql": "SELECT T2.street_name FROM generalinfo AS T1 INNER JOIN location AS T2 ON T1.id_restaurant = T2.id_restaurant WHERE T1.city = 'san francisco' AND T1.review = 1.7"
+  },
+  {
+    "question": "Indicate the street numbers where Aux Delices Vietnamese Restaurant are located.",
+    "evidence": "street numbers refers to street_num; Aux Delices Vietnamese Restaurant refers to label = 'aux delices vietnamese restaurant'",
+    "sql": "SELECT DISTINCT T1.street_num FROM location AS T1 INNER JOIN generalinfo AS T2 ON T1.id_restaurant = T2.id_restaurant WHERE T2.label = 'aux delices vietnamese restaurant'"
+  },
+  {
+    "question": "Please list all of the restaurants that serve European food.",
+    "evidence": "restaurant refers to label; European food refers to food_type = 'european'",
+    "sql": "SELECT label FROM generalinfo WHERE food_type = 'european'"
+  },
+  {
+    "question": "What does the one and only 24-hour diner's name?",
+    "evidence": "24-hour diner refers to food_type = '24 hour diner'; diner name refers to label",
+    "sql": "SELECT label FROM generalinfo WHERE food_type = '24 hour diner'"
+  },
+  {
+    "question": "Please list any five cities that have an unidentified county and region.",
+    "evidence": "unidentified county and region refers to county = 'unknown' AND region = 'unknown'",
+    "sql": "SELECT city FROM geographic WHERE county = 'unknown' AND region = 'unknown' LIMIT 5"
+  },
+  {
+    "question": "List every city in San Mateo County.",
+    "evidence": "",
+    "sql": "SELECT city FROM geographic WHERE county = 'san mateo county'"
+  },
+  {
+    "question": "How many restaurants have more than 4 star reviews?",
+    "evidence": "more than 4 star review refers to review > 4",
+    "sql": "SELECT COUNT(id_restaurant) AS cnt FROM generalinfo WHERE review > 4"
+  },
+  {
+    "question": "How many restaurants are on Irving Street?",
+    "evidence": "Irving Street refers to street_name = 'irving'",
+    "sql": "SELECT COUNT(id_restaurant) FROM location WHERE street_name = 'irving'"
+  },
+  {
+    "question": "What are the regions with Greek restaurants?",
+    "evidence": "Greek restaurant refers to food_type = 'greek'",
+    "sql": "SELECT DISTINCT T1.region FROM geographic AS T1 INNER JOIN generalinfo AS T2 ON T1.city = T2.city WHERE T2.food_type = 'greek'"
+  },
+  {
+    "question": "What percentage of restaurants are from the Bay Area?",
+    "evidence": "Bay Area refers to region = 'bay area'; percentage = divide(count(id_restaurant where region = 'bay area'), count(id_restaurant)) * 100%",
+    "sql": "SELECT CAST(SUM(IIF(T1.region = 'bay area', 1, 0)) AS REAL) * 100 / COUNT(T2.id_restaurant) FROM geographic AS T1 INNER JOIN location AS T2 ON T1.city = T2.city"
+  },
+  {
+    "question": "How many cities are located in the Bay Area?",
+    "evidence": "the Bay Area refers to region = 'bay area'",
+    "sql": "SELECT COUNT(city) FROM geographic WHERE region = 'bay area'"
+  },
+  {
+    "question": "How many of the cities are in a Bay Area?",
+    "evidence": "Bay Area refers to region = 'bay area'",
+    "sql": "SELECT COUNT(city) FROM geographic WHERE region = 'bay area'"
+  },
+  {
+    "question": "List down the cities with unknown country.",
+    "evidence": "unknown county refers to county = 'unknown'",
+    "sql": "SELECT city FROM geographic WHERE county = 'unknown'"
+  },
+  {
+    "question": "What is the city located in Bay Area of Santa Clara?",
+    "evidence": "Bay Area refers to region = 'bay area'; Santa Clara refers to county = 'santa clara county'",
+    "sql": "SELECT city FROM geographic WHERE region = 'bay area' AND county = 'santa clara county'"
+  },
+  {
+    "question": "Among the restaurants on street number below 1000, how many of them are in Railroad St.?",
+    "evidence": "street number below 1000 refers to street_num < 1000; Railroad St. refers to street_name = 'railroad'",
+    "sql": "SELECT COUNT(city) FROM location WHERE street_name = 'railroad' AND street_num < 1000"
+  },
+  {
+    "question": "What is the full address of the restaurant named \"Sanuki Restaurant\"?",
+    "evidence": "full address refers to city, street_num, street_name; restaurant named \"Sanuki Restaurant\" refers to label = 'sanuki restaurant'",
+    "sql": "SELECT T2.city, T1.street_num, T1.street_name FROM location AS T1 INNER JOIN generalinfo AS T2 ON T1.id_restaurant = T2.id_restaurant WHERE T2.label = 'sanuki restaurant'"
+  },
+  {
+    "question": "How many cities are there in Monterey?",
+    "evidence": "Monterey refers to region = 'monterey'",
+    "sql": "SELECT COUNT(DISTINCT city) FROM geographic WHERE region = 'monterey'"
+  },
+  {
+    "question": "How many restaurants can you find in Concord?",
+    "evidence": "Concord refers to city = 'concord'",
+    "sql": "SELECT COUNT(id_restaurant) FROM location WHERE city = 'concord'"
+  },
+  {
+    "question": "In which region can you find the top 4 most popular restaurants?",
+    "evidence": "the top 4 most popular restaurant refers to top 4 max(review)",
+    "sql": "SELECT T2.region FROM generalinfo AS T1 INNER JOIN geographic AS T2 ON T1.city = T2.city ORDER BY T1.review DESC LIMIT 4"
+  },
+  {
+    "question": "How many Chinese restaurants are there on 1st st, Livermore?",
+    "evidence": "Chinese restaurant refers to food_type = 'chinese'; 1st st refers to street_name = '1st st'; Livermore refers to city = 'livermore'",
+    "sql": "SELECT COUNT(T1.id_restaurant) FROM generalinfo AS T1 INNER JOIN location AS T2 ON T1.id_restaurant = T2.id_restaurant WHERE T1.city = 'livermore' AND T1.food_type = 'chinese' AND T2.street_name = '1st st'"
+  },
+  {
+    "question": "What is the full address of the most popular restaurant among the diners?",
+    "evidence": "full address refers to street_num, street_name, city; the most popular refers to max(review)",
+    "sql": "SELECT T2.street_name, T2.street_num, T2.city FROM generalinfo AS T1 INNER JOIN location AS T2 ON T1.id_restaurant = T2.id_restaurant ORDER BY T1.review DESC LIMIT 1"
+  },
+  {
+    "question": "What cities are located in Northern California?",
+    "evidence": "Northern California refers to region = 'northern california'",
+    "sql": "SELECT city FROM geographic WHERE region = 'northern california'"
+  },
+  {
+    "question": "Which chicken restaurant has the highest review?",
+    "evidence": "chicken restaurant refers to food_type = 'chicken'; the highest review refers to max(review)",
+    "sql": "SELECT label FROM generalinfo WHERE food_type = 'chicken' ORDER BY review DESC LIMIT 1"
+  },
+  {
+    "question": "List down the restaurant ID of restaurants located in Sunnyvale.",
+    "evidence": "Sunnyvale refers to city = 'sunnyvale'",
+    "sql": "SELECT id_restaurant FROM location WHERE city = 'sunnyvale'"
+  },
+  {
+    "question": "How many Indian restaurants are there in the Los Angeles area?",
+    "evidence": "Indian restaurant refers to food_type = 'indian'; the Los Angeles area refers to region = 'los angeles area'",
+    "sql": "SELECT COUNT(T1.city) FROM geographic AS T1 INNER JOIN generalinfo AS T2 ON T1.city = T2.city WHERE T2.food_type = 'indian' AND T1.region = 'los angeles area'"
+  },
+  {
+    "question": "How many restaurants can we find at number 871 on its street?",
+    "evidence": "number 871 on its street refers to street_num = 871",
+    "sql": "SELECT COUNT(id_restaurant) FROM location WHERE street_num = 871"
+  },
+  {
+    "question": "In which streets of the city of San Francisco are there restaurants that serve seafood?",
+    "evidence": "street refers to street_name; seafood refers to food_type = 'seafood'",
+    "sql": "SELECT T1.street_name FROM location AS T1 INNER JOIN generalinfo AS T2 ON T1.id_restaurant = T2.id_restaurant WHERE T1.city = 'san francisco' AND T2.food_type = 'seafood' AND street_name IS NOT NULL"
+  },
+  {
+    "question": "What is the county and region of Plearn-Thai Cuisine restaurant?",
+    "evidence": "Plearn-Thai Cuisine restaurant refers to label = 'plearn-thai cuisine'",
+    "sql": "SELECT T1.county, T1.region, T2.label FROM geographic AS T1 INNER JOIN generalinfo AS T2 ON T1.city = T2.city WHERE T2.label = 'plearn-thai cuisine'"
+  },
+  {
+    "question": "What is the county of the Sankee restaurant?",
+    "evidence": "Sankee restaurant refers to label = 'sankee'",
+    "sql": "SELECT T2.county FROM generalinfo AS T1 INNER JOIN geographic AS T2 ON T1.city = T2.city WHERE T1.label = 'sankee'"
+  },
+  {
+    "question": "How many types of restaurants are there in the Yosemite and Mono Lake area?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T2.food_type) FROM geographic AS T1 INNER JOIN generalinfo AS T2 ON T1.city = T2.city WHERE T1.region = 'yosemite and mono lake area'"
+  }
+]

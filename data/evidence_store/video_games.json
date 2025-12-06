@@ -1,0 +1,762 @@
+[
+  {
+    "question": "How many more games were sold on game platform ID 50 than on game platform ID 51 in region ID 1?",
+    "evidence": "result = subtract(sum(num_sales where game_platform_id = 50), sum(num_sales where game_platform_id = 51))",
+    "sql": "SELECT (SUM(CASE WHEN T.game_platform_id = 50 THEN T.num_sales ELSE 0 END) - SUM(CASE WHEN T.game_platform_id = 51 THEN T.num_sales ELSE 0 END)) * 100000 AS nums FROM region_sales AS T WHERE T.region_id = 1"
+  },
+  {
+    "question": "Please list all the games that have the same game genre as 3D Lemmings.",
+    "evidence": "game refers to game_name; 3D Lemmings refers to game_name = '3D Lemmings'",
+    "sql": "SELECT T1.game_name FROM game AS T1 WHERE T1.genre_id = ( SELECT T.genre_id FROM game AS T WHERE T.game_name = '3D Lemmings' )"
+  },
+  {
+    "question": "How many action games are there in total?",
+    "evidence": "action game refers to genre_name = 'Action'",
+    "sql": "SELECT COUNT(T1.id) FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id WHERE T2.genre_name = 'Action'"
+  },
+  {
+    "question": "What is the genre of 3D Lemmings?",
+    "evidence": "genre refers to genre_name; 3D Lemmings refers to game_name = '3D Lemmings'",
+    "sql": "SELECT T2.genre_name FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id WHERE T1.game_name = '3D Lemmings'"
+  },
+  {
+    "question": "Who is the publisher of 3D Lemmings?",
+    "evidence": "publisher refers to publisher_name; 3D Lemmings refers to game_name = '3D Lemmings'",
+    "sql": "SELECT T3.publisher_name FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id WHERE T1.game_name = '3D Lemmings'"
+  },
+  {
+    "question": "Please list the names of all the games published by 10TACLE Studios.",
+    "evidence": "name refers to game_name; published by 10TACLE Studios refers to publisher_name = '10TACLE Studios'",
+    "sql": "SELECT T1.game_name FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id WHERE T3.publisher_name = '10TACLE Studios'"
+  },
+  {
+    "question": "Among the games published by 10TACLE Studios, how many of them are puzzles?",
+    "evidence": "published by 10TACLE Studios refers to publisher_name = '10TACLE Studios'; puzzle refers to genre_name = 'Puzzle'",
+    "sql": "SELECT COUNT(T1.id) FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id INNER JOIN genre AS T4 ON T1.genre_id = T4.id WHERE T4.genre_name = 'Puzzle' AND T3.publisher_name = '10TACLE Studios'"
+  },
+  {
+    "question": "Please list the names of all the games published by 10TACLE Studios and are puzzles.",
+    "evidence": "name refers to game_name; published by 10TACLE Studios refers to publisher_name = '10TACLE Studios'; puzzle refers to genre_name = 'Puzzle'",
+    "sql": "SELECT T1.game_name FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id INNER JOIN genre AS T4 ON T1.genre_id = T4.id WHERE T3.publisher_name = '10TACLE Studios' AND T4.genre_name = 'Puzzle'"
+  },
+  {
+    "question": "On which platform was Panzer Tactics released in 2007?",
+    "evidence": "platform refers to platform_name; Panzer Tactics refers to game_name = 'Panzer Tactics'; released in 2007 refers to release_year = 2007",
+    "sql": "SELECT T5.platform_name FROM game_publisher AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id INNER JOIN game AS T3 ON T1.game_id = T3.id INNER JOIN game_platform AS T4 ON T1.id = T4.game_publisher_id INNER JOIN platform AS T5 ON T4.platform_id = T5.id WHERE T3.game_name = 'Panzer Tactics' AND T4.release_year = 2007"
+  },
+  {
+    "question": "Please list the names of the publishers of all the puzzle games.",
+    "evidence": "name of publisher refers to publisher_name; puzzle refers to genre_name = 'Puzzle'",
+    "sql": "SELECT DISTINCT T3.publisher_name FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id INNER JOIN genre AS T4 ON T1.genre_id = T4.id WHERE T4.genre_name = 'Puzzle'"
+  },
+  {
+    "question": "What is the name of the publisher that has published the most puzzle games?",
+    "evidence": "name of publisher refers to publisher_name; puzzle refers to genre_name = 'Puzzle'; the most puzzle games refers to max(count(game_id where genre_name = 'Puzzle'))",
+    "sql": "SELECT T.publisher_name FROM ( SELECT T3.publisher_name, COUNT(DISTINCT T1.id) FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id INNER JOIN genre AS T4 ON T1.genre_id = T4.id WHERE T4.genre_name = 'Puzzle' GROUP BY T3.publisher_name ORDER BY COUNT(DISTINCT T1.id) DESC LIMIT 1 ) t"
+  },
+  {
+    "question": "How many publishers have published more than 3 puzzle games?",
+    "evidence": "puzzle refers to genre_name = 'Puzzle'; more than 3 puzzle games refers to count(game_id where genre_name = 'Puzzle') > 3",
+    "sql": "SELECT COUNT(T.publisher_name) FROM ( SELECT T3.publisher_name, COUNT(DISTINCT T1.id) FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id INNER JOIN genre AS T4 ON T1.genre_id = T4.id WHERE T4.genre_name = 'Puzzle' GROUP BY T3.publisher_name HAVING COUNT(DISTINCT T1.id) > 3 ) t"
+  },
+  {
+    "question": "How many games were sold on the DS platform on average in the 4 different regions?",
+    "evidence": "on the DS platform refers to platform_name = 'DS'; number of games sold on average = divide(sum(multiply(num_sales, 100000)), 4) where platform_name = 'DS'",
+    "sql": "SELECT SUM(T1.num_sales) * 100000 / 4 FROM region_sales AS T1 INNER JOIN game_platform AS T2 ON T1.game_platform_id = T2.id INNER JOIN platform AS T3 ON T2.platform_id = T3.id WHERE T3.platform_name = 'DS'"
+  },
+  {
+    "question": "Show the id of the game platform with the most sales in region 2.",
+    "evidence": "id of the game platform refers to game_platform_id; the most sales refers to max(num_sales); region 2 refers to region_id = '2'",
+    "sql": "SELECT T1.game_platform_id FROM ( SELECT T.game_platform_id, SUM(T.num_sales) FROM region_sales AS T WHERE T.region_id = 2 GROUP BY T.game_platform_id ORDER BY SUM(T.num_sales) DESC LIMIT 1 ) T1"
+  },
+  {
+    "question": "Which genre has the most games? Show its id.",
+    "evidence": "the most games refers to max(game_id); genre id refers to genre_id",
+    "sql": "SELECT genre_id FROM ( SELECT T.genre_id, COUNT(T.id) FROM game AS T GROUP BY T.genre_id ORDER BY COUNT(T.id) DESC LIMIT 1 )"
+  },
+  {
+    "question": "Show the number of games which were released on X360 in 2010.",
+    "evidence": "on X360 refers to platform_name = 'X360'; in 2010 refers to release_year = '2010'",
+    "sql": "SELECT COUNT(DISTINCT T3.game_id) FROM platform AS T1 INNER JOIN game_platform AS T2 ON T1.id = T2.platform_id INNER JOIN game_publisher AS T3 ON T2.game_publisher_id = T3.id WHERE T1.platform_name = 'X360' AND T2.release_year = 2010"
+  },
+  {
+    "question": "State the publisher name of the game \"ModNation Racers\".",
+    "evidence": "game \"ModNation Racers\" refers to game_name = 'ModNation Racers'",
+    "sql": "SELECT T1.publisher_name FROM publisher AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.publisher_id INNER JOIN game AS T3 ON T2.game_id = T3.id WHERE T3.game_name = 'ModNation Racers'"
+  },
+  {
+    "question": "Show the id of game platform which makes the most sales in Japan.",
+    "evidence": "id of game platform refers to game_platform_id; the most sales refers to max(num_sales); in Japan refers to region_name = 'Japan'",
+    "sql": "SELECT T.game_platform_id FROM ( SELECT T2.game_platform_id, MAX(T2.num_sales) FROM region AS T1 INNER JOIN region_sales AS T2 ON T1.id = T2.region_id WHERE T1.region_name = 'Japan' ) t"
+  },
+  {
+    "question": "How many platforms are available for the game Pro Evolution Soccer 2016?",
+    "evidence": "game Pro Evolution Soccer 2016 refers to game_name = 'Pro Evolution Soccer 2016'",
+    "sql": "SELECT COUNT(T2.id) FROM game_platform AS T1 INNER JOIN platform AS T2 ON T1.platform_id = T2.id INNER JOIN game_publisher AS T3 ON T1.game_publisher_id = T3.id INNER JOIN game AS T4 ON T3.game_id = T4.id WHERE T4.game_name = 'Pro Evolution Soccer 2016'"
+  },
+  {
+    "question": "How many games in the database belong to the genre of sports?",
+    "evidence": "the genre of sports refers to genre_name = 'Sports'",
+    "sql": "SELECT COUNT(T1.id) FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id WHERE T2.genre_name = 'Sports'"
+  },
+  {
+    "question": "State the name of the publisher with the most games.",
+    "evidence": "name of publisher refers to publisher_name; the most games refers to max(game_id)",
+    "sql": "SELECT T.publisher_name FROM ( SELECT T2.publisher_name, COUNT(DISTINCT T1.game_id) FROM game_publisher AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id GROUP BY T2.publisher_name ORDER BY COUNT(DISTINCT T1.game_id) DESC LIMIT 1 ) t"
+  },
+  {
+    "question": "How many more sports games than simulation games?",
+    "evidence": "sports game refers to genre_name = 'Sports'; simulation game refers to genre_name = 'Simulation'; how many more = subtract(sum(game_id where genre_name = 'Sports'), sum(game_id where genre_name = 'Simulation'))",
+    "sql": "SELECT COUNT(CASE WHEN T1.genre_name = 'Sports' THEN T2.id ELSE NULL END) - COUNT(CASE WHEN T1.genre_name = 'Simulation' THEN T2.id ELSE NULL END) FROM genre AS T1 INNER JOIN game AS T2 ON T1.id = T2.genre_id"
+  },
+  {
+    "question": "Tell the genre of the game \"Resident Evil: Revelations\".",
+    "evidence": "genre refers to genre_name; game \"Resident Evil: Revelations\" refers to game_name = 'Resident Evil: Revelations'",
+    "sql": "SELECT T2.genre_name FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id WHERE T1.game_name = 'Resident Evil: Revelations'"
+  },
+  {
+    "question": "How many sales does game platform id 3871 make in Europe?",
+    "evidence": "number of sales = multiply(num_sales, 100000); in Europe refers to region_name = 'Europe'",
+    "sql": "SELECT T2.num_sales * 100000 FROM region AS T1 INNER JOIN region_sales AS T2 ON T1.id = T2.region_id WHERE T1.region_name = 'Europe' AND T2.game_platform_id = 3871"
+  },
+  {
+    "question": "Give the number of games which were published by Ascaron Entertainment GmbH.",
+    "evidence": "published by Ascaron Entertainment GmbH refers to publisher_name = 'Ascaron Entertainment GmbH'",
+    "sql": "SELECT COUNT(T2.game_id) FROM publisher AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.publisher_id WHERE T1.publisher_name = 'Ascaron Entertainment GmbH'"
+  },
+  {
+    "question": "Show the name of the earliest platform in the database.",
+    "evidence": "the earliest refers to min(release_year); name of platform refers to platform_name",
+    "sql": "SELECT T2.platform_name FROM game_platform AS T1 INNER JOIN platform AS T2 ON T1.platform_id = T2.id ORDER BY T1.release_year ASC LIMIT 1"
+  },
+  {
+    "question": "How many games did Electronic Arts publish?",
+    "evidence": "Electronic Arts refers to publisher_name = 'Electronic Arts'",
+    "sql": "SELECT COUNT(DISTINCT T2.game_id) FROM publisher AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.publisher_id WHERE T1.publisher_name = 'Electronic Arts'"
+  },
+  {
+    "question": "What is the genre of the Advent Rising game?",
+    "evidence": "genre refers to genre_name; Advent Rising game refers to game_name = 'Advent Rising'",
+    "sql": "SELECT T2.genre_name FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id WHERE T1.game_name = 'Advent Rising'"
+  },
+  {
+    "question": "How many role-playing games did Microsoft Game Studios publish?",
+    "evidence": "role-playing game refers to genre_name = 'Role-Playing'; Microsoft Game Studios refers to publisher_name = 'Microsoft Game Studios'",
+    "sql": "SELECT COUNT(T3.id) FROM publisher AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.publisher_id INNER JOIN game AS T3 ON T2.game_id = T3.id INNER JOIN genre AS T4 ON T3.genre_id = T4.id WHERE T4.genre_name = 'Role-Playing' AND T1.publisher_name = 'Microsoft Game Studios'"
+  },
+  {
+    "question": "Which publisher published the most games?",
+    "evidence": "publisher refers to publisher_name; the most games refers to max(count(publisher_id))",
+    "sql": "SELECT T.publisher_name FROM ( SELECT T2.publisher_name, COUNT(DISTINCT T1.game_id) FROM game_publisher AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id GROUP BY T2.publisher_name ORDER BY COUNT(DISTINCT T1.game_id) DESC LIMIT 1 ) t"
+  },
+  {
+    "question": "In 2004, what are the names of the platforms where Codemasters publish its games?",
+    "evidence": "name of platform refers to platform_name; Codemasters refers to publisher_name = 'Codemasters'; in 2004 refers to release_year = 2004",
+    "sql": "SELECT T4.platform_name FROM publisher AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.publisher_id INNER JOIN game_platform AS T3 ON T2.id = T3.game_publisher_id INNER JOIN platform AS T4 ON T3.platform_id = T4.id WHERE T3.release_year = 2004 AND T1.publisher_name = 'Codemasters'"
+  },
+  {
+    "question": "How many publishers in Japan released a game on X360 in 2011?",
+    "evidence": "in Japan refers to region_name = 'Japan'; on X360 refers to platform_name = 'X360'; in 2011 refers to release_year = 2011",
+    "sql": "SELECT COUNT(T3.game_publisher_id) FROM region AS T1 INNER JOIN region_sales AS T2 ON T1.id = T2.region_id INNER JOIN game_platform AS T3 ON T2.game_platform_id = T3.id INNER JOIN platform AS T4 ON T3.platform_id = T4.id WHERE T4.platform_name = 'X360' AND T3.release_year = 2011 AND T1.region_name = 'Japan'"
+  },
+  {
+    "question": "Which year has the most number of PC games releases?",
+    "evidence": "year refers to release_year; the most number of releases refers to max(count(game_id))",
+    "sql": "SELECT T.release_year FROM ( SELECT T2.release_year, COUNT(DISTINCT T3.game_id) FROM platform AS T1 INNER JOIN game_platform AS T2 ON T1.id = T2.platform_id INNER JOIN game_publisher AS T3 ON T2.game_publisher_id = T3.id WHERE T1.platform_name = 'PC' GROUP BY T2.release_year ORDER BY COUNT(DISTINCT T3.game_id) DESC LIMIT 1 ) t"
+  },
+  {
+    "question": "List the names of all the publishers who published one game only.",
+    "evidence": "name of publisher refers to publisher_name; published one game only refers to count(publisher_id) = 1",
+    "sql": "SELECT T.publisher_name FROM ( SELECT T2.publisher_name, COUNT(DISTINCT T1.game_id) FROM game_publisher AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id GROUP BY T2.publisher_name HAVING COUNT(DISTINCT T1.game_id) = 1 ) t"
+  },
+  {
+    "question": "What are the names of the games that were published by 505 Games?",
+    "evidence": "name of game refers to game_name; published by 505 Games refers to publisher_name = '505 Games'",
+    "sql": "SELECT T3.game_name FROM publisher AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.publisher_id INNER JOIN game AS T3 ON T2.game_id = T3.id WHERE T1.publisher_name = '505 Games'"
+  },
+  {
+    "question": "List down the names of platform where the games released in 2016 can be played on.",
+    "evidence": "name of platform refers to platform_name; released in 2016 refers to release_year = 2016",
+    "sql": "SELECT DISTINCT T1.platform_name FROM platform AS T1 INNER JOIN game_platform AS T2 ON T1.id = T2.platform_id WHERE T2.release_year = 2016"
+  },
+  {
+    "question": "When was the game titled 3DS Classic Collection released?",
+    "evidence": "when refers to release_year; the game titled 3DS Classic Collection refers to game_name = '3DS Classic Collection'",
+    "sql": "SELECT T1.release_year FROM game_platform AS T1 INNER JOIN game_publisher AS T2 ON T1.game_publisher_id = T2.id INNER JOIN game AS T3 ON T2.game_id = T3.id WHERE T3.game_name = '3DS Classic Collection'"
+  },
+  {
+    "question": "What is the average number of sales in Japan?",
+    "evidence": "in Japan refers to region_name = 'Japan'; average number of sales = multiply(avg(num_sales), 100000) where region_name = 'Japan'",
+    "sql": "SELECT AVG(T2.num_sales) * 100000 AS avg_japan FROM region AS T1 INNER JOIN region_sales AS T2 ON T1.id = T2.region_id WHERE T1.region_name = 'Japan'"
+  },
+  {
+    "question": "List down the name of games published by 3DO.",
+    "evidence": "name of game refers to game_name; published by 3DO refers to publisher_name = '3DO'",
+    "sql": "SELECT T1.game_name FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id WHERE T3.publisher_name = '3DO'"
+  },
+  {
+    "question": "How many role-playing games are there?",
+    "evidence": "role-playing game refers to genre_name = 'Role-Playing'",
+    "sql": "SELECT COUNT(T1.id) FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id WHERE T2.genre_name = 'Role-Playing'"
+  },
+  {
+    "question": "List the region name where games reached 300000 sales and above.",
+    "evidence": "reached 300000 sales and above refers to num_sales > 3",
+    "sql": "SELECT DISTINCT T1.region_name FROM region AS T1 INNER JOIN region_sales AS T2 ON T1.id = T2.region_id WHERE T2.num_sales * 100000 > 300000"
+  },
+  {
+    "question": "Which company published the game with the most sales in North America?",
+    "evidence": "company refers to publisher_name; the most sales refers to max(num_sales); in North America refers to region_name = 'North America'",
+    "sql": "SELECT T.publisher_name FROM ( SELECT T5.publisher_name, SUM(T2.num_sales) * 100000 FROM region AS T1 INNER JOIN region_sales AS T2 ON T1.id = T2.region_id INNER JOIN game_platform AS T3 ON T2.game_platform_id = T3.id INNER JOIN game_publisher AS T4 ON T3.game_publisher_id = T4.id INNER JOIN publisher AS T5 ON T4.publisher_id = T5.id WHERE T1.region_name = 'North America' GROUP BY T5.publisher_name ORDER BY SUM(T2.num_sales) * 100000 DESC LIMIT 1 ) t"
+  },
+  {
+    "question": "Among the games released in 2004, what is the percentage of games on PSP?",
+    "evidence": "in 2004 refers to release_year = 2004; on PSP refers to platform_name = 'PSP'; percentage = divide(sum(platform_id where platform_name = 'PSP'), count(platform_id)) * 100% where release_year = 2004",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T1.platform_name = 'PSP' THEN T3.game_id ELSE NULL END) AS REAL) * 100 / COUNT(T3.game_id) FROM platform AS T1 INNER JOIN game_platform AS T2 ON T1.id = T2.platform_id INNER JOIN game_publisher AS T3 ON T2.game_publisher_id = T3.id WHERE T2.release_year = 2004"
+  },
+  {
+    "question": "Provide the ID of 1C Company.",
+    "evidence": "ID refers to publisher.id; 1C Company refers to publisher_name = '1C Company'",
+    "sql": "SELECT T.id FROM publisher AS T WHERE T.publisher_name = '1C Company'"
+  },
+  {
+    "question": "How many games are puzzle genre?",
+    "evidence": "puzzle genre refers to genre_name = 'Puzzle'",
+    "sql": "SELECT COUNT(T1.id) FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id WHERE T2.genre_name = 'Puzzle'"
+  },
+  {
+    "question": "How many games were published by Acclaim Entertainment?",
+    "evidence": "published by Acclaim Entertainment refers to publisher_name = 'Acclaim Entertainment'",
+    "sql": "SELECT COUNT(DISTINCT T1.game_id) FROM game_publisher AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id WHERE T2.publisher_name = 'Acclaim Entertainment'"
+  },
+  {
+    "question": "Name the publisher of the Chronicles of the Sword game.",
+    "evidence": "publisher refers to publisher_name; the Chronicles of the Sword game refers to game_name = 'Chronicles of the Sword'",
+    "sql": "SELECT T3.publisher_name FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id WHERE T1.game_name = 'Chronicles of the Sword'"
+  },
+  {
+    "question": "Provide the ID of the most popular platform in Europe.",
+    "evidence": "ID refers to game_platform_id; the most popular refers to max(num_sales); in Europe refers to region_name = 'Europe'",
+    "sql": "SELECT T.game_platform_id FROM ( SELECT T1.game_platform_id, SUM(T1.num_sales) FROM region_sales AS T1 INNER JOIN region AS T2 ON T1.region_id = T2.id WHERE T2.region_name = 'Europe' GROUP BY T1.game_platform_id ORDER BY SUM(T1.num_sales) DESC LIMIT 1 ) t"
+  },
+  {
+    "question": "Name the game released in 2011.",
+    "evidence": "game refers to game_name; released in 2011 refers to release_year = 2011",
+    "sql": "SELECT T3.game_name FROM game_platform AS T1 INNER JOIN game_publisher AS T2 ON T1.game_publisher_id = T2.id INNER JOIN game AS T3 ON T2.game_id = T3.id WHERE T1.release_year = 2011"
+  },
+  {
+    "question": "Mention the genre of the 2Xtreme.",
+    "evidence": "genre refers to genre_name; the 2Xtreme game refers to game_name = '2Xtreme'",
+    "sql": "SELECT T2.id FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id WHERE T1.game_name = '2Xtreme'"
+  },
+  {
+    "question": "Provide the platform where the Panzer Tactics can be played.",
+    "evidence": "platform refers to platform_name; the Panzer Tactics is a game name.",
+    "sql": "SELECT T4.platform_name FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN game_platform AS T3 ON T2.id = T3.game_publisher_id INNER JOIN platform AS T4 ON T3.platform_id = T4.id WHERE T1.game_name = 'Panzer Tactics'"
+  },
+  {
+    "question": "Calculate how many percent of sales in North America is higher than the average sale per region for platform ID 9577.",
+    "evidence": "in North America refers to region_name = 'North America'; platform ID 9577 refers to game_platform_id = 9577; percent = divide(subtract(num_sales where region_name = 'North America' and game_platform_id = 9577, avg(num_sales)), avg(num_sales)) * 100%",
+    "sql": "SELECT (SUM(CASE WHEN T2.region_name = 'North America' THEN T1.num_sales ELSE 0 END) - AVG(T1.num_sales)) * 100.0 / AVG(T1.num_sales) FROM region_sales AS T1 INNER JOIN region AS T2 ON T1.region_id = T2.id WHERE T1.game_platform_id = 9577"
+  },
+  {
+    "question": "Which is the publisher for the game \"Prism: Light the Way\"?",
+    "evidence": "publisher refers to publisher_name; game \"Prism: Light the Way\" refers to game_name = 'Prism: Light the Way'",
+    "sql": "SELECT T1.publisher_name FROM publisher AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.publisher_id INNER JOIN game AS T3 ON T2.game_id = T3.id WHERE T3.game_name = 'Prism: Light the Way'"
+  },
+  {
+    "question": "What are the games that were released in 2006?",
+    "evidence": "game refers to game_name; released in 2006 refers to release_year = 2006",
+    "sql": "SELECT T3.game_name FROM game_platform AS T1 INNER JOIN game_publisher AS T2 ON T1.game_publisher_id = T2.id INNER JOIN game AS T3 ON T2.game_id = T3.id WHERE T1.release_year = 2006"
+  },
+  {
+    "question": "What is the genre of the game \"Mario vs. Donkey Kong\"?",
+    "evidence": "genre refers to genre_name; game \"Mario vs. Donkey Kong\" refers to game_name = 'Mario vs. Donkey Kong'",
+    "sql": "SELECT T1.genre_name FROM genre AS T1 INNER JOIN game AS T2 ON T1.id = T2.genre_id WHERE T2.game_name = 'Mario vs. Donkey Kong'"
+  },
+  {
+    "question": "List all the platform games.",
+    "evidence": "platform game refers to genre_name = 'Platform'; game refers to game_name",
+    "sql": "SELECT T2.game_name FROM genre AS T1 INNER JOIN game AS T2 ON T1.id = T2.genre_id WHERE T1.genre_name = 'Platform'"
+  },
+  {
+    "question": "List the games from the publisher \"Activision\".",
+    "evidence": "games refers to game_name; \"Activision\" refers to publisher_name = 'Activision';",
+    "sql": "SELECT T3.game_name FROM publisher AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.publisher_id INNER JOIN game AS T3 ON T2.game_id = T3.id WHERE T1.publisher_name = 'Activision'"
+  },
+  {
+    "question": "How many different publishers have published a game that starts with \"Marvel\"?",
+    "evidence": "game that starts with \"Marvel\" refers to game_name LIKE 'Marvel%';",
+    "sql": "SELECT COUNT(DISTINCT T1.publisher_id) FROM game_publisher AS T1 INNER JOIN game AS T2 ON T1.game_id = T2.id WHERE T2.game_name LIKE 'Marvel%'"
+  },
+  {
+    "question": "What percentage of games are sports?",
+    "evidence": "percentage = MULTIPLY(DIVIDE(SUM(genre_name = 'sport'), COUNT(game_name)), 100.0); sports refers to genre_name = 'sport';",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T1.genre_name = 'Sports' THEN T2.id ELSE NULL END) AS REAL) * 100 / COUNT(T2.id) FROM genre AS T1 INNER JOIN game AS T2 ON T1.id = T2.genre_id"
+  },
+  {
+    "question": "How many publishers published the Minecraft game?",
+    "evidence": "Minecraft refers to game_name = 'Minecraft';",
+    "sql": "SELECT COUNT(T2.publisher_id) FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id WHERE T1.game_name = 'Minecraft'"
+  },
+  {
+    "question": "Which publisher has published the most number of Action games?",
+    "evidence": "which publisher refers to publisher_name; publisher that has published the most number of Action games refers to MAX(COUNT(publisher_name)) WHERE genre_name = 'Action'; Action games refers to game_name WHERE genre_name = 'Action';",
+    "sql": "SELECT T.publisher_name FROM ( SELECT T4.publisher_name, COUNT(DISTINCT T2.id) FROM genre AS T1 INNER JOIN game AS T2 ON T1.id = T2.genre_id INNER JOIN game_publisher AS T3 ON T2.id = T3.game_id INNER JOIN publisher AS T4 ON T3.publisher_id = T4.id WHERE T1.genre_name = 'Action' GROUP BY T4.publisher_name ORDER BY COUNT(DISTINCT T2.id) DESC LIMIT 1 ) t"
+  },
+  {
+    "question": "How many Sports games did Nintendo publish?",
+    "evidence": "Sports games refers to game_name WHERE genre_name = 'Sports'; Nintendo refers to publisher_name = 'Nintendo';",
+    "sql": "SELECT COUNT(T3.id) FROM publisher AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.publisher_id INNER JOIN game AS T3 ON T2.game_id = T3.id INNER JOIN genre AS T4 ON T3.genre_id = T4.id WHERE T4.genre_name = 'Sports' AND T1.publisher_name = 'Nintendo'"
+  },
+  {
+    "question": "What are the names of the games published by American Softworks?",
+    "evidence": "names of the games refers to game_name; American Softworks refers to publisher_name = 'American Softworks';",
+    "sql": "SELECT T3.game_name FROM publisher AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.publisher_id INNER JOIN game AS T3 ON T2.game_id = T3.id WHERE T1.publisher_name = 'American Softworks'"
+  },
+  {
+    "question": "How many strategy games are there?",
+    "evidence": "strategy games refers game_name WHERE genre_name = 'Strategy';",
+    "sql": "SELECT COUNT(CASE WHEN T1.genre_name = 'Strategy' THEN T2.id ELSE NULL END) FROM genre AS T1 INNER JOIN game AS T2 ON T1.id = T2.genre_id"
+  },
+  {
+    "question": "Which publisher published Overwatch?",
+    "evidence": "which publisher refers to publisher_name; Overwatch refers to game_name = 'Overwatch';",
+    "sql": "SELECT T3.publisher_name FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id WHERE T1.game_name = 'Overwatch'"
+  },
+  {
+    "question": "What is the name of the genre with the most number of video games?",
+    "evidence": "name of the genre refers to genre_name; genre with the most number of video games refers to MAX(COUNT(genre_name));",
+    "sql": "SELECT T2.genre_name FROM game AS T1 INNER JOIN genre AS T2 ON T2.id = T1.genre_id GROUP BY T2.genre_name ORDER BY COUNT(T1.genre_id) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the number of games sold in Europe for game platform ID 26?",
+    "evidence": "total number of games sold = MULTIPLY(num_sales, 100000); Europe refers to region_name = 'Europe';",
+    "sql": "SELECT T2.num_sales * 100000 AS nums_eur FROM region AS T1 INNER JOIN region_sales AS T2 ON T1.id = T2.region_id WHERE T2.game_platform_id = 26 AND T1.region_name = 'Europe'"
+  },
+  {
+    "question": "What are the three largest numbers of games sold?",
+    "evidence": "3 largest numbers of games sold refers to game_name where MAX(num_sales) LIMIT 3;",
+    "sql": "SELECT T.game_platform_id, SUM(T.num_sales) * 100000 FROM region_sales AS T GROUP BY game_platform_id ORDER BY SUM(T.num_sales) * 100000 DESC LIMIT 3"
+  },
+  {
+    "question": "Indicate the name of all adventure games.",
+    "evidence": "name of games refers to game_name; adventure games refers to game_name WHERE genre_name = 'Adventure';",
+    "sql": "SELECT T2.game_name FROM genre AS T1 INNER JOIN game AS T2 ON T1.id = T2.genre_id WHERE T1.genre_name = 'Adventure'"
+  },
+  {
+    "question": "List the name of all games published by 'Pioneer LDC'.",
+    "evidence": "name of games refers to game_name; 'Pioneer LDC' refers to publisher_name = 'Pioneer LDC';",
+    "sql": "SELECT T3.game_name FROM publisher AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.publisher_id INNER JOIN game AS T3 ON T2.game_id = T3.id WHERE T1.publisher_name = 'Pioneer LDC'"
+  },
+  {
+    "question": "Indicate the name of all the games published for the 'SCD' platform.",
+    "evidence": "name of games refers to game_name;\u00a0 'SCD' platform refers to platform_name = 'SCD';",
+    "sql": "SELECT T1.game_name FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN game_platform AS T3 ON T2.id = T3.game_publisher_id INNER JOIN platform AS T4 ON T3.platform_id = T4.id WHERE T4.platform_name = 'SCD'"
+  },
+  {
+    "question": "List the name of all games published in Japan.",
+    "evidence": "name of games refers to game_name; Japan refers to region_name = 'Japan';",
+    "sql": "SELECT T1.game_name FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN game_platform AS T3 ON T2.id = T3.game_publisher_id INNER JOIN region_sales AS T4 ON T3.id = T4.game_platform_id INNER JOIN region AS T5 ON T4.region_id = T5.id WHERE T5.region_name = 'Japan'"
+  },
+  {
+    "question": "What genres are the games published by 'Agatsuma Entertainment'?",
+    "evidence": "genres refers to genre_name; 'Agatsuma Entertainment' refers to publisher_name = 'Agatsuma Entertainment';",
+    "sql": "SELECT T4.genre_name FROM publisher AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.publisher_id INNER JOIN game AS T3 ON T2.game_id = T3.id INNER JOIN genre AS T4 ON T3.genre_id = T4.id WHERE T1.publisher_name = 'Agatsuma Entertainment'"
+  },
+  {
+    "question": "How many games are not of the genres 'Role-Playing', 'Shooter' and 'Simulation'?",
+    "evidence": "not of the genres 'Role-Playing', 'Shooter' and 'Simulation' refers to genre_name NOT IN ('Role-Playing', 'Shooter', 'Simulation');",
+    "sql": "SELECT COUNT(T2.id) FROM genre AS T1 INNER JOIN game AS T2 ON T1.id = T2.genre_id WHERE T1.genre_name NOT IN ('Role-Playing', 'Shooter', 'Simulation')"
+  },
+  {
+    "question": "Which publisher has published the most games in the 'Puzzle' genre?",
+    "evidence": "which publisher refers to publisher_name; publisher that has published the most games refers to MAX(COUNT(publisher_name)); puzzle genre refers to genre_name = 'Puzzle';",
+    "sql": "SELECT T.publisher_name FROM ( SELECT T1.publisher_name, COUNT(T3.id) FROM publisher AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.publisher_id INNER JOIN game AS T3 ON T2.game_id = T3.id INNER JOIN genre AS T4 ON T3.genre_id = T4.id WHERE T4.genre_name = 'Puzzle' GROUP BY T1.publisher_name ORDER BY COUNT(T3.id) DESC LIMIT 1 ) t"
+  },
+  {
+    "question": "Which publisher has published the game 'Pachi-Slot Kanzen Kouryaku 3: Universal Koushiki Gaido Volume 3'?",
+    "evidence": "which publisher refers to publisher_name; 'Pachi-Slot Kanzen Kouryaku 3: Universal Koushiki Gaido Volume 3' refers to game_name = 'Pachi-Slot Kanzen Kouryaku 3: Universal Koushiki Gaido Volume 3';",
+    "sql": "SELECT T1.publisher_name FROM publisher AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.publisher_id INNER JOIN game AS T3 ON T2.game_id = T3.id WHERE T3.game_name = 'Pachi-Slot Kanzen Kouryaku 3: Universal Koushiki Gaido Volume 3'"
+  },
+  {
+    "question": "In which regions has the game 'Pengo' been sold?",
+    "evidence": "which regions refers to region_name; 'Pengo' refers to game_name = 'Pengo';",
+    "sql": "SELECT T5.region_name FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN game_platform AS T3 ON T2.id = T3.game_publisher_id INNER JOIN region_sales AS T4 ON T3.id = T4.game_platform_id INNER JOIN region AS T5 ON T4.region_id = T5.id WHERE T1.game_name = 'Pengo'"
+  },
+  {
+    "question": "List by name all the games released in the year 2010.",
+    "evidence": "name of the games refers to game_name; released in the year 2010 refers to release_year = 2010;",
+    "sql": "SELECT T1.game_name FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN game_platform AS T3 ON T2.id = T3.game_publisher_id WHERE T3.release_year = '2010'"
+  },
+  {
+    "question": "Calculate the average game sales for the PS2 platform.",
+    "evidence": "average = AVG(MULTIPLY(num_sales), 100000); PS2 refers to platform_name = 'PS2';",
+    "sql": "SELECT SUM(T3.num_sales * 100000) / COUNT(T1.id) FROM platform AS T1 INNER JOIN game_platform AS T2 ON T1.id = T2.platform_id INNER JOIN region_sales AS T3 ON T2.id = T3.game_platform_id WHERE T1.platform_name = 'PS2'"
+  },
+  {
+    "question": "Who is the publisher of the game 2002 FIFA World Cup?",
+    "evidence": "who is the publisher refers to publisher_name; 2002 FIFA World Cup refers to game_name = '2002 FIFA World Cup';",
+    "sql": "SELECT T2.publisher_name FROM game_publisher AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id INNER JOIN game AS T3 ON T1.game_id = T3.id WHERE T3.game_name = '2002 FIFA World Cup'"
+  },
+  {
+    "question": "What genre is the game 2010 FIFA World Cup South Africa?",
+    "evidence": "genre refers to genre_name; 2010 FIFA World Cup South Africa refers to game_name = '2010 FIFA World Cup South Africa';",
+    "sql": "SELECT T2.genre_name FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id WHERE T1.game_name = '2010 FIFA World Cup South Africa'"
+  },
+  {
+    "question": "Which region has the highest number of games sold on all platforms?",
+    "evidence": "which region refers to region_name; highest number of games sold on all platforms refers to MAX(SUM(num_sales));",
+    "sql": "SELECT T.region_name FROM ( SELECT T2.region_name, SUM(T1.num_sales) FROM region_sales AS T1 INNER JOIN region AS T2 ON T1.region_id = T2.id INNER JOIN game_platform AS T3 ON T1.game_platform_id = T3.id INNER JOIN platform AS T4 ON T3.platform_id = T4.id GROUP BY T4.platform_name ORDER BY SUM(T1.num_sales) DESC LIMIT 1 ) t"
+  },
+  {
+    "question": "What are the names of games that were released in 2007?",
+    "evidence": "names of games refers to game_name; released in 2007 refers to release_year = 2007;",
+    "sql": "SELECT T3.game_name FROM game_platform AS T1 INNER JOIN game_publisher AS T2 ON T1.game_publisher_id = T2.id INNER JOIN game AS T3 ON T2.game_id = T3.id WHERE T1.release_year = 2007"
+  },
+  {
+    "question": "Indicate the release year of the game with more than 200000 sales in Japan.",
+    "evidence": "more than 200000 sales refers to SUM(num_sales) > 2; Japan refers to region_name = 'Japan';",
+    "sql": "SELECT DISTINCT T3.release_year FROM region AS T1 INNER JOIN region_sales AS T2 ON T1.id = T2.region_id INNER JOIN game_platform AS T3 ON T2.game_platform_id = T3.id WHERE T2.num_sales * 100000 > 200000 AND T1.region_name = 'Japan'"
+  },
+  {
+    "question": "In 2010, how many PS3 games were released?",
+    "evidence": "in 2010 refers to release_year = 2010; PS3 refers to platform_name = 'PS3';",
+    "sql": "SELECT COUNT(T3.game_id) FROM platform AS T1 INNER JOIN game_platform AS T2 ON T1.id = T2.platform_id INNER JOIN game_publisher AS T3 ON T2.game_publisher_id = T3.id WHERE T1.platform_name = 'PS3' AND T2.release_year = 2010"
+  },
+  {
+    "question": "Indicate the publisher who has published the most games of all time.",
+    "evidence": "publisher refers to publisher_name; publisher who has published the most games of all time refers to MAX(COUNT(publisher_name));",
+    "sql": "SELECT T.publisher_name FROM ( SELECT T2.publisher_name, COUNT(DISTINCT T1.game_id) FROM game_publisher AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id GROUP BY T2.publisher_name ORDER BY COUNT(DISTINCT T1.game_id) DESC LIMIT 1 ) t"
+  },
+  {
+    "question": "How many shooter games are there?",
+    "evidence": "shooter games refers to game_name WHERE genre_name = 'shooter';",
+    "sql": "SELECT COUNT(T1.id) FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id WHERE T2.genre_name = 'Shooter'"
+  },
+  {
+    "question": "State the name of the platforms for games released in 2000.",
+    "evidence": "name of the platforms refers to platform_name; released in 2000 refers to release_year = 2000;",
+    "sql": "SELECT DISTINCT T2.platform_name FROM game_platform AS T1 INNER JOIN platform AS T2 ON T1.platform_id = T2.id WHERE T1.release_year = 2000"
+  },
+  {
+    "question": "What are the game IDs of the games published by Bethesda Softworks?",
+    "evidence": "Bethesda Softworks refers to publisher_name = 'Bethesda Softworks';",
+    "sql": "SELECT T1.game_id FROM game_publisher AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id WHERE T2.publisher_name = 'Bethesda Softworks'"
+  },
+  {
+    "question": "Calculate the total number of IDs for the game published by Capcom and Sony Computer Entertainment.",
+    "evidence": "Capcom refers to publisher_name = 'Capcom';\u00a0 Sony Computer Entertainment refers to publisher_name = 'Sony Computer Entertainment';",
+    "sql": "SELECT COUNT(DISTINCT T1.game_id) FROM game_publisher AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id WHERE T2.publisher_name IN ('Capcom', 'Sony Computer Entertainment')"
+  },
+  {
+    "question": "List down the names of the games in the racing genre.",
+    "evidence": "name of games refers to game_name; racing genre refers to genre_name = 'Racing';",
+    "sql": "SELECT T1.game_name FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id WHERE T2.genre_name = 'Racing'"
+  },
+  {
+    "question": "Find out the platform of the game \"Final Fantasy XIII-2\".",
+    "evidence": "platform of the game refers to platform_name; \"Final Fantasy XIII-2\" refers to game_name = 'Final Fantasy XIII-2';",
+    "sql": "SELECT T4.platform_name FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN game_platform AS T3 ON T2.id = T3.game_publisher_id INNER JOIN platform AS T4 ON T3.platform_id = T4.id WHERE T1.game_name = 'Final Fantasy XIII-2'"
+  },
+  {
+    "question": "List the games available on Wii.",
+    "evidence": "games available refers to game_name; Wii refers to platform_name = 'Wii';",
+    "sql": "SELECT T4.game_name FROM platform AS T1 INNER JOIN game_platform AS T2 ON T1.id = T2.platform_id INNER JOIN game_publisher AS T3 ON T2.game_publisher_id = T3.id INNER JOIN game AS T4 ON T3.game_id = T4.id WHERE T1.platform_name = 'Wii'"
+  },
+  {
+    "question": "Provide the name of games released in 2015.",
+    "evidence": "names of games refers to game_name; released in 2015 refers to release_year = 2015;",
+    "sql": "SELECT T3.game_name FROM game_platform AS T1 INNER JOIN game_publisher AS T2 ON T1.game_publisher_id = T2.id INNER JOIN game AS T3 ON T2.game_id = T3.id WHERE T1.release_year = 2015"
+  },
+  {
+    "question": "What is the name of the company that produced the game titled Adventure Time: Explore the Dungeon Because I Don't Know!?",
+    "evidence": "name of the company that produced the game refers to publisher_name; Adventure Time: Explore the Dungeon Because I Don't Know! Refers to game_name = 'Adventure Time: Explore the Dungeon Because I Don''t Know!';",
+    "sql": "SELECT T3.publisher_name FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id WHERE T1.game_name = 'Adventure Time: Explore the Dungeon Because I Don''t Know!'"
+  },
+  {
+    "question": "List down the game platform ID and region name where the games achieved 20000 sales and below.",
+    "evidence": "20000 sales and below refers to num_sales < 0.2;",
+    "sql": "SELECT T2.game_platform_id, T1.region_name FROM region AS T1 INNER JOIN region_sales AS T2 ON T1.id = T2.region_id WHERE T2.num_sales * 100000 <= 20000"
+  },
+  {
+    "question": "What is the genre of the game ID 119?",
+    "evidence": "genre of the game refers to genre_name; game ID 119 refers to game.id = 119;",
+    "sql": "SELECT T2.genre_name FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id WHERE T1.id = 119"
+  },
+  {
+    "question": "List the game IDs of the games produced by Abylight.",
+    "evidence": "Abylight refers to publisher_name = 'Abylight';",
+    "sql": "SELECT T1.game_id FROM game_publisher AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id WHERE T2.publisher_name = 'Abylight'"
+  },
+  {
+    "question": "List down the name of strategy games.",
+    "evidence": "strategy games refers to game_name WHERE genre_name = 'Strategy';",
+    "sql": "SELECT T1.game_name FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id WHERE T2.genre_name = 'Strategy'"
+  },
+  {
+    "question": "In what platform does the game ID 178 available?",
+    "evidence": "platform refers to platform_name;",
+    "sql": "SELECT T3.platform_name FROM game_publisher AS T1 INNER JOIN game_platform AS T2 ON T1.id = T2.game_publisher_id INNER JOIN platform AS T3 ON T2.platform_id = T3.id WHERE T1.game_id = 178"
+  },
+  {
+    "question": "Calculate the total number of sales in North America.",
+    "evidence": "total number of sales = MULTIPLY(SUM(num_sales), 100000); North America refers to region_name = 'North America';",
+    "sql": "SELECT SUM(T2.num_sales) * 100000 AS nums FROM region AS T1 INNER JOIN region_sales AS T2 ON T1.id = T2.region_id WHERE T1.region_name = 'North America'"
+  },
+  {
+    "question": "List the platform ID of the game titled Airborne Troops: Countdown to D-Day.",
+    "evidence": "Airborne Troops: Countdown to D-Day refers to game_name = 'Airborne Troops: Countdown to D-Day';",
+    "sql": "SELECT T1.platform_id FROM game_platform AS T1 INNER JOIN game_publisher AS T2 ON T1.game_publisher_id = T2.id INNER JOIN game AS T3 ON T2.game_id = T3.id WHERE T3.game_name = 'Airborne Troops: Countdown to D-Day'"
+  },
+  {
+    "question": "How many games available on PSP were released in 2004?",
+    "evidence": "PSP refers to platform_name = 'PSP'; released in 2004 refers to release_year = 2004;",
+    "sql": "SELECT COUNT(T3.game_id) FROM platform AS T1 INNER JOIN game_platform AS T2 ON T1.id = T2.platform_id INNER JOIN game_publisher AS T3 ON T2.game_publisher_id = T3.id WHERE T1.platform_name = 'PSP' AND T2.release_year = 2004"
+  },
+  {
+    "question": "What is the diffrence between the number of games produced by Culture Brain that can be played on SNES and DS?",
+    "evidence": "difference = SUBTRACT(SUM(platform_name = 'SNES'), SUM(platform_name = 'DS')); SNES refers to platform_name = SNES ; DS refers to platform_name = 'DS' ;",
+    "sql": "SELECT COUNT(CASE WHEN T1.platform_name = 'SNES' THEN T3.game_id ELSE NULL END) - COUNT(CASE WHEN T1.platform_name = 'DS' THEN T3.game_id ELSE NULL END) FROM platform AS T1 INNER JOIN game_platform AS T2 ON T1.id = T2.platform_id INNER JOIN game_publisher AS T3 ON T2.game_publisher_id = T3.id INNER JOIN publisher AS T4 ON T3.publisher_id = T4.id WHERE T4.publisher_name = 'Culture Brain'"
+  },
+  {
+    "question": "In games that can be played on Wii, what is the percentage of games released in 2007?",
+    "evidence": "Wii refers to platform_name = 'Wii'; percentage = MULTIPLY(DIVIDE(SUM(release_year = 2007), COUNT(release_year)), 100.0); released in 2007 refers to release_year = 2007;",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T2.release_year = 2007 THEN T3.game_id ELSE NULL END) AS REAL) * 100 / COUNT(T3.game_id) FROM platform AS T1 INNER JOIN game_platform AS T2 ON T1.id = T2.platform_id INNER JOIN game_publisher AS T3 ON T2.game_publisher_id = T3.id WHERE T1.platform_name = 'Wii'"
+  },
+  {
+    "question": "Among games sold in Europe, list the platform ID of games with sales lesser than 30% of the average number of sales.",
+    "evidence": "Europe refers to region_name = 'Europe'; sales lesser than 30% of the average number of sales refers to SUM(num_sales) < MULTIPLY(AVG(num_sales), 0.3);",
+    "sql": "SELECT DISTINCT T3.platform_id FROM region AS T1 INNER JOIN region_sales AS T2 ON T1.id = T2.region_id INNER JOIN game_platform AS T3 ON T2.game_platform_id = T3.id WHERE T1.region_name = 'Europe' AND T2.num_sales * 100 * 100000 < ( SELECT AVG(T2.num_sales * 100000) * 30 FROM region AS T1 INNER JOIN region_sales AS T2 ON T1.id = T2.region_id WHERE T1.region_name = 'Europe' )"
+  },
+  {
+    "question": "Which publisher has published the most games?",
+    "evidence": "publisher refers to publisher_name; the most games refers to max(count(game_id))",
+    "sql": "SELECT T.publisher_name FROM ( SELECT T2.publisher_name, COUNT(DISTINCT T2.id) FROM game_publisher AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id GROUP BY T1.publisher_id ORDER BY COUNT(T2.id) DESC LIMIT 1 ) t"
+  },
+  {
+    "question": "In which year was Panzer Tactics released on DS?",
+    "evidence": "year refers to release_year; Panzer Tactics refers to game_name = 'Panzer Tactics'; on DS refers to platform_name = 'DS'",
+    "sql": "SELECT T4.release_year FROM game_publisher AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id INNER JOIN game AS T3 ON T1.game_id = T3.id INNER JOIN game_platform AS T4 ON T1.id = T4.game_publisher_id INNER JOIN platform AS T5 ON T4.platform_id = T5.id WHERE T3.game_name = 'Panzer Tactics' AND T5.platform_name = 'DS'"
+  },
+  {
+    "question": "Among the games published by Nintendo, what is the percentage of those in the genre of sports?",
+    "evidence": "published by Nintendo refers to publisher_name = 'Nintendo'; in the genre of sports refers to genre_name = 'Sports'; percentage = divide(count(game_id where genre_name = 'Sports'), count(game_id)) * 100% where publisher_name = 'Nintendo'",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T4.genre_name = 'Sports' THEN T1.id ELSE NULL END) AS REAL) * 100/ COUNT(T1.id) FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id INNER JOIN genre AS T4 ON T1.genre_id = T4.id WHERE T3.publisher_name = 'Nintendo'"
+  },
+  {
+    "question": "Name of the publisher of the game id 10031.",
+    "evidence": "name of publisher refers to publisher_name; the game id 10031 refers to game_id = '10031'",
+    "sql": "SELECT T2.publisher_name FROM game_publisher AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id WHERE T1.game_id = 10031"
+  },
+  {
+    "question": "How many times more is the number of games which were published by Atari than Athena?",
+    "evidence": "published by Atari refers to publisher_name = 'Atari'; published by\u00a0 Athena refers to publisher_name = 'Athena'; times = divide(sum(publisher_id where publisher_name = 'Atari'), sum(publisher_id where publisher_name = 'Athena'))",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T1.publisher_name = 'Atari' THEN T2.game_id ELSE NULL END) AS REAL) / COUNT(CASE WHEN T1.publisher_name = 'Athena' THEN T2.game_id ELSE NULL END) FROM publisher AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.publisher_id"
+  },
+  {
+    "question": "How many games were released on PS4 in 2014?",
+    "evidence": "on PS4 refers to platform_name = 'PS4'; in 2014 refers to release_year = 2014",
+    "sql": "SELECT COUNT(DISTINCT T3.game_id) FROM platform AS T1 INNER JOIN game_platform AS T2 ON T1.id = T2.platform_id INNER JOIN game_publisher AS T3 ON T2.game_publisher_id = T3.id WHERE T1.platform_name = 'PS4' AND T2.release_year = 2014"
+  },
+  {
+    "question": "What is the genre ID of the '2Xtreme' game?",
+    "evidence": "the '2Xtreme' game refers to game_name = '2Xtreme'",
+    "sql": "SELECT T.genre_id FROM game AS T WHERE T.game_name = '2Xtreme'"
+  },
+  {
+    "question": "Provide the games that can be played on the SCD platform.",
+    "evidence": "game refers to game_name; on the SCD platform refers to platform_name = 'SCD'",
+    "sql": "SELECT T4.game_name FROM game_platform AS T1 INNER JOIN platform AS T2 ON T1.platform_id = T2.id INNER JOIN game_publisher AS T3 ON T1.game_publisher_id = T3.id INNER JOIN game AS T4 ON T3.game_id = T4.id WHERE T2.platform_name = 'SCD'"
+  },
+  {
+    "question": "How many games can be played on the Wii platform?",
+    "evidence": "on the Wii platform refers to platform_name = 'Wii'",
+    "sql": "SELECT COUNT(T1.id) FROM game_platform AS T1 INNER JOIN platform AS T2 ON T1.platform_id = T2.id WHERE T2.platform_name = 'Wii'"
+  },
+  {
+    "question": "How many games were released in 2001?",
+    "evidence": "released in 2001 refers to release_year = 2001",
+    "sql": "SELECT COUNT(T.id) FROM game_platform AS T WHERE T.release_year = 2001"
+  },
+  {
+    "question": "What is the average number of games published by a publisher?",
+    "evidence": "average number = divide(count(game_id), count(publisher_id))",
+    "sql": "SELECT CAST(COUNT(T.game_id) AS REAL) / COUNT(DISTINCT T.publisher_id) FROM game_publisher AS T"
+  },
+  {
+    "question": "What is the first year a game is released?",
+    "evidence": "the first year refers to min(release_year)",
+    "sql": "SELECT MIN(T.release_year) FROM game_platform t"
+  },
+  {
+    "question": "How many games do not have any sales in Europe?",
+    "evidence": "do not have any sales refers to num_sales = 0; in Europe refers to region_name = 'Europe'",
+    "sql": "SELECT COUNT(*) FROM region_sales AS T1 INNER JOIN region AS T2 ON T1.region_id = T2.id WHERE T2.region_name = 'Europe' AND T1.num_sales = 0"
+  },
+  {
+    "question": "What are the years that \"WiiU\" got a new game?",
+    "evidence": "year refers to release_year; \"WiiU\" refers to platform_name = 'WiiU'",
+    "sql": "SELECT T2.release_year FROM platform AS T1 INNER JOIN game_platform AS T2 ON T1.id = T2.platform_id WHERE T1.platform_name = 'WiiU' ORDER BY T2.release_year DESC LIMIT 1"
+  },
+  {
+    "question": "What is the ratio of game sales between North America and Japan?",
+    "evidence": "ratio = DIVIDE(SUM(num_sales WHERE region_name = 'North America'), SUM(num_sales WHERE region_name = 'Japan')); North America refers to region_name = 'North America'; Japan refers to region_name = 'Japan';",
+    "sql": "SELECT SUM(CASE WHEN T2.region_name = 'North America' THEN T1.num_sales ELSE 0 END) / SUM(CASE WHEN T2.region_name = 'Japan' THEN T1.num_sales ELSE 0 END) FROM region_sales AS T1 INNER JOIN region AS T2 ON T1.region_id = T2.id"
+  },
+  {
+    "question": "Which year has the most number of video game releases?",
+    "evidence": "year that has the most number of video game releases refers to MAX(COUNT(release_year));",
+    "sql": "SELECT T1.release_year FROM ( SELECT T.release_year, COUNT(id) FROM game_platform AS T GROUP BY T.release_year ORDER BY COUNT(T.id) DESC LIMIT 1 ) T1"
+  },
+  {
+    "question": "What publishers have the word 'Entertainment' in their name?",
+    "evidence": "publishers that have the word 'Entertainment' in their name refers to publisher_name LIKE '%Entertainment%';",
+    "sql": "SELECT T.publisher_name FROM publisher AS T WHERE T.publisher_name LIKE '%Entertainment%'"
+  },
+  {
+    "question": "Which game has sold the fewest units?",
+    "evidence": "which game refers to game_name; sold the fewest units refers to MIN(num_sales);",
+    "sql": "SELECT T.game_name FROM ( SELECT T1.game_name FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN game_platform AS T3 ON T2.id = T3.game_publisher_id INNER JOIN region_sales AS T4 ON T3.id = T4.game_platform_id ORDER BY T4.num_sales LIMIT 1 ) t"
+  },
+  {
+    "question": "What platform is the game 3Xtreme available on?",
+    "evidence": "what platform refers to platform_name; 3Xtreme refers to game_name = '3Xtreme';",
+    "sql": "SELECT T2.platform_name FROM game_platform AS T1 INNER JOIN platform AS T2 ON T1.platform_id = T2.id INNER JOIN game_publisher AS T3 ON T1.game_publisher_id = T3.id INNER JOIN game AS T4 ON T3.game_id = T4.id WHERE T4.game_name = '3Xtreme'"
+  },
+  {
+    "question": "Calculate the difference between sales of games from region ID 2 and region ID 3.",
+    "evidence": "difference = SUBTRACT(SUM(num_sales WHERE region_id = 2), SUM(num_sales WHERE region_id = 3));",
+    "sql": "SELECT SUM(CASE WHEN T.region_id = 2 THEN T.num_sales ELSE 0 END) - SUM(CASE WHEN T.region_id = 3 THEN T.num_sales ELSE 0 END) FROM region_sales t"
+  },
+  {
+    "question": "What are the sales made by the games in Japan region?",
+    "evidence": "sales = SUM(num_sales); Japan region refers to region_name = 'Japan';",
+    "sql": "SELECT SUM(CASE WHEN T2.region_name = 'Japan' THEN T1.num_sales ELSE 0 END) AS nums FROM region_sales AS T1 INNER JOIN region AS T2 ON T1.region_id = T2.id"
+  },
+  {
+    "question": "How many game publisher IDs have published games on the X360 platform?",
+    "evidence": "X360 refers to platform_name = 'X360';",
+    "sql": "SELECT COUNT(T1.game_publisher_id) FROM game_platform AS T1 INNER JOIN platform AS T2 ON T1.platform_id = T2.id WHERE T2.platform_name = 'X360'"
+  },
+  {
+    "question": "Find out the difference between the number of publishers who released the games on the PS3 and X360.",
+    "evidence": "difference = SUBTRACT(SUM(platform_name = 'PS3'), SUM(platform_name = 'X360')); PS3 refers to platform_name = 'PS3'; X360 refers to platform_name = 'X360';",
+    "sql": "SELECT COUNT(CASE WHEN T2.platform_name = 'PS3' THEN T1.game_publisher_id ELSE NULL END) - COUNT(CASE WHEN T2.platform_name = 'X360' THEN T1.game_publisher_id ELSE NULL END) FROM game_platform AS T1 INNER JOIN platform AS T2 ON T1.platform_id = T2.id"
+  },
+  {
+    "question": "What is the genre of the game \"Grand Theft Auto V\"?",
+    "evidence": "genre refers to genre_name; \"Grand Theft Auto V\" refers to game_name = 'Grand Theft Auto V';",
+    "sql": "SELECT T2.genre_name FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id WHERE T1.game_name = 'Grand Theft Auto V'"
+  },
+  {
+    "question": "Calculate the number of games in the fighting genre.",
+    "evidence": "fighting genre refers to genre_name = 'Fighting';",
+    "sql": "SELECT COUNT(T1.id) FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id WHERE T2.genre_name = 'Fighting'"
+  },
+  {
+    "question": "Calculate the total sales made by the games released in 2000.",
+    "evidence": "total sales = SUM(num_sales); released in 2000 refers to release_year = 2000;",
+    "sql": "SELECT SUM(T1.num_sales) FROM region_sales AS T1 INNER JOIN game_platform AS T2 ON T1.game_platform_id = T2.id WHERE T2.release_year = 2000"
+  },
+  {
+    "question": "Calculate the difference in sales between the games released in 1990 and 2000.",
+    "evidence": "difference = SUBTRACT(SUM(num_sales WHERE release_year = 2000), SUM(num_sales WHERE release_year = 1990));",
+    "sql": "SELECT SUM(CASE WHEN T2.release_year = 2000 THEN T1.num_sales ELSE 0 END) - SUM(CASE WHEN T2.release_year = 1990 THEN T1.num_sales ELSE 0 END) FROM region_sales AS T1 INNER JOIN game_platform AS T2 ON T1.game_platform_id = T2.id"
+  },
+  {
+    "question": "Tell the number of games whose publisher id is 352.",
+    "evidence": "number of games refers to count(game_id)",
+    "sql": "SELECT DISTINCT T.game_id FROM game_publisher AS T WHERE T.publisher_id = 352"
+  },
+  {
+    "question": "List down the record ID of records released between 2000 to 2003.",
+    "evidence": "record ID refers to game.id; released between 2000 to 2003 refers to release_year BETWEEN 2000 AND 2003",
+    "sql": "SELECT T.id FROM game_platform AS T WHERE T.release_year BETWEEN 2000 AND 2003"
+  },
+  {
+    "question": "What is the total number of sales across all regions?",
+    "evidence": "total number of sales = sum(num_sales)",
+    "sql": "SELECT SUM(T.num_sales) * 100000 FROM region_sales t"
+  },
+  {
+    "question": "What is the least common game genre?",
+    "evidence": "the least common game genre refers to min(count(genre_id)); genre refers to genre_name",
+    "sql": "SELECT T.game_name FROM ( SELECT T2.game_name, COUNT(T2.id) FROM genre AS T1 INNER JOIN game AS T2 ON T1.id = T2.genre_id GROUP BY T2.game_name ORDER BY COUNT(T2.id) ASC LIMIT 1 ) t"
+  },
+  {
+    "question": "What is the name of the publisher that released the most video games in 2007?",
+    "evidence": "name of the publisher refers to publisher_name; publisher that released the most video games in 2007 refers to MAX(COUNT(publisher_name)) WHERE release_year = 2007;",
+    "sql": "SELECT T3.publisher_name FROM game_platform AS T1 INNER JOIN game_publisher AS T2 ON T1.game_publisher_id = T2.id INNER JOIN publisher AS T3 ON T2.publisher_id = T3.id WHERE T1.release_year = 2007 GROUP BY T3.publisher_name ORDER BY COUNT(DISTINCT T2.game_id) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the genre of the game '2 Games in 1: Sonic Advance & ChuChu Rocket!'?",
+    "evidence": "genre refers to genre_name; '2 Games in 1: Sonic Advance & ChuChu Rocket!' is a game name;",
+    "sql": "SELECT T2.genre_name FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id WHERE T1.game_name = '2 Games in 1: Sonic Advance & ChuChu Rocket!'"
+  },
+  {
+    "question": "How many games include the word 'Box' in their name?",
+    "evidence": "games include the word 'Box' in their name refers to game_name = '%Box%';",
+    "sql": "SELECT COUNT(*) FROM ( SELECT T.game_name FROM game AS T WHERE T.game_name LIKE '%Box%' )"
+  },
+  {
+    "question": "How many games were published by Activision?",
+    "evidence": "Activision refers to publisher_name = 'Activision';",
+    "sql": "SELECT COUNT(DISTINCT T3.id) FROM game_publisher AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id INNER JOIN game AS T3 ON T1.game_id = T3.id WHERE T2.publisher_name = 'Activision'"
+  },
+  {
+    "question": "What is the percentage of games that were released on PS4 in 2014 among all platforms?",
+    "evidence": "percentage - MULTIPLY(DIVIDE(SUM(platform_name = 'PS4'), COUNT(game_id)), 100); in 2014 refers to release_year = 2014;",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T2.platform_name = 'PS4' THEN T3.game_id ELSE NULL END) AS REAL) * 100 / COUNT(T3.game_id) FROM game_platform AS T1 INNER JOIN platform AS T2 ON T1.platform_id = T2.id INNER JOIN game_publisher AS T3 ON T1.game_publisher_id = T3.id WHERE T1.release_year = 2014"
+  },
+  {
+    "question": "List down the platform IDs of the games released in 2007.",
+    "evidence": "released in 2007 refers to release_year = 2007;",
+    "sql": "SELECT DISTINCT T.platform_id FROM game_platform AS T WHERE T.release_year = 2007"
+  },
+  {
+    "question": "What are the platform IDs of records released in 2006?",
+    "evidence": "released in 1990 refers to release_year = 1990; 2000 refers to release_year = 2000;",
+    "sql": "SELECT DISTINCT T.platform_id FROM game_platform AS T WHERE T.release_year = 2006"
+  },
+  {
+    "question": "Give the game name of the game ID 44.",
+    "evidence": "",
+    "sql": "SELECT T.game_name FROM game AS T WHERE T.id = 44"
+  },
+  {
+    "question": "List the genre id of the game Pro Evolution Soccer 2012.",
+    "evidence": "Pro Evolution Soccer 2012 refers to game_name = 'Pro Evolution Soccer 2012'",
+    "sql": "SELECT T.genre_id FROM game AS T WHERE T.game_name = 'Pro Evolution Soccer 2012'"
+  },
+  {
+    "question": "What is the release year of the game that gained 350000 sales in North America?",
+    "evidence": "gained 350000 sales refers to num_sales = 3.5; in North America refers to region_name = 'North America'",
+    "sql": "SELECT T3.release_year FROM region AS T1 INNER JOIN region_sales AS T2 ON T1.id = T2.region_id INNER JOIN game_platform AS T3 ON T2.game_platform_id = T3.id WHERE T2.num_sales * 100000 = 350000 AND T1.region_name = 'North America'"
+  },
+  {
+    "question": "Give the name of the publisher of the game ID 75.",
+    "evidence": "name of publisher refers to publisher_name; the game ID 75 refers to game_id = 75",
+    "sql": "SELECT T2.publisher_name FROM game_publisher AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id WHERE T1.game_id = 75"
+  },
+  {
+    "question": "What is the title of the game that gained the most sales in Japan?",
+    "evidence": "title of the game refers to game_name; gained the most sales refers to max(num_sales); in Japan refers to region_name = 'Japan'",
+    "sql": "SELECT T.game_name FROM ( SELECT T5.game_name FROM region AS T1 INNER JOIN region_sales AS T2 ON T1.id = T2.region_id INNER JOIN game_platform AS T3 ON T2.game_platform_id = T3.id INNER JOIN game_publisher AS T4 ON T3.game_publisher_id = T4.id INNER JOIN game AS T5 ON T4.game_id = T5.id WHERE T1.region_name = 'Japan' ORDER BY T2.num_sales DESC LIMIT 1 ) t"
+  },
+  {
+    "question": "Calculate the percentage of games published by 'Brash Entertainment'?",
+    "evidence": "percentage = MULTIPLY(DIVIDE(SUM(publisher_name = 'Brash Entertainment'), COUNT(game_id)), 100.0); 'Brash Entertainment' refers to publisher_name = 'Brash Entertainment';",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T1.publisher_name = 'Brash Entertainment' THEN T2.game_id ELSE NULL END) AS REAL) * 100 / COUNT(T2.game_id) FROM publisher AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.publisher_id"
+  },
+  {
+    "question": "What is the total number of games sold in region ID 1?",
+    "evidence": "total number of games sold = MULTIPLY(SUM(num_sales), 100000);",
+    "sql": "SELECT SUM(T.num_sales * 100000) FROM region_sales AS T WHERE T.region_id = 1"
+  },
+  {
+    "question": "When was the game ID 156 released?",
+    "evidence": "when the game was released refers to release_year;",
+    "sql": "SELECT T1.release_year FROM game_platform AS T1 INNER JOIN game_publisher AS T2 ON T1.game_publisher_id = T2.id WHERE T2.game_id = 156"
+  }
+]

@@ -1,0 +1,50 @@
+{
+  "builder_name": "json",
+  "citation": "",
+  "config_name": "default",
+  "dataset_name": "bird23-train-filtered",
+  "dataset_size": 2380238,
+  "description": "",
+  "download_checksums": {
+    "hf://datasets/birdsql/bird23-train-filtered@4068469807b255fcfc0816bdd520946fe460d256/data/train-00000-of-00001.jsonl": {
+      "num_bytes": 2654294,
+      "checksum": null
+    }
+  },
+  "download_size": 2654294,
+  "features": {
+    "db_id": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "question": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "evidence": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "SQL": {
+      "dtype": "string",
+      "_type": "Value"
+    }
+  },
+  "homepage": "",
+  "license": "",
+  "size_in_bytes": 5034532,
+  "splits": {
+    "train": {
+      "name": "train",
+      "num_bytes": 2380238,
+      "num_examples": 6601,
+      "dataset_name": "bird23-train-filtered"
+    }
+  },
+  "version": {
+    "version_str": "0.0.0",
+    "major": 0,
+    "minor": 0,
+    "patch": 0
+  }
+}

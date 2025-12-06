@@ -1,0 +1,387 @@
+[
+  {
+    "question": "How many scenes are there in Act 1 in Twelfth Night?",
+    "evidence": "Twelfth Night refers to Title = 'Twelfth Night'",
+    "sql": "SELECT COUNT(T1.id) FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id WHERE T2.Act = 1 AND T1.Title = 'Twelfth Night'"
+  },
+  {
+    "question": "What is the description of Act 1, Scene 2 in Twelfth Night?",
+    "evidence": "Twelfth Night refers to Title = 'Twelfth Night'",
+    "sql": "SELECT T2.Description FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id WHERE T1.Title = 'Twelfth Night' AND T2.Act = 1 AND T2.Scene = 2"
+  },
+  {
+    "question": "How many more scenes are there in Act 1 than in Act 5 in Twelfth Night?",
+    "evidence": "in Twelfth Night refers to Title = 'Twelfth Night'; How many more scenes = subtract(sum(Act = 1), sum(Act = 5))",
+    "sql": "SELECT SUM(IIF(T2.Act = 1, 1, 0)) - SUM(IIF(T2.Act = 5, 1, 0)) AS more FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id WHERE T1.Title = 'Twelfth Night'"
+  },
+  {
+    "question": "Which work is the character Lord Abergavenny from? Please give its short or abbreviated title.",
+    "evidence": "Lord Abergavenny refers to CharName = 'Lord Abergavenny'; short or abbreviated title refers to Title",
+    "sql": "SELECT DISTINCT T1.Title FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id INNER JOIN paragraphs AS T3 ON T2.id = T3.chapter_id INNER JOIN characters AS T4 ON T3.character_id = T4.id WHERE T4.CharName = 'Lord Abergavenny'"
+  },
+  {
+    "question": "Please list the character names of all the characters from the work Twelfth Night.",
+    "evidence": "character names refers to CharName; Twelfth Night refers to Title = 'Twelfth Night'",
+    "sql": "SELECT DISTINCT T4.CharName FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id INNER JOIN paragraphs AS T3 ON T2.id = T3.chapter_id INNER JOIN characters AS T4 ON T3.character_id = T4.id WHERE T1.Title = 'Twelfth Night'"
+  },
+  {
+    "question": "How many paragraphs are there in Act 1, Scene 1 in Twelfth Night?",
+    "evidence": "Twelfth Night refers to Title = 'Twelfth Night'",
+    "sql": "SELECT SUM(T3.ParagraphNum) FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id INNER JOIN paragraphs AS T3 ON T2.id = T3.chapter_id WHERE T2.Act = 1 AND T2.Scene = 1 AND T1.Title = 'Twelfth Night'"
+  },
+  {
+    "question": "How many paragraphs contain the character Lord Abergavenny?",
+    "evidence": "Lord Abergavenny refers to CharName = 'Lord Abergavenny'",
+    "sql": "SELECT SUM(T1.ParagraphNum) FROM paragraphs AS T1 INNER JOIN characters AS T2 ON T1.character_id = T2.id WHERE T2.CharName = 'Lord Abergavenny'"
+  },
+  {
+    "question": "For how many times has the scene \"OLIVIA\u2019S house.\" appeared in Twelfth Night?",
+    "evidence": "\"OLIVIA\u2019S house.\"\u00a0 refers to chapters.Description = 'OLIVIA\u2019S house.'; Twelfth Night refers to Title = 'Twelfth Night'",
+    "sql": "SELECT COUNT(T2.id) FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id WHERE T2.Description = 'OLIVIA\u2019S house.' AND T1.Title = 'Twelfth Night'"
+  },
+  {
+    "question": "How many characters are there in Twelfth Night?",
+    "evidence": "Twelfth Night refers to Title = 'Twelfth Night'",
+    "sql": "SELECT COUNT(DISTINCT T4.id) FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id INNER JOIN paragraphs AS T3 ON T2.id = T3.chapter_id INNER JOIN characters AS T4 ON T3.character_id = T4.id WHERE T1.Title = 'Twelfth Night'"
+  },
+  {
+    "question": "How many characters are there in Titus Andronicus?",
+    "evidence": "Titus Andronicus refers to Title = 'Titus Andronicus'",
+    "sql": "SELECT COUNT(DISTINCT T3.character_id) FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id INNER JOIN paragraphs AS T3 ON T2.id = T3.chapter_id WHERE T1.Title = 'Titus Andronicus'"
+  },
+  {
+    "question": "What is the description for the character mentioned in paragraph No.640171?",
+    "evidence": "paragraph No.640171 refers to paragraphs.id = '640171'",
+    "sql": "SELECT T1.Description FROM characters AS T1 INNER JOIN paragraphs AS T2 ON T1.id = T2.character_id WHERE T2.id = '640171'"
+  },
+  {
+    "question": "How many scenes are there in King John?",
+    "evidence": "King John refers to Title = 'King John'",
+    "sql": "SELECT COUNT(T2.Scene) FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id WHERE T1.Title = 'King John'"
+  },
+  {
+    "question": "Give the description for the Act No.2, Scene No.2 of Midsummer Night's Dream.",
+    "evidence": "Act No.2 refers to Act = '2'; Scene No.2\u00a0 refers to Scene = '2'; Midsummer Night's Dream refers to Title = 'Midsummer Night''s Dream'",
+    "sql": "SELECT T2.Description FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id WHERE T2.Act = '2' AND T2.Scene = '2' AND T1.Title = 'Midsummer Night''s Dream'"
+  },
+  {
+    "question": "What percentage of all scenes are tragic scenes in Shakespeare's work in 1594?",
+    "evidence": "tragic scenes refers to GenreType = 'Tragedy'; work in 1594 refers to Date = '1594'; percentage = divide((sum(Scene) when GenreType = 'Tragedy'), count(Scene))as percentage",
+    "sql": "SELECT CAST(SUM(IIF(T2.GenreType = 'Tragedy', 1, 0)) AS REAL) * 100 / COUNT(T1.Scene) FROM chapters AS T1 INNER JOIN works AS T2 ON T1.work_id = T2.id WHERE T2.Date = '1594'"
+  },
+  {
+    "question": "Gives the average number of chapters in Shakespeare's 1599 work.",
+    "evidence": "1599 work refers to Date = '1599'; average number refers to divide(count(chapters.id), count(works.id))",
+    "sql": "SELECT CAST(COUNT(T1.id) AS REAL) / COUNT(DISTINCT T2.id) FROM chapters AS T1 INNER JOIN works AS T2 ON T1.work_id = T2.id WHERE T2.Date = '1599'"
+  },
+  {
+    "question": "What is the long title of the work with the highest number of scenes in act 1?",
+    "evidence": "highest number of scenes refers to max(count(Scene))",
+    "sql": "SELECT T2.LongTitle FROM chapters AS T1 INNER JOIN works AS T2 ON T1.work_id = T2.id WHERE T1.Act = 1 ORDER BY T1.Scene DESC LIMIT 1"
+  },
+  {
+    "question": "What is the description of the chapter with the longest number of paragraphs?",
+    "evidence": "chapter with the longest number of paragraphs refers to max(ParagraphNum)",
+    "sql": "SELECT T2.Description FROM paragraphs AS T1 INNER JOIN chapters AS T2 ON T1.chapter_id = T2.id ORDER BY T1.ParagraphNum DESC LIMIT 1"
+  },
+  {
+    "question": "In \"Twelfth Night, Or What You Will\", what is the description of the chapter in 2nd scene, Act 2?",
+    "evidence": "\"Twelfth Night, Or What You Will\"\u00a0 refers to LongTitle = 'Twelfth Night, Or What You Will'; 2nd scene refers to Scene = 2",
+    "sql": "SELECT T2.Description FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id WHERE T1.LongTitle = 'Twelfth Night, Or What You Will' AND T2.Scene = 2 AND T2.Act = 2"
+  },
+  {
+    "question": "How many paragraphs are there in the chapter with the highest amount of scenes in act 1?",
+    "evidence": "How many paragraphs refers to ParagraphNum; highest amount of scenes refers to max(count(Scene))",
+    "sql": "SELECT T1.ParagraphNum FROM paragraphs AS T1 INNER JOIN chapters AS T2 ON T1.chapter_id = T2.id WHERE T2.Act = 1 ORDER BY T2.Scene DESC LIMIT 1"
+  },
+  {
+    "question": "In \"Florence. Without the walls. A tucket afar off\", what is the id of the character that was mentioned in \"His name, I pray you.\"?",
+    "evidence": "\"Florence. Without the walls. A tucket afar off\" refers to chapters.Description = 'Florence. Without the walls. A tucket afar off.'; \"His name, I pray you.\" refers to PlainText = 'His name, I pray you.'",
+    "sql": "SELECT T1.character_id FROM paragraphs AS T1 INNER JOIN chapters AS T2 ON T1.chapter_id = T2.id WHERE T1.PlainText = 'His name, I pray you.' AND T2.Description = 'Florence. Without the walls. A tucket afar off.'"
+  },
+  {
+    "question": "How many characters are there in Hamlet?",
+    "evidence": "Hamlet refers to Title = 'Hamlet'",
+    "sql": "SELECT COUNT(DISTINCT T3.character_id) FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id INNER JOIN paragraphs AS T3 ON T2.id = T3.chapter_id WHERE T1.Title = 'Hamlet'"
+  },
+  {
+    "question": "Among the history works written by Shakespeare, how many works whose 1st acts have no more than 2 scenes?",
+    "evidence": "history refers to GenreType = 'History' ; 1st acts\u00a0 refers to Act = 1; no more than 2 scenes refers to count(Scene) < 2",
+    "sql": "SELECT COUNT(DISTINCT T2.work_id) FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id WHERE T2.Act = 1 AND T2.Scene < 2 AND T1.GenreType = 'History'"
+  },
+  {
+    "question": "How many acts are there in Sonnets?",
+    "evidence": "Sonnets refers to Title = 'Sonnets'",
+    "sql": "SELECT SUM(DISTINCT T2.Act) FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id WHERE T1.Title = 'Sonnets'"
+  },
+  {
+    "question": "What is the description of the chapter where the character whose abrreviated name is 1Play appeared first?",
+    "evidence": "abbreviated name is 1Play; appeared first refers to Abbrev = '1Play' and min(chapter_id)",
+    "sql": "SELECT T2.Description FROM paragraphs AS T1 INNER JOIN chapters AS T2 ON T1.chapter_id = T2.id INNER JOIN characters AS T3 ON T1.character_id = T3.id WHERE T3.Abbrev = '1Play' ORDER BY T1.chapter_id LIMIT 1"
+  },
+  {
+    "question": "How many paragraphs are there in the longest chapter where Sir Richard Ratcliff appeared?",
+    "evidence": "longest chapter refers to max(ParagraphNum); Sir Richard Ratcliff\u00a0 refers to CharName = 'Sir Richard Ratcliff'",
+    "sql": "SELECT MAX(T2.ParagraphNum) FROM characters AS T1 INNER JOIN paragraphs AS T2 ON T1.id = T2.character_id WHERE T1.CharName = 'Sir Richard Ratcliff'"
+  },
+  {
+    "question": "When did Shakespeare create his work that has 154 scenes?",
+    "evidence": "When refers to Date; has 154 scenes refers to count(Scene) = 154",
+    "sql": "SELECT T1.Date, T1.id FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id WHERE T2.Scene = 154"
+  },
+  {
+    "question": "How many chapters are there in \"Midsummer Night's Dream\"?",
+    "evidence": "in \"Midsummer Night's Dream\" refers to Title = 'Midsummer Night's Dream'",
+    "sql": "SELECT COUNT(T2.id) FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id WHERE T1.Title = 'Midsummer Night''s Dream'"
+  },
+  {
+    "question": "Calculate the percentage of paragraphs in all chapters of \"All's Well That Ends Well\".",
+    "evidence": "\"All's Well That Ends Well\" refers to Title = 'All's Well That Ends Well'; percentage = divide(sum(paragraphs.id) when Title = 'All's Well That Ends Well', count(paragraphs.id)) as percentage",
+    "sql": "SELECT CAST(SUM(IIF(T1.Title = 'All''s Well That Ends Well', 1, 0)) AS REAL) * 100 / COUNT(T3.id) FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id INNER JOIN paragraphs AS T3 ON T2.id = T3.chapter_id"
+  },
+  {
+    "question": "What are the work numbers that are related to King Henry?",
+    "evidence": "work numbers refers to works.id; related to King Henry refers to Title = '%Henry%'",
+    "sql": "SELECT id FROM works WHERE Title LIKE '%Henry%'"
+  },
+  {
+    "question": "Please list all of the character descriptions in paragraph 20.",
+    "evidence": "paragraph 20 refers to ParagraphNum = 20",
+    "sql": "SELECT T1.Description FROM characters AS T1 INNER JOIN paragraphs AS T2 ON T1.id = T2.character_id WHERE T2.ParagraphNum = 20"
+  },
+  {
+    "question": "How many chapters have the name Gratiano as a character for \"friend to Antonio and Bassiano\"?",
+    "evidence": "name Gratiano as a character refers to CharName = 'Gratiano'; \"friend to Antonio and Bassiano\" refers to characters.Description = 'friend to Antonio and Bassiano'",
+    "sql": "SELECT COUNT(DISTINCT T2.chapter_id) FROM characters AS T1 INNER JOIN paragraphs AS T2 ON T1.id = T2.character_id WHERE T1.CharName = 'Gratiano' AND T1.Description = 'friend to Antonio and Bassiano'"
+  },
+  {
+    "question": "What are the character names in paragraph 3?",
+    "evidence": "character names refers to CharName; paragraph 3 refers to ParagraphNum = 3",
+    "sql": "SELECT DISTINCT T1.CharName FROM characters AS T1 INNER JOIN paragraphs AS T2 ON T1.id = T2.character_id WHERE T2.ParagraphNum = 3"
+  },
+  {
+    "question": "Please list all of the paragraphs that have the character name Aedile.",
+    "evidence": "paragraphs\u00a0 refers to ParagraphNum; character name Aedile refers to CharName = 'Aedile'",
+    "sql": "SELECT T2.ParagraphNum FROM characters AS T1 INNER JOIN paragraphs AS T2 ON T1.id = T2.character_id WHERE T1.CharName = 'Aedile'"
+  },
+  {
+    "question": "Please list any two character names in chapter 18708.",
+    "evidence": "character names refers to CharName; chapter 18708 refers to chapter_id = 18708",
+    "sql": "SELECT T1.CharName FROM characters AS T1 INNER JOIN paragraphs AS T2 ON T1.id = T2.character_id WHERE T2.chapter_id = 18708 LIMIT 2"
+  },
+  {
+    "question": "What is the percentage of act number 5 in Titus Andronicus?",
+    "evidence": "act number 5 refers to Act = 5; Titus Andronicus refers to Title = 'Titus Andronicus'; percentage = divide(sum(Act = 5), count(Act)) as percentage",
+    "sql": "SELECT CAST(SUM(IIF(T2.act = 5, 1, 0)) AS REAL) * 100 / COUNT(T2.act) FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id WHERE T1.Title = 'Titus Andronicus'"
+  },
+  {
+    "question": "List the paragraph number and paragraphs said by the character named \"Sir Andrew Aguecheek\".",
+    "evidence": "paragraph number refers to ParagraphNum; character named \"Sir Andrew Aguecheek\" refers to CharName = 'Sir Andrew Aguecheek'",
+    "sql": "SELECT T2.ParagraphNum, T2.id FROM characters AS T1 INNER JOIN paragraphs AS T2 ON T1.id = T2.character_id WHERE T1.CharName = 'Sir Andrew Aguecheek'"
+  },
+  {
+    "question": "Give the title and the characters name of the most recent work of Shakespeare.",
+    "evidence": "characters name refers to CharName; most recent work refers to max(Date)",
+    "sql": "SELECT T1.Title, T4.CharName FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id INNER JOIN paragraphs AS T3 ON T2.id = T3.chapter_id INNER JOIN characters AS T4 ON T3.character_id = T4.id ORDER BY T1.Date DESC LIMIT 1"
+  },
+  {
+    "question": "What is the long title of the Shakespeare's work with Act 4 Scene 5 described as \"Mytilene. A street before the brothel.\"?",
+    "evidence": "described as \"Mytilene. A street before the brothel.\" refers to chapters.Description = 'Mytilene. A street before the brothel.'",
+    "sql": "SELECT T1.LongTitle FROM works AS T1 RIGHT JOIN chapters AS T2 ON T1.id = T2.work_id WHERE T2.Description = 'Mytilene. A street before the brothel.'"
+  },
+  {
+    "question": "In the Venus and Adonis, what is the description of the last scene listed?",
+    "evidence": "Venus and Adonis refers to Title = 'Venus and Adonis'; last scene refers to max(Scene)",
+    "sql": "SELECT T2.Description FROM works AS T1 RIGHT JOIN chapters AS T2 ON T1.id = T2.work_id WHERE T1.Title = 'Venus and Adonis' ORDER BY T2.Scene DESC LIMIT 1"
+  },
+  {
+    "question": "In Act 1 Scene 2 of the Twelfth Night, what is the total number of of lines said by Viola?",
+    "evidence": "Twelfth Night refers to Title = 'Twelfth Night'; total number of lines said by Viola refers to count(character_id) where CharName = 'Viola'",
+    "sql": "SELECT COUNT(T4.id) FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id INNER JOIN paragraphs AS T3 ON T2.id = T3.chapter_id INNER JOIN characters AS T4 ON T3.character_id = T4.id WHERE T2.Act = 1 AND T2.Scene = 2 AND T4.id = 1238 AND T4.CharName = 'Viola' AND T1.Title = 'Twelfth Night'"
+  },
+  {
+    "question": "What is the character and work ID of the text \"Fear not thou, man, thou shalt lose nothing here.\"?",
+    "evidence": "character refers to chapter_id; text \"Fear not thou, man, thou shalt lose nothing here.\"\u00a0 refers to PlainText = 'Fear not thou, man, thou shalt lose nothing here.'",
+    "sql": "SELECT T2.character_id, T1.work_id FROM chapters AS T1 INNER JOIN paragraphs AS T2 ON T1.id = T2.chapter_id WHERE T2.PlainText = 'Fear not thou, man, thou shalt lose nothing here.'"
+  },
+  {
+    "question": "List the scene numbers involving the character named Sir Toby Belch in the Twelfth Night.",
+    "evidence": "scene numbers refers to Scene; character named Sir Toby Belch refers to CharName = 'Sir Toby Belch'; in the Twelfth Night refers to Title = 'Twelfth Night'",
+    "sql": "SELECT DISTINCT T2.Scene FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id INNER JOIN paragraphs AS T3 ON T2.id = T3.chapter_id INNER JOIN characters AS T4 ON T3.character_id = T4.id WHERE T1.Title = 'Twelfth Night' AND T4.CharName = 'Sir Toby Belch'"
+  },
+  {
+    "question": "In Shakespeare's works before 1600, list down the title of the tragic story he had written that involved a character named \"Tybalt\".",
+    "evidence": "works before 1600 refers to DATE < 1600; tragic story refers to GenreType = 'Tragedy'; character named \"Tybalt\" refers to CharName = 'Tybalt'",
+    "sql": "SELECT DISTINCT T1.title FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id INNER JOIN paragraphs AS T3 ON T2.id = T3.chapter_id INNER JOIN characters AS T4 ON T3.character_id = T4.id WHERE T1.DATE < 1600 AND T1.GenreType = 'Tragedy' AND T4.CharName = 'Tybalt'"
+  },
+  {
+    "question": "List the chapter ID of the works with a year greater than the 89% of average year of all listed works of Shakespeare.",
+    "evidence": "a year greater than the 89% of average year refers to DATE > multiply(divide(SUM(DATE) , COUNT(DATE)), 0.89)",
+    "sql": "SELECT T2.id FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id WHERE T1.DATE > ( SELECT AVG(DATE) FROM works ) * 0.89"
+  },
+  {
+    "question": "Please list all the paragraphs in Act 1, Scene 1 in Twelfth Night.",
+    "evidence": "Twelfth Night refers to Title = 'Twelfth Night'; list the paragraphs refers to PlainText",
+    "sql": "SELECT T3.PlainText FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id INNER JOIN paragraphs AS T3 ON T2.id = T3.chapter_id WHERE T2.Act = 1 AND T2.Scene = 1 AND T1.Title = 'Twelfth Night'"
+  },
+  {
+    "question": "How many comedies did Shakespeare create?",
+    "evidence": "comedies refers to GenreType = 'Comedy'",
+    "sql": "SELECT COUNT(id) FROM works WHERE GenreType = 'Comedy'"
+  },
+  {
+    "question": "When did Shakespeare write the first poem?",
+    "evidence": "first poem refers to GenreType = 'Poem' and Date = 'min'",
+    "sql": "SELECT MIN(Date) FROM works WHERE GenreType = 'Poem'"
+  },
+  {
+    "question": "Give the abbreviation name for the character \"Earl of Westmoreland\".",
+    "evidence": "abbreviation name refers to Abbrev; character \"Earl of Westmoreland\" refers to CharName = 'Earl of Westmoreland'",
+    "sql": "SELECT DISTINCT Abbrev FROM characters WHERE CharName = 'Earl of Westmoreland'"
+  },
+  {
+    "question": "How many paragraphs are there in the scene whose description is \"A Sea-port in Cyprus. An open place near the quay.\"?",
+    "evidence": "",
+    "sql": "SELECT SUM(T2.ParagraphNum) FROM chapters AS T1 INNER JOIN paragraphs AS T2 ON T1.id = T2.chapter_id WHERE T1.Description = 'A Sea-port in Cyprus. An open place near the quay.'"
+  },
+  {
+    "question": "How many \"servant to Timon\" characters are there?",
+    "evidence": "servant to Timon refers to characters.Description = 'servant to Timon'",
+    "sql": "SELECT COUNT(id) FROM characters WHERE Description = 'servant to Timon'"
+  },
+  {
+    "question": "What is the title of the first ever work of William Shakespeare?",
+    "evidence": "first ever work refers to min(Date)",
+    "sql": "SELECT Title FROM works WHERE Date = ( SELECT MIN(Date) FROM works )"
+  },
+  {
+    "question": "How many poems did Shakespeare write?",
+    "evidence": "poems refers to GenreType = 'Poem'",
+    "sql": "SELECT COUNT(id) FROM works WHERE GenreType = 'Poem'"
+  },
+  {
+    "question": "How many paragraphs are there in \"Ay, surely, mere the truth: I know his lady.\"?",
+    "evidence": "\"Ay, surely, mere the truth: I know his lady.\" refers to PlainText = 'Ay, surely, mere the truth: I know his lady.'",
+    "sql": "SELECT ParagraphNum FROM paragraphs WHERE PlainText = 'Ay, surely, mere the truth: I know his lady.'"
+  },
+  {
+    "question": "How many scenes are there in the 5th act of \"History of Henry VIII\"?",
+    "evidence": "5th act refers to Act = 5; \"History of Henry VIII\" refers to LongTitle = 'History of Henry VIII'",
+    "sql": "SELECT SUM(T2.Scene) FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id WHERE T2.Act = 5 AND T1.LongTitle = 'History of Henry VIII'"
+  },
+  {
+    "question": "What are the titles and genres of the one-act works of Shakespeare?",
+    "evidence": "one-act works refers to count(Act) = 1; genre refers to GenreType\n",
+    "sql": "SELECT DISTINCT T1.Title, T1.GenreType FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id WHERE T2.Act = 1"
+  },
+  {
+    "question": "List the character names and descriptions of chapter ID 18710.",
+    "evidence": "character names refers to CharName",
+    "sql": "SELECT DISTINCT T1.CharName, T1.Description FROM characters AS T1 INNER JOIN paragraphs AS T2 ON T1.id = T2.character_id WHERE T2.Chapter_id = 18710"
+  },
+  {
+    "question": "List the scenes and descriptions in Act 1 of \" Pericles, Prince of Tyre\".",
+    "evidence": "\" Pericles, Prince of Tyre\" refers to LongTitle = 'Pericles, Prince of Tyre'",
+    "sql": "SELECT T2.Scene, T2.Description FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id WHERE T1.LongTitle = 'Pericles, Prince of Tyre' AND T2.Act = 1"
+  },
+  {
+    "question": "Describe the full title which had the character named Servant to Montague.",
+    "evidence": "full title refers to LongTitle; character named Servant to Montague refers to characters.Description = 'Servant to Montague'",
+    "sql": "SELECT DISTINCT T1.LongTitle FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id INNER JOIN paragraphs AS T3 ON T2.id = T3.chapter_id INNER JOIN characters AS T4 ON T3.character_id = T4.id WHERE T4.Description = 'Servant to Montague'"
+  },
+  {
+    "question": "Provide the character name, paragraph number, and plain text of \"cousin to the king\" description.",
+    "evidence": "character name refers to CharName; paragraph number refers to ParagraphNum",
+    "sql": "SELECT T1.CharName, T2.ParagraphNum, T2.PlainText FROM characters AS T1 INNER JOIN paragraphs AS T2 ON T1.id = T2.character_id WHERE T1.Description = 'cousin to the king'"
+  },
+  {
+    "question": "How many \"all\" character names have the \"all\" abbreviation?",
+    "evidence": "character names refers to CharName\uff1b\"all\" abbreviation refers to Abbrev = 'all'",
+    "sql": "SELECT COUNT(id) FROM characters WHERE Abbrev = 'All'"
+  },
+  {
+    "question": "From 1593 onwards, what is the difference between the number of comedy works and history works?",
+    "evidence": "From 1593 onwards refers to Date > 1593; comedy works and history works refers to GenreType = 'comedy' and GenreType = 'History'",
+    "sql": "SELECT SUM(IIF(GenreType = 'Comedy', 1, 0)) - SUM(IIF(GenreType = 'History', 1, 0)) FROM works WHERE Date > 1593"
+  },
+  {
+    "question": "What is the name of the character that can be found in paragraph 8 of chapter 18820?",
+    "evidence": "name of the character refers to CharName; paragraph 8 refers to ParagraphNum = 8; chapter 18820 refers to chapter_id = 18820",
+    "sql": "SELECT T1.CharName FROM characters AS T1 INNER JOIN paragraphs AS T2 ON T1.id = T2.character_id WHERE T2.ParagraphNum = 8 AND T2.chapter_id = 18820"
+  },
+  {
+    "question": "How many of the works of Shakespeare are Tragedy?",
+    "evidence": "Tragedy refers to GenreType = 'Tragedy'",
+    "sql": "SELECT COUNT(id) FROM works WHERE GenreType = 'Tragedy'"
+  },
+  {
+    "question": "Among the works of Shakespeare, how many of them have the word \"Henry\" on its title?",
+    "evidence": "works refers to Title; have the word \"Henry\" on its title refers to Title = '%Henry%'",
+    "sql": "SELECT COUNT(id) FROM works WHERE Title LIKE '%Henry%'"
+  },
+  {
+    "question": "Give the character's ID of the character that said the paragraph \"O my poor brother! and so perchance may he be.\"",
+    "evidence": "\"O my poor brother! and so perchance may he be.\" refers to\u00a0 PlainText = 'O my poor brother! and so perchance may he be.'",
+    "sql": "SELECT character_id FROM paragraphs WHERE PlainText = 'O my poor brother! and so perchance may he be.'"
+  },
+  {
+    "question": "How many of Shakespeare's works were finished before the year 1602?",
+    "evidence": "finished before the year 1602 refers to Date < 1602",
+    "sql": "SELECT COUNT(id) FROM works WHERE Date < 1602"
+  },
+  {
+    "question": "What is the paragraph number with plain text \"This is Illyria, lady\"?",
+    "evidence": "paragraph number refers to ParagraphNum",
+    "sql": "SELECT ParagraphNum FROM paragraphs WHERE PlainText = 'This is Illyria, lady.'"
+  },
+  {
+    "question": "How many number of paragraphs are there in chapter ID 18881?",
+    "evidence": "number of paragraphs refers to ParagraphNum",
+    "sql": "SELECT COUNT(ParagraphNum) FROM paragraphs WHERE chapter_id = 18881"
+  },
+  {
+    "question": "How many chapters include the character name \"First Witch\"?",
+    "evidence": "character name \"First Witch\" refers to CharName = 'First Witch'",
+    "sql": "SELECT COUNT(T2.chapter_id) FROM characters AS T1 INNER JOIN paragraphs AS T2 ON T1.id = T2.character_id WHERE T1.CharName = 'First Witch'"
+  },
+  {
+    "question": "Calculate average scene per act in Antony and Cleopatra.",
+    "evidence": "Antony and Cleopatra refers to Title = 'Antony and Cleopatra'; average scene per act = divide(sum(Scene), count(act))\n",
+    "sql": "SELECT CAST(SUM(T2.Scene) AS REAL) / COUNT(T2.act) FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id WHERE T1.Title = 'Antony and Cleopatra'"
+  },
+  {
+    "question": "What is the description of chapter 18704, where there is a character called Orsino?",
+    "evidence": "chapter 18704 refers to chapters.id = 18704; character called Orsino refers to CharName = 'Orsino'",
+    "sql": "SELECT DISTINCT T3.Description FROM characters AS T1 INNER JOIN paragraphs AS T2 ON T1.id = T2.character_id INNER JOIN chapters AS T3 ON T2.chapter_id = T3.id WHERE T1.CharName = 'Orsino' AND T3.ID = 18704"
+  },
+  {
+    "question": "Who is the character that said \"This is Illyria, lady.\"?",
+    "evidence": "character refers to CharName; \"This is Illyria, lady.\" refers to PlainText = 'This is Illyria, lady.'",
+    "sql": "SELECT T1.CharName FROM characters AS T1 INNER JOIN paragraphs AS T2 ON T1.id = T2.character_id WHERE T2.PlainText = 'This is Illyria, lady.'"
+  },
+  {
+    "question": "Among the comedy works of Shakespeare, what is the percentage of his works with a character named \"antonio\"?",
+    "evidence": "comedy works refers to GenreType = 'Comedy'; a character named \"antonio\" refers to CharName = 'antonio'; percentage = divide(sum(CharName = 'Antonio'), count(CharName)) as percentage",
+    "sql": "SELECT CAST(SUM(IIF(T4.CharName = 'antonio', 1, 0)) AS REAL) * 100 / COUNT(T1.id) FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id INNER JOIN paragraphs AS T3 ON T2.id = T3.chapter_id INNER JOIN characters AS T4 ON T3.character_id = T4.id WHERE T1.GenreType = 'Comedy'"
+  },
+  {
+    "question": "Give the title of the work that contains the character \"Shylock\".",
+    "evidence": "character \"Shylock\" refers to CharName = 'Shylock'",
+    "sql": "SELECT DISTINCT T1.Title FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id INNER JOIN paragraphs AS T3 ON T2.id = T3.chapter_id INNER JOIN characters AS T4 ON T3.character_id = T4.id WHERE T4.CharName = 'Shylock'"
+  },
+  {
+    "question": "Who is the daughter of Capulet?",
+    "evidence": "daughter of Capulet refers to characters.Description = 'Daughter to Capulet'",
+    "sql": "SELECT CharName FROM characters WHERE Description = 'Daughter to Capulet'"
+  },
+  {
+    "question": "Which of Shakespeare's work has chapter description of \"A field near Windsor\"?",
+    "evidence": "",
+    "sql": "SELECT T2.Title FROM chapters AS T1 INNER JOIN works AS T2 ON T1.work_id = T2.id WHERE T1.Description = 'A field near Windsor.'"
+  },
+  {
+    "question": "What is the title which has character named \"Froth\"?",
+    "evidence": "character named \"Froth\" refers to CharName = 'Froth'",
+    "sql": "SELECT DISTINCT T1.title FROM works AS T1 INNER JOIN chapters AS T2 ON T1.id = T2.work_id INNER JOIN paragraphs AS T3 ON T2.id = T3.chapter_id INNER JOIN characters AS T4 ON T3.character_id = T4.id WHERE T4.CharName = 'Froth'"
+  }
+]

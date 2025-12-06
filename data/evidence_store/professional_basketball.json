@@ -1,0 +1,567 @@
+[
+  {
+    "question": "List the team name and the total wins of the team in year 2005 which has greater winning from the previous year.",
+    "evidence": "2005 refers to year = 2005 ; previous year refers to year = 2004; team with greater winning than previous year refers to Won where year = 2005 > Won where year = 2004; team name refers to tmID",
+    "sql": "SELECT T1.name, T1.won FROM teams AS T1 INNER JOIN ( SELECT * FROM teams WHERE year = 2004 ) AS T2 on T1.tmID = T2.tmID WHERE T1.year = 2005 and T1.won > T2.won"
+  },
+  {
+    "question": "Which are the teams coached by 'adelmri01' from year 1990-1995. List the team name, year and offense point.",
+    "evidence": "year 1990-1995 refers to year between 1990 and 1995; 'adelmri01' is the coachID; offense point refers to o_fgm",
+    "sql": "SELECT T2.name, T1.year, T2.o_pts FROM coaches AS T1 INNER JOIN teams AS T2 ON T1.tmID = T2.tmID AND T1.year = T2.year WHERE T1.year BETWEEN 1990 AND 1995 AND T1.coachID = 'adelmri01'"
+  },
+  {
+    "question": "Which coach of the Chicago Bulls during the year 1981 won the NBA Coach of the Year award in the 1970s?",
+    "evidence": "\"Chicago Bull\" is the name of team; during the year 1981 refers to year = 1981; 'NBA Coach of the Year' is the award; in the 1970s refers to year between 1970 to 1979",
+    "sql": "SELECT DISTINCT T2.coachID FROM coaches AS T1 INNER JOIN awards_coaches AS T2 ON T1.coachID = T2.coachID INNER JOIN teams AS T3 ON T3.tmID = T1.tmID WHERE T2.award = 'NBA Coach of the Year' AND T2.year BETWEEN 1970 AND 1979 AND T1.year = 1981 AND T3.name = 'Chicago Bulls'"
+  },
+  {
+    "question": "In what year did the only team to beat the Houston in the final round of postseason series games earn its lowest ranking?",
+    "evidence": "beat the Huston refers to tmIDLoser = 'HSM';\u00a0 in final round of post season refers to round = 'DSF'",
+    "sql": "SELECT T2.year FROM series_post AS T1 INNER JOIN teams AS T2 ON T1.tmIDWinner = T2.tmID WHERE T1.round = 'DSF' AND T1.tmIDLoser = 'HSM' ORDER BY T2.rank ASC LIMIT 1"
+  },
+  {
+    "question": "What is the birth date of the player with the most assists during the 1985 All-Star season?",
+    "evidence": "most assist refers to Max(assists); in 1985 All Star season refers to season_id = 1985",
+    "sql": "SELECT T1.birthDate FROM players AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID WHERE T2.season_id = 1985 ORDER BY T2.assists DESC LIMIT 1"
+  },
+  {
+    "question": "Which player, born in Winter Haven, played 12 minutes per season during the 1980s in the All-Stars?",
+    "evidence": "born in Winter Haven refers to birthCity = 'Winter Haven'; during the 1980s in All-Stars refers to season_id = 1980; played in 12 minutes\u00a0 per season refers to minutes = 12",
+    "sql": "SELECT DISTINCT T1.firstName, T1.middleName, T1.lastName FROM players AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID WHERE T1.birthCity = 'Winter Haven' AND T2.season_id BETWEEN 1980 AND 1989 AND T2.minutes = 12"
+  },
+  {
+    "question": "Between the years 1990 and 2007, of the total rebounds achieved by each player, how many managed to exceed 75% of defensive rebounds?",
+    "evidence": "the year 1990 and 2007 refers to year BETWEEN 1990 AND 2007; exceed 75% of defensive rebounds refers to Divide (dRebounds, rebounds) * 100 > 75",
+    "sql": "SELECT COUNT(DISTINCT playerID) FROM player_allstar WHERE CAST(d_rebounds AS REAL) * 100 / rebounds > 75 AND season_id BETWEEN 1990 AND 2007"
+  },
+  {
+    "question": "Of all the teams coached by the winner of the 1994 NBA Coach of the Year award, which team has lost the most times playing at home?",
+    "evidence": "of 1994 refers to year = 1994; 'NBA Coach of the Year' is the award; lost the most time at home refers to Max(homeLost)",
+    "sql": "SELECT T3.tmID FROM awards_coaches AS T1 INNER JOIN coaches AS T2 ON T1.coachID = T2.coachID INNER JOIN teams AS T3 ON T3.tmID = T2.tmID WHERE T1.year = 1994 AND T1.award = 'NBA Coach of the Year' GROUP BY T3.tmID ORDER BY SUM(T3.homeLost) DESC LIMIT 1"
+  },
+  {
+    "question": "Which winning team in the final round of the postseason series games against the LAL won more than 60 games in the NBA league during the year 1996?",
+    "evidence": "final round of post season refers to round = 'CSF'; won against LAL refers to tmIDLoser = 'LAL'; in the NBA league refers to lgID = 'NBA'; won more than 60 games refers to won > 60",
+    "sql": "SELECT DISTINCT T2.tmID FROM series_post AS T1 INNER JOIN teams AS T2 ON T1.tmIDWinner = T2.tmID WHERE T2.won > 60 AND T1.year = 1996 AND T1.round = 'CSF' AND T1.tmIDLoser = 'LAL'"
+  },
+  {
+    "question": "What is the name of the coach during whose period of coaching, a team has the most numbers of games won in the post-season games?",
+    "evidence": "the most number of game won in post season refers to Max(post_wins); coach refers to coachID",
+    "sql": "SELECT coachID FROM coaches ORDER BY post_wins DESC LIMIT 1"
+  },
+  {
+    "question": "Among the players who went to high school in Chicago, how many of them belongs to the west conference?",
+    "evidence": "high school in Chicago refers to hsCity = 'Chicago'; belong to the west conference refers to divID = 'WE'",
+    "sql": "SELECT COUNT(DISTINCT T1.playerID) FROM players AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID WHERE T1.hsCity = 'Chicago' AND T2.conference = 'West'"
+  },
+  {
+    "question": "For the players who belongs to the east conference, please list the name of the college they went to.",
+    "evidence": "belong to the east conference refers to divID = 'EA'",
+    "sql": "SELECT DISTINCT T1.college FROM players AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID WHERE T2.conference = 'East'"
+  },
+  {
+    "question": "Among the players from the NBL league, how many of them were born in Spencer?",
+    "evidence": "\"NBL\" is the lgID; 'Spencer' is the birthCity",
+    "sql": "SELECT COUNT(DISTINCT T1.playerID) FROM players AS T1 INNER JOIN players_teams AS T2 ON T1.playerID = T2.playerID WHERE T1.birthCity = 'Spencer' AND T2.lgID = 'NBL'"
+  },
+  {
+    "question": "Please list the birth date of the player who has won the most MVPs.",
+    "evidence": "won the most MVP refers to Max(Count(award = 'Most Valuable Player'))",
+    "sql": "SELECT T1.birthDate FROM players AS T1 INNER JOIN awards_players AS T2 ON T1.playerID = T2.playerID WHERE T2.award = 'Most Valuable Player' GROUP BY T1.playerID, T1.birthDate ORDER BY COUNT(award) DESC LIMIT 1"
+  },
+  {
+    "question": "Among the players born in Whitestone, how many of them have won the MVP?",
+    "evidence": "\"Whitestone\" is the birthCity of the player; won the MVP refers to award = 'Most Valuable Player'",
+    "sql": "SELECT COUNT(DISTINCT T1.playerID) FROM players AS T1 INNER JOIN awards_players AS T2 ON T1.playerID = T2.playerID WHERE T2.award = 'Most Valuable Player' AND T1.birthCity = 'Houston'"
+  },
+  {
+    "question": "What is the average weight of the players who have won the award of Rookie of the year?",
+    "evidence": "\"Rookie of the Year\" is the award; average weight = Divide (Sum(weight), Count(playerID))",
+    "sql": "SELECT AVG(T1.weight) FROM players AS T1 INNER JOIN awards_players AS T2 ON T1.playerID = T2.playerID WHERE T2.award = 'Rookie of the Year'"
+  },
+  {
+    "question": "Please list the top ten teams with the highest scores in 2000.",
+    "evidence": "in 2000 refers to year = 2000; team with highest score refers to Max(o_fgm)",
+    "sql": "SELECT tmID FROM players_teams WHERE year = 2000 GROUP BY tmID ORDER BY SUM(PostPoints) DESC LIMIT 10"
+  },
+  {
+    "question": "Which teams have winning rate less than 50%?",
+    "evidence": "team with winning rate less than 50% refers to Divide (won, Sum(won, lost)) < 0.5",
+    "sql": "SELECT name FROM teams WHERE CAST(won AS REAL) * 100 / (won + lost) < 50"
+  },
+  {
+    "question": "Which coach has serviced in NBA for more than 10 years.",
+    "evidence": "\"NBA\" is the lgID; coach who serviced for more than 10 years refers to coachID where Subtract (Max(year), Min(year)) > 10",
+    "sql": "SELECT coachID FROM coaches WHERE lgID = 'NBA' GROUP BY coachID HAVING MAX(year) - MIN(year) > 10"
+  },
+  {
+    "question": "Which player from \"AFS\" team has the tallest height?",
+    "evidence": "\"AFS\" is the tmID; tallest height refers to Max(height)",
+    "sql": "SELECT T1.firstName, T1.middleName, T1.lastName FROM players AS T1 INNER JOIN players_teams AS T2 ON T1.playerID = T2.playerID WHERE T2.tmID = 'AFS' ORDER BY T1.height DESC LIMIT 1"
+  },
+  {
+    "question": "Please list down the last name of players from \"BLB\" team.",
+    "evidence": "\"BLB\" is the tmID",
+    "sql": "SELECT T1.lastName FROM players AS T1 INNER JOIN players_teams AS T2 ON T1.playerID = T2.playerID WHERE T2.tmID = 'BLB'"
+  },
+  {
+    "question": "Please list the coach IDs who received the award twice from 1970 to 1990.",
+    "evidence": "from 1970 to 1990 refers to year between 1970 and 1990;\u00a0 received award twice refers to coachID where Count(coachID) = 2",
+    "sql": "SELECT coachID FROM awards_coaches WHERE year BETWEEN 1970 AND 1990 GROUP BY coachID, award HAVING COUNT(award) = 2"
+  },
+  {
+    "question": "From 1962 to 2011, how many coaches received both NBA and ABA awards?",
+    "evidence": "from 1962 to 2011 refers to year between 1960 and 2011; received both NBA and ABA award refers to coachID where award LIKE 'NBA%' and 'ABA%'",
+    "sql": "SELECT COUNT(DISTINCT coachID) FROM awards_coaches WHERE year BETWEEN 1962 AND 2011 AND award = 'ABA Coach of the Year' AND coachID IN ( SELECT coachID FROM awards_coaches WHERE year BETWEEN 1962 AND 2011 AND award = 'NBA Coach of the Year' )"
+  },
+  {
+    "question": "Please list the last names and first names of all-star players who are higher than 75 inch.",
+    "evidence": "higher than 75 inch refers to height > 75",
+    "sql": "SELECT DISTINCT T1.lastName, T1.firstName FROM players AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID WHERE T1.height > 75"
+  },
+  {
+    "question": "What is the minimum weight of all-star players coming from UCLA college?",
+    "evidence": "minimum weight refers to Min(weight)",
+    "sql": "SELECT MIN(T1.weight) FROM players AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID WHERE T1.college = 'UCLA'"
+  },
+  {
+    "question": "From 1960 to 1970, what is the total point of all-star players who are still alive?",
+    "evidence": "from 1960 to 1970 refers to season_id between 1960 and 1970; still alive refers to deathDate = '0000-00-00'",
+    "sql": "SELECT SUM(T2.points) FROM players AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID WHERE T2.season_id BETWEEN 1960 AND 1970 AND T1.deathDate = '0000-00-00'"
+  },
+  {
+    "question": "How many players received Rookie of the Year award from 1969 to 2010?",
+    "evidence": "from 1969 to 2010 refers to year BETWEEN 1969 and 2010; 'Rookie of the Year' is the award",
+    "sql": "SELECT COUNT(playerID) FROM awards_players WHERE year BETWEEN 1969 AND 2010 AND award = 'Rookie of the Year'"
+  },
+  {
+    "question": "From 1950 to 1970, what is the maximum point of players whose teams were ranked 1?",
+    "evidence": "from 1950 to 1970 refers to year between 1950 and 1970; team with rank 1 refers to rank = 1; maximum point refers to Max(points)",
+    "sql": "SELECT MAX(T2.points) FROM teams AS T1 INNER JOIN players_teams AS T2 ON T1.tmID = T2.tmID AND T1.year = T2.year WHERE T1.year BETWEEN 1950 AND 1970 AND T1.rank = 1"
+  },
+  {
+    "question": "Among the teams that were ranked 3 from 1937 to 1940, what is the team name whose players had the highest point?",
+    "evidence": "from 1937 to 1940 refers to year between 1937 and 1940; player with highest point refers to Max(points)",
+    "sql": "SELECT DISTINCT T1.name FROM teams AS T1 INNER JOIN players_teams AS T2 ON T1.tmID = T2.tmID AND T1.year = T2.year WHERE T1.rank = 3 AND T1.year BETWEEN 1937 AND 1940 ORDER BY T2.points DESC LIMIT 1"
+  },
+  {
+    "question": "In 1937, how many teams whose players got at least 500 points?",
+    "evidence": "in 1937 refers to year = 1937; player got at least 500 points refers to Sum(points) > = 500",
+    "sql": "SELECT COUNT(*) FROM ( SELECT T2.name, SUM(T1.points) FROM players_teams AS T1 INNER JOIN teams AS T2 ON T1.tmID = T2.tmID AND T1.year = T2.year WHERE T1.year = 1937 GROUP BY T2.name HAVING SUM(points) >= 500 ) AS T3"
+  },
+  {
+    "question": "In 1990, how many players whose teams had the winning rate of more than 75%?",
+    "evidence": "in 1990 refers to year = 1990; winning rate of more than 75% refers to Divide(won, games) > 0.75",
+    "sql": "SELECT COUNT(DISTINCT T1.playerID) FROM players_teams AS T1 INNER JOIN teams AS T2 ON T1.tmID = T2.tmID AND T1.year = T2.year WHERE CAST(T2.won AS REAL) * 100 / CAST(T2.games AS REAL) > 75 AND T1.year = 1990"
+  },
+  {
+    "question": "What are the basketball players' BMI ranges?",
+    "evidence": "BMI = Multiply(Divide(weight, Multiply(height, height)), 703)",
+    "sql": "SELECT MIN(CAST(weight AS REAL) / (height * height)) , MAX(CAST(weight AS REAL) / (height * height)) FROM players"
+  },
+  {
+    "question": "Who is the tallest player in Denver Nuggets since 1980?",
+    "evidence": "\"Denver Nuggets\" is the name of team; since 1980 refers to year > 1980; tallest player = Max(height)",
+    "sql": "SELECT T1.firstName, T1.lastName FROM players AS T1 INNER JOIN players_teams AS T2 ON T1.playerID = T2.playerID INNER JOIN teams AS T3 ON T3.tmID = T2.tmID WHERE T3.name = 'Denver Nuggets' AND T2.year > 1980 ORDER BY T1.height DESC LIMIT 1"
+  },
+  {
+    "question": "Among the players who have passed away, who had the most award?",
+    "evidence": "pass away refers to deathDate ! = 'null'; most award refers to playerID where Max(Count(award))",
+    "sql": "SELECT T1.playerID FROM players AS T1 INNER JOIN awards_players AS T2 ON T1.playerID = T2.playerID WHERE deathDate IS NOT NULL GROUP BY T1.playerID ORDER BY COUNT(award) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the full name of the team that has the most players from UCLA?",
+    "evidence": "\"UCLA\" is the college; team with most players refers to tmID where Max(Count(playerID))",
+    "sql": "SELECT T3.name FROM players AS T1 INNER JOIN players_teams AS T2 ON T1.playerID = T2.playerID INNER JOIN teams AS T3 ON T3.tmID = T2.tmID WHERE T1.college = 'UCLA' GROUP BY T3.name ORDER BY COUNT(DISTINCT T1.playerID) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the average BMI of an All-star player?",
+    "evidence": "average BMI refers to AVG (Multiply(Divide(weight, Multiply(height, height)), 703))",
+    "sql": "SELECT AVG(CAST(T1.weight AS REAL) / (T1.height * T1.height)) FROM players AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID"
+  },
+  {
+    "question": "What is the full name of the team with the fastest growth in winning rate in the 'ABA' league from 1972 to 1973?",
+    "evidence": "\"ABA\" is the lgID; from 1972 to 1973 refers to year = 1972 and year = 1973; team with the fastest growth in winning rate = Max(Subtract(Divide(won where year = 1973, Sum(won, lost)),Divide(won where year = 1972, Sum(won, lost))))",
+    "sql": "SELECT T1.name FROM teams AS T1 INNER JOIN ( SELECT * FROM teams WHERE lgID = 'ABA' AND year = 1972 ) AS T2 ON T1.tmID = T2.tmID WHERE T1.lgID = 'ABA' AND T1.year = 1973 ORDER BY (CAST(T1.won AS REAL) / (T1.won + T1.lost) - (CAST(T2.won AS REAL) / (T2.won + T2.lost))) DESC LIMIT 1"
+  },
+  {
+    "question": "Among the coaches who won the 'ABA Coach of the Year' award, which is the coach with the highest number of won games?",
+    "evidence": "\"ABA Coach of the Year\" is the award; highest number of won games refers to Max(Count(won))",
+    "sql": "SELECT T1.coachID FROM coaches AS T1 INNER JOIN awards_coaches AS T2 ON T1.coachID = T2.coachID WHERE T2.award = 'ABA Coach of the Year' GROUP BY T1.coachID, T1.won ORDER BY T1.won DESC LIMIT 1"
+  },
+  {
+    "question": "What is the full name of the team that the 'NBA Coach of the Year' 1992 winner coached?",
+    "evidence": "\"NBA Coach of the Year\" is the award; in 1992 refers to year = 1992;",
+    "sql": "SELECT name FROM teams AS T1 INNER JOIN coaches AS T2 ON T1.tmID = T2.tmID AND T1.year = T2.year INNER JOIN awards_coaches AS T3 ON T2.coachID = T3.coachID AND T2.year = T3.year WHERE T3.year = 1992 AND award = 'NBA Coach of the Year'"
+  },
+  {
+    "question": "Among the Most improved Players awarded from 1985-1990, how many player whose country is USA?",
+    "evidence": "the Most improved Player refers to award = 'Most Improved Player'; from 1985-1990 refers to year between 1985 and 1990; country is USA refers to birthCountry = 'USA'",
+    "sql": "SELECT COUNT(DISTINCT T2.playerID) FROM awards_players AS T1 INNER JOIN players AS T2 ON T1.playerID = T2.playerID WHERE T1.award = 'Most Improved Player' AND T2.birthCountry = 'USA' AND T1.year BETWEEN 1985 AND 1990"
+  },
+  {
+    "question": "Please list out the first name and last name of player who attended California college and have been selected as all stars?",
+    "evidence": "California college refers to college = 'California'",
+    "sql": "SELECT DISTINCT T1.firstName, T1.lastName FROM players AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID WHERE T1.college = 'California'"
+  },
+  {
+    "question": "How many players received Most Valuable Player award from 1969 to 1975?",
+    "evidence": "Most Valuable Player award refers to award = 'Most Valuable Player'; from 1969 to 1975 refers to year between 1969 and 1975",
+    "sql": "SELECT COUNT(DISTINCT playerID) FROM awards_players WHERE year BETWEEN 1969 AND 1975 AND award = 'Most Valuable Player'"
+  },
+  {
+    "question": "Which state has the most players selected as all stars?",
+    "evidence": "state refers to birthState; the most players refers to max(count(playerID))",
+    "sql": "SELECT T1.birthState FROM players AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID GROUP BY T1.birthState ORDER BY COUNT(DISTINCT T1.playerID) DESC LIMIT 1"
+  },
+  {
+    "question": "List out all the coach ID who have served more than 2 different teams.",
+    "evidence": "more than 2 different teams refers to count(tmID) > 2",
+    "sql": "SELECT coachID FROM coaches GROUP BY coachID HAVING COUNT(DISTINCT tmID) > 2"
+  },
+  {
+    "question": "Which coach has the most 'won' than 'lost' in year '1988'?",
+    "evidence": "in year '1988' refers to year = 1988; the most 'won' than 'lost' refers to max(subtract(won, lost))",
+    "sql": "SELECT coachID FROM coaches WHERE year = 1988 ORDER BY won - lost DESC LIMIT 1"
+  },
+  {
+    "question": "Name the team in which the coach won the title 'NBA Coach of the Year' in 2010.",
+    "evidence": "team name refers to teams.name; won the title 'NBA Coach of the Year' refers to award = 'NBA Coach of the Year'; in 2010 refers to year = 2010",
+    "sql": "SELECT DISTINCT T1.tmID FROM coaches AS T1 INNER JOIN awards_coaches AS T2 ON T1.coachID = T2.coachID WHERE T2.year = 2010 AND T2.award = 'NBA Coach of the Year'"
+  },
+  {
+    "question": "List the full name and age of the player when he won the \"Finals MVP\" in 2003.",
+    "evidence": "full name refers to firstName, middleName, lastName; age = subtract(2003, year(birthDate)); won the \"Finals MVP\" refers to award = 'Finals MVP'; in 2003 refers to year = 2003",
+    "sql": "SELECT T1.firstName, T1.middleName, T1.lastName , 2003 - strftime('%Y', T1.birthDate) FROM awards_players AS T2 JOIN players AS T1 ON T2.playerID = T1.playerID WHERE T2.award = 'Finals MVP' AND T2.year = 2003"
+  },
+  {
+    "question": "List the champion (team name) and year from year 1950 to 1960.",
+    "evidence": "champion refers to round = 'F'; team name refers to teams.name; from year 1950 to 1960 refers to year between 1950 and 1960",
+    "sql": "SELECT DISTINCT T1.name, T2.year FROM teams AS T1 JOIN series_post AS T2 ON T1.tmID = T2.tmIDWinner WHERE T2.round = 'F' AND T2.year BETWEEN 1950 AND 1960"
+  },
+  {
+    "question": "Name the youngest player who ever won \"Rookie of the Year\".",
+    "evidence": "player name refers to playerID; the youngest refers to max(birthDate); won \"Rookie of the Year\" refers to award = 'Rookie of the Year'",
+    "sql": "SELECT T1.firstName, T1.middleName, T1.lastName FROM players AS T1 INNER JOIN awards_players AS T2 ON T1.playerID = T2.playerID WHERE T2.award = 'Rookie of the Year' ORDER BY T1.birthDate DESC LIMIT 1"
+  },
+  {
+    "question": "List the full name of players who are drafted from round 1 in 1973 but not born in USA.",
+    "evidence": "full name refers to firstName, middleName, lastName; in 1973 refers to year = 1973; not born in USA refers to birthCountry <> 'USA'",
+    "sql": "SELECT T1.firstName, T1.middleName, T1.lastName FROM players AS T1 INNER JOIN draft AS T2 ON T1.playerID = T2.playerID WHERE T2.draftRound = 1 AND T1.birthCountry != 'USA' AND T2.draftYear = 1973"
+  },
+  {
+    "question": "List all the coatches of the Oklahoma City Thunder",
+    "evidence": "coach refers to coachID; Oklahoma City Thunder refers to name = 'Oklahoma City Thunder'",
+    "sql": "SELECT DISTINCT coachID FROM coaches AS T1 INNER JOIN teams AS T2 ON T1.tmID = T2.tmID WHERE name = 'Oklahoma City Thunder'"
+  },
+  {
+    "question": "How many players, in games played in 1990, achieved 50% or less of oRebounds than dRebounds.",
+    "evidence": "in 1990 refers to season_id = 1990; 50% or less of oRebounds than dRebounds refers to o_rebounds < = multiply(d_rebounds, 0.5)",
+    "sql": "SELECT COUNT(playerID) FROM players_teams WHERE CAST(oRebounds AS REAL) * 100 / dRebounds <= 50 AND year = 1990"
+  },
+  {
+    "question": "How many players did not get more than 10 steals between the years 2000 and 2005?",
+    "evidence": "did not get more than 10 steals refers to count(steals) < = 10; between the years 2000 and 2005 refers to season_id between 2000 and 2005",
+    "sql": "SELECT COUNT(DISTINCT playerID) FROM player_allstar WHERE season_id BETWEEN 2000 AND 2005 AND steals <= 10"
+  },
+  {
+    "question": "Which winning team in the 1947 playoff quarterfinals managed to score 3,513 defensive points that same year?",
+    "evidence": "team refers to tmID; quarterfinal refers to round = 'QF'; score 3,513 defensive points refers to d_pts > = 3513",
+    "sql": "SELECT T2.tmID FROM series_post AS T1 INNER JOIN teams AS T2 ON T1.tmIDWinner = T2.tmID WHERE T1.year = 1947 AND T1.round = 'QF' AND T2.d_pts = 3513"
+  },
+  {
+    "question": "Percentage of games lost out of total games played by the Houston Mavericks",
+    "evidence": "Houston Mavericks refers to name = 'Houston Mavericks'; percentage = divide(sum(lost), sum(games)) * 100%",
+    "sql": "SELECT CAST(SUM(lost) AS REAL) * 100 / SUM(games) FROM teams WHERE name = 'Houston Mavericks'"
+  },
+  {
+    "question": "How many times between 1975 and 1980 did the player abdulka01 play for LAL?",
+    "evidence": "between 1975 and 1980 refers to year between 1975 and 1980; player abdulka01 refers to playerID = 'abdulka01'; play for LAL refers to tmID = 'LAL'",
+    "sql": "SELECT COUNT(DISTINCT T2.year) FROM players AS T1 INNER JOIN players_teams AS T2 ON T1.playerID = T2.playerID WHERE T2.tmID = 'LAL' AND T2.year BETWEEN 1975 AND 1980 AND T1.playerID = 'abdulka01'"
+  },
+  {
+    "question": "Please list the top five players with the most steals in the year 1997. Please give their full name.",
+    "evidence": "full name refers to firstName, middleName, lastName; in the year 1997 refers to year = 1997; the most steals refers to max(steals)",
+    "sql": "SELECT DISTINCT T1.firstName, T1.middleName, T1.lastName FROM players AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID WHERE T2.season_id = 1997 ORDER BY T2.steals DESC LIMIT 5"
+  },
+  {
+    "question": "What is the name of the university that was drafted from the player who won the NBA Finals MVP in 1990?",
+    "evidence": "name of the university refers to highSchool; NBA refers to lgID = 'NBA'; Finals MVP refers to award = 'Finals MVP'; in 1990 refers to year = 1990",
+    "sql": "SELECT T1.college FROM players AS T1 INNER JOIN awards_players AS T2 ON T1.playerID = T2.playerID WHERE T2.year = 1990 AND T2.award = 'Finals MVP'"
+  },
+  {
+    "question": "Among the NBA winning coaches, which are from STL team? Please list their coach id.",
+    "evidence": "NBA refers to lgID = 'NBA'; STL team refers to tmID = 'STL'",
+    "sql": "SELECT DISTINCT T2.coachID FROM coaches AS T1 INNER JOIN awards_coaches AS T2 ON T1.coachID = T2.coachID WHERE T1.tmID = 'STL' AND T1.lgID = 'NBA'"
+  },
+  {
+    "question": "How many times have coaches who were from CHI been awarded as NBA Coach of the Year?",
+    "evidence": "CHI refers to tmID = 'CHI'; awarded Coach of the Year refers to award = 'Coach of the Year'; NBA refers to lgID = 'NBA'",
+    "sql": "SELECT COUNT(DISTINCT T2.coachID) FROM coaches AS T1 INNER JOIN awards_coaches AS T2 ON T1.coachID = T2.coachID WHERE T1.tmID = 'CHI' AND T2.award = 'NBA Coach of the Year'"
+  },
+  {
+    "question": "Which player from Wake Forest college did the most offensive rebounds than defensive rebounds in the all-star? Please mention the full name of the player including the middle name if have any.",
+    "evidence": "Wake Forest college refers to highSchool = 'Wake Forest college'; did the most offensive rebounds than defensive rebounds refers to max(subtract(sum(oRebounds), sum(dRebounds))); full name refers to first_name, middle_name, last_name",
+    "sql": "SELECT T1.firstName, T1.middleName, T1.lastName FROM players AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID WHERE T1.college = 'Wake Forest' AND T2.o_rebounds > T2.d_rebounds"
+  },
+  {
+    "question": "Find the full name of the player born in Atlanta and have the highest number of blocks. Also, in which team did this player perform the most number of blocks?",
+    "evidence": "full name refers to first_name, middle_name, last_name; born in Atlanta refers to birthCity = 'Atlanta'; the highest number of blocks refers to max(blocks); team refers to tmID",
+    "sql": "SELECT T1.firstName, T1.lastName, T2.tmID FROM players AS T1 INNER JOIN players_teams AS T2 ON T1.playerID = T2.playerID WHERE T1.birthCity = 'Atlanta' ORDER BY T2.blocks DESC LIMIT 1"
+  },
+  {
+    "question": "Which team did the MVP of 1997 NBA season play in?",
+    "evidence": "team refers to tmID; MVP refers to award like '%MVP'; 1997 refers to year = 1997; NBA refers to lgID = 'NBA'",
+    "sql": "SELECT DISTINCT T3.tmID FROM players_teams AS T1 INNER JOIN awards_players AS T2 ON T1.playerID = T2.playerID INNER JOIN teams AS T3 ON T1.tmID = T3.tmID AND T1.year = T3.year WHERE T2.year = 1997 AND T2.award = 'Finals MVP' LIMIT 1"
+  },
+  {
+    "question": "Among the coaches who won the 'NBA coach of the year' award from 1971 - 1975, how many of them were in 'POR' team?",
+    "evidence": "the 'NBA coach of the year' award refers to award = 'NBA coach of the year'; from 1971 - 1975 refers to year between 1971 and 1975; 'POR' team refers to tmID = 'POR'",
+    "sql": "SELECT COUNT(T1.id) FROM awards_coaches AS T1 INNER JOIN teams AS T2 ON T1.year = T2.year WHERE T1.year BETWEEN 1971 AND 1975 AND T1.award = 'NBA Coach of the Year' AND T2.tmID = 'POR'"
+  },
+  {
+    "question": "Give the player id of the man who had the most turnovers whose team missed the playoffs in year 1988.",
+    "evidence": "the most turnovers refers to max(turnovers); missed the playoffs refers to PostGP = 0; in year 1988 refers to year = 1988",
+    "sql": "SELECT T2.playerID FROM players_teams AS T1 INNER JOIN players AS T2 ON T1.playerID = T2.playerID WHERE T1.PostGP = 0 AND T1.year = 1988 ORDER BY T1.turnovers DESC LIMIT 1"
+  },
+  {
+    "question": "In the year 1998, how many home wins did the team which had the 1st round, 12th pick have that year?",
+    "evidence": "in 1998 refers to year = 1998; 1st round refers to draftRound = 1; 12th pick refers to draftSelection = 12; home win refers to homeWon",
+    "sql": "SELECT T2.homeWon FROM draft AS T1 INNER JOIN teams AS T2 ON T1.tmID = T2.tmID AND T1.draftYear = T2.year WHERE T1.draftRound = 1 AND T1.draftSelection = 12 AND T1.draftYear = 1998"
+  },
+  {
+    "question": "For the player who had the most rebounds throughout his allstar appearances, what was his weight and height?",
+    "evidence": "the most rebounds refers to max(rebounds)",
+    "sql": "SELECT T1.weight, T1.height FROM players AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID ORDER BY T2.rebounds DESC LIMIT 1"
+  },
+  {
+    "question": "Where was the high school of the player who had the most rebounds in the NBA allstar history?",
+    "evidence": "the most rebounds refers to max(rebounds)",
+    "sql": "SELECT T2.highSchool FROM player_allstar AS T1 INNER JOIN players AS T2 ON T1.playerID = T2.playerID ORDER BY T1.rebounds DESC LIMIT 1"
+  },
+  {
+    "question": "For the latest passing player who could play all the positions in the court, how many points did he have in his career?",
+    "evidence": "the latest passing refers to max(season_id); play all the positions refers to pos like '%C%' or pos like '%F%' or pos like '%G%'",
+    "sql": "SELECT SUM(T2.points) FROM players AS T1 INNER JOIN players_teams AS T2 ON T1.playerID = T2.playerID WHERE T1.pos = 'C-F-G' GROUP BY T2.playerID, T2.year ORDER BY T2.year DESC LIMIT 1"
+  },
+  {
+    "question": "Which team did the youngest player who could be in F-G position play in the NBA?",
+    "evidence": "team refers to tmID; the youngest refers to max(year); F-G position refers to pos like '%F'; NBA refers to lgID = 'NBA'",
+    "sql": "SELECT T1.tmID FROM teams AS T1 INNER JOIN players_teams AS T2 ON T1.tmID = T2.tmID AND T1.year = T2.year INNER JOIN players AS T3 ON T2.playerID = T3.playerID WHERE T3.pos = 'F-G' AND T2.lgID = 'NBA' ORDER BY T3.birthDate DESC LIMIT 1"
+  },
+  {
+    "question": "For the players who played the most PBLA games, who was graduated from Central Missouri State college?",
+    "evidence": "the most PBLA games refers to max(games_played); Central Missouri State college refers to college = 'Central Missouri State'",
+    "sql": "SELECT T1.firstName, T1.middleName, T1.lastName FROM players AS T1 INNER JOIN players_teams AS T2 ON T1.playerID = T2.playerID WHERE T2.lgID = 'PBLA' AND T2.GP = 10 AND T1.college = 'Central Missouri State' GROUP BY T1.firstName, T1.middleName, T1.lastName ORDER BY COUNT(T2.id) DESC LIMIT 1"
+  },
+  {
+    "question": "For all the full attendence players in 1995, which player had most turnovers? Give the full name of the player.",
+    "evidence": "full attendance refers to GP = 82; in 1995 refers to year = 1995; the most turnovers refers to max(turnovers); full name refers to first_name, last_name",
+    "sql": "SELECT T1.firstName, T1.middleName, T1.lastName FROM players AS T1 INNER JOIN players_teams AS T2 ON T1.playerID = T2.playerID WHERE T2.GP = 82 AND T2.year = 1995 ORDER BY T2.turnovers DESC LIMIT 1"
+  },
+  {
+    "question": "Which team did the all league rebound champion play in 1997? Give the full name of the team.",
+    "evidence": "rebound champion refers to max(rebounds); 1997 refers to 1997; full name refers to teams.name",
+    "sql": "SELECT T1.name FROM teams AS T1 INNER JOIN players_teams AS T2 ON T1.tmID = T2.tmID AND T1.year = T2.year WHERE T2.year = 1997 GROUP BY T1.name ORDER BY SUM(rebounds + dRebounds) DESC LIMIT 1"
+  },
+  {
+    "question": "Who is the longest serving coach from year 1970 to 1980. List the coach ID and the team(s) he served.",
+    "evidence": "1970 to 1980 refers to year between 1970 and 1980; longest serving coach Max(Count(coachID)); team(s) he served refers to tmID",
+    "sql": "SELECT coachID, tmID FROM coaches WHERE year BETWEEN 1970 AND 1980 ORDER BY stint DESC LIMIT 1"
+  },
+  {
+    "question": "In year 2000, who are the coaches with more than 50 games won. List the coachID, team name and number of game won at home game.",
+    "evidence": "more than 50 games won refers to won > 50",
+    "sql": "SELECT T1.coachID, T2.name, T2.won FROM coaches AS T1 INNER JOIN teams AS T2 ON T1.tmID = T2.tmID AND T1.year = T2.year WHERE T1.year = 2000 AND T2.won > 50"
+  },
+  {
+    "question": "Which team(s) had 90% games won. List the coach ID for the team and year played.",
+    "evidence": "team with 90% games won refers to Divide (won, games) > 0.9",
+    "sql": "SELECT DISTINCT T2.name, T1.year, T1.coachID FROM coaches AS T1 INNER JOIN teams AS T2 ON T1.tmID = T2.tmID WHERE CAST(T2.won AS REAL) * 100 / T2.games > 90"
+  },
+  {
+    "question": "What is the nickname of the NBA player whose team competed in the Western Conference in the season 2006 and who had a total of two blocks?",
+    "evidence": "completed in the Western conference refers to conference = 'West'; in season 2006 refers to season_id = 2006; total of two blocks refers to blocks = 2; nickname refers to nameNick",
+    "sql": "SELECT T2.nameNick FROM player_allstar AS T1 INNER JOIN players AS T2 ON T1.playerID = T2.playerID WHERE T1.blocks = 2 AND T1.conference = 'West' AND T1.season_id = 2006"
+  },
+  {
+    "question": "in which year costela01 obtained the best balance of games won as a coach?",
+    "evidence": "\"costela01\" is the coachID; best balance of game won refers to Max(Divide(won, Sum(won, lost)))",
+    "sql": "SELECT year FROM coaches WHERE coachID = 'costela01' ORDER BY CAST(won AS REAL) / (won + lost) DESC LIMIT 1"
+  },
+  {
+    "question": "How many total minutes has the Brooklyn-born player, known by the name of Superman, played during all of his NBA All-Star seasons?",
+    "evidence": "\"Brooklyn\" is the birthCity of player; known by the name of Superman refers to nameNick like '%Superman%'; total minutes refers to Sum(minutes)",
+    "sql": "SELECT SUM(T2.minutes) FROM players AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID WHERE T1.birthCity = 'Brooklyn' AND T1.nameNick LIKE '%Superman%'"
+  },
+  {
+    "question": "Among the players from the ABA league, how many of them have the center position?",
+    "evidence": "\"ABA\" is the lgID; center position refers to pos = \u00a0 'C' or pos = 'F-C'; players refers to playerID",
+    "sql": "SELECT COUNT(DISTINCT T1.playerID) FROM players AS T1 INNER JOIN players_teams AS T2 ON T1.playerID = T2.playerID WHERE T2.lgID = 'ABA' AND (T1.pos = 'C' OR T1.pos = 'F-C')"
+  },
+  {
+    "question": "Please list the first name of the players from the NBA league with the forward position.",
+    "evidence": "\"NBA\" is the lgID; with the forward position refers to pos = 'F' of pos = 'F-C'",
+    "sql": "SELECT DISTINCT T1.firstName FROM players AS T1 INNER JOIN players_teams AS T2 ON T1.playerID = T2.playerID WHERE (T1.pos = 'F' OR T1.pos = 'F-C') AND T2.lgID = 'NBA'"
+  },
+  {
+    "question": "Among the players who have won the award of Rookie of the year, what is the height of the tallest player?",
+    "evidence": "\"Rookie of the Year\" is the award; tallest player refers to Max(height)",
+    "sql": "SELECT T1.height FROM players AS T1 INNER JOIN awards_players AS T2 ON T1.playerID = T2.playerID WHERE T2.award = 'Rookie of the Year' ORDER BY T1.height DESC LIMIT 1"
+  },
+  {
+    "question": "Who are the coaches for team with winning rate of 80% and above?",
+    "evidence": "winning rate of 80% and above refers to Divide (won, Sum(won, lost)) > 0.8; coaches refers to coachID",
+    "sql": "SELECT coachID FROM coaches GROUP BY tmID, coachID, won, lost HAVING CAST(won AS REAL) * 100 / (won + lost) > 80"
+  },
+  {
+    "question": "How many teams have played more than 3800 points and have player with \"Most Valuable Player\" award?",
+    "evidence": "played more than 3800 points refers to Sum(points) > = 3800",
+    "sql": "SELECT COUNT(DISTINCT T4.name) FROM ( SELECT T1.name, SUM(T2.points) FROM teams AS T1 INNER JOIN players_teams AS T2 ON T1.tmID = T2.tmID AND T1.year = T2.year INNER JOIN awards_players AS T3 ON T2.playerID = T3.playerID WHERE T3.award = 'Most Valuable Player' GROUP BY T1.name HAVING SUM(T2.points) >= 3800 ) AS T4"
+  },
+  {
+    "question": "Please list the top three shortest black players.",
+    "evidence": "shortest player refers to Min(height); black players refers to race = 'B'",
+    "sql": "SELECT firstName, lastName FROM players WHERE race = 'B' AND height > 0 ORDER BY height ASC LIMIT 3"
+  },
+  {
+    "question": "How many players with the first name Joe were drafted in 1970?",
+    "evidence": "drafted in 1970 refers to draftYear = 1970",
+    "sql": "SELECT COUNT(DISTINCT playerID) FROM draft WHERE firstName = 'Joe' AND draftYear = 1970"
+  },
+  {
+    "question": "What is the first and last name of the player with the highest field goal made rate in 1973?",
+    "evidence": "in 1973 refers to year = 1973; player with highest field goal made refers to Max(Divide(fgMade, fgAttempted))",
+    "sql": "SELECT T1.firstName, T1.lastName FROM players AS T1 INNER JOIN players_teams AS T2 ON T1.playerID = T2.playerID WHERE year = 1973 ORDER BY CAST(T2.fgMade AS REAL) / T2.fgAttempted DESC LIMIT 1"
+  },
+  {
+    "question": "What is the full name of the team that selected Mike Lynn?",
+    "evidence": "full name refers to teams.name",
+    "sql": "SELECT T1.name FROM teams AS T1 INNER JOIN draft AS T2 ON T1.tmID = T2.tmID AND T1.year = T2.draftYear WHERE T2.firstName = 'Mike' AND T2.lastName = 'Lynn'"
+  },
+  {
+    "question": "How many teams in the NBA which has at least 3 all-star players?",
+    "evidence": "NBA refers to lgID = 'NBA'; have at least 3 all-star players refers to count(player_allstar.playerID) > 3",
+    "sql": "SELECT COUNT(*) FROM ( SELECT tmID FROM players_teams AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID WHERE T1.lgID = 'NBA' GROUP BY T1.tmID HAVING COUNT(DISTINCT T1.playerID) > 3 ) AS T3"
+  },
+  {
+    "question": "How many players whose teams were ranked 6 in 1937?",
+    "evidence": "ranked 6 refers to rank = 6; in 1937 refers to year = 1937",
+    "sql": "SELECT COUNT(DISTINCT T1.playerID) FROM players AS T1 INNER JOIN players_teams AS T2 ON T1.playerID = T2.playerID INNER JOIN teams AS T3 ON T3.tmID = T2.tmID WHERE T3.year = 1937 AND T3.rank = 6"
+  },
+  {
+    "question": "List the full name of players who are born outside USA.",
+    "evidence": "full name refers to firstName, middleName, lastName; born outside USA refers to birthCountry ! = 'USA'",
+    "sql": "SELECT firstName, middleName, lastName FROM players WHERE birthCountry != 'USA'"
+  },
+  {
+    "question": "From which college was the player who won the most award in 1970.",
+    "evidence": "college refers to highSchool; won the most award refers to max(count(award)); in 1970 refers to year = 1970",
+    "sql": "SELECT college FROM players WHERE playerID = ( SELECT playerID FROM awards_players WHERE year = 1970 GROUP BY playerID ORDER BY COUNT(award) DESC LIMIT 1 )"
+  },
+  {
+    "question": "How many All Star players who played in the 1973 season were black?",
+    "evidence": "1973 season refers to season_id = 1973; black refers to race = 'B'",
+    "sql": "SELECT COUNT(DISTINCT T1.playerID) FROM players AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID WHERE T2.season_id = 1973 AND T1.race = 'B'"
+  },
+  {
+    "question": "Please list the players who received the \"Most Valuable Player\" award in the NBA league after the year of 1990, along with their IDs.",
+    "evidence": "player refers to playerID; \"Most Valuable Player\" award refers to award = 'Most Valuable Player'; after the year of 1990 refers to year > 1990; ID refers to playerID",
+    "sql": "SELECT playerID FROM awards_players WHERE year > 1990 AND award = 'Most Valuable Player' AND lgID = 'NBA'"
+  },
+  {
+    "question": "What is the percentage of coaches in 1969 who were awarded \"NBA Coach of the Year\"?",
+    "evidence": "in 1969 refers to year = 1969; awarded \"NBA Coach of the Year\" refers to award = 'NBA Coach of the Year'; percentage = divide(count(coachID where year = 1969 and award = 'NBA Coach of the Year'), count(coachID)) * 100%",
+    "sql": "SELECT CAST(SUM(CASE WHEN award = 'NBA Coach of the Year' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM awards_coaches WHERE year = 1969"
+  },
+  {
+    "question": "Among the NBA All-star players in 1996 season , which have more than 70% free throw rate? Please give their player id.",
+    "evidence": "NBA refers to lgID = 'NBA'; in 1996 season refers to season_id = 1996; more than 70% free throw rate refers to ft_made > = 0 AND ft_attempted > 0 AND divide(ft_made, ft_attempted) > 0.7",
+    "sql": "SELECT playerID FROM player_allstar WHERE season_id = 1996 AND CAST(ft_made AS REAL) * 100 / ft_attempted > 70"
+  },
+  {
+    "question": "How many games did team of the scoring champion win in 2001 NBA season?",
+    "evidence": "the scoring champion refers to max(won); 2001 refers to year = 2001; NBA refers to lgID = 'NBA'",
+    "sql": "SELECT T2.W FROM teams AS T1 INNER JOIN series_post AS T2 ON T1.tmID = T2.tmIDLoser AND T1.year = T2.year WHERE T2.year = 2001 ORDER BY T1.o_fgm DESC LIMIT 1"
+  },
+  {
+    "question": "For the player who was drafted in the 1st round, 6th position in 1976, which team did he play in that year?",
+    "evidence": "drafted in the 1st round refers to draftRound = 1; 6th position refers to draftSelection = 6; in 1976 refers to year = 1976; team refers to tmID",
+    "sql": "SELECT T2.tmID FROM draft AS T1 INNER JOIN teams AS T2 ON T1.tmID = T2.tmID AND T1.draftYear = T2.year WHERE T1.draftRound = 1 AND T1.draftSelection = 6 AND T1.draftYear = 1976"
+  },
+  {
+    "question": "In the year 1997 allstar game, which teams did the players had the most rebounds play in? List their team ids.",
+    "evidence": "in 1997 refers to year = 1997; the most rebounds refers to max(rebounds); team id refers to tmID",
+    "sql": "SELECT T2.tmID FROM players_teams AS T1 INNER JOIN teams AS T2 ON T1.tmID = T2.tmID AND T1.year = T2.year INNER JOIN player_allstar AS T3 ON T3.playerID = T1.playerID WHERE T3.season_id = 1997 ORDER BY T1.rebounds DESC LIMIT 1"
+  },
+  {
+    "question": "Who is the coach for 'BOS' team in year 1950. List the coach ID together with the number of game won and lost.",
+    "evidence": "'BOS' is the tmID; 1950 refers to year = 1950; number of game won refers to won; number of game lost refers to lost",
+    "sql": "SELECT coachID, won, lost FROM coaches WHERE year = 1950 AND tmID = 'BOS'"
+  },
+  {
+    "question": "Of all the All-star players who played in the Eastern Conference for no more than 5 minutes, how many went to Illinois College?",
+    "evidence": "Eastern conference refers to conference = 'East'; no more than 5 minutes refers to minutes < 5",
+    "sql": "SELECT COUNT(DISTINCT T1.playerID) FROM players AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID WHERE T2.conference = 'East' AND T2.minutes <= 5 AND T1.college = 'Illinois'"
+  },
+  {
+    "question": "From 1962 to 1975, how many coaches received the award?",
+    "evidence": "from 1960 to 1975 refers to year between 1960 and 1975",
+    "sql": "SELECT COUNT(DISTINCT coachID) FROM awards_coaches WHERE year BETWEEN 1962 AND 1975"
+  },
+  {
+    "question": "What is the maximum weight of USA all-star players?",
+    "evidence": "\"USA\" is the birthCountry of player;\u00a0 maximum weight refers to Max(weight)",
+    "sql": "SELECT MAX(T1.weight) FROM players AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID WHERE T1.birthCountry = 'USA'"
+  },
+  {
+    "question": "How old was Alexis Ajinca when he was first drafted?",
+    "evidence": "age when drafted refers to Subtract(draftYear, year(birthDate)); first drafted refers to draftYear",
+    "sql": "SELECT draftYear - strftime('%Y', birthDate) FROM draft AS T1 INNER JOIN players AS T2 ON T1.playerID = T2.playerID WHERE T1.firstName = 'Alexis' AND T1.lastName = 'Ajinca' AND draftRound = 1"
+  },
+  {
+    "question": "What is the average height of an East conference All-star player?",
+    "evidence": "average height refers to avg(height)",
+    "sql": "SELECT AVG(DISTINCT height) FROM players AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID WHERE conference = 'East'"
+  },
+  {
+    "question": "List the first name, last name, height and weight of the players who has all free throw attempted successfully made.",
+    "evidence": "all free throw attempted successfully made refers to ftAttempted > 0 and ftAttempted = ftMade",
+    "sql": "SELECT DISTINCT T1.firstName, T1.lastName, T1.height, T1.weight FROM players AS T1 INNER JOIN player_allstar AS T2 ON T1.playerID = T2.playerID WHERE T2.ft_attempted > 0 AND ft_attempted = ft_made"
+  },
+  {
+    "question": "For the 2001 rebounds leader in the league, when was his birthday?",
+    "evidence": "2001 refers to year = 2001; rebounds leader refers to max(rebounds); birthday refers to birthDate",
+    "sql": "SELECT birthDate FROM players WHERE playerID = ( SELECT playerID FROM players_teams WHERE year = 2001 GROUP BY playerID ORDER BY SUM(rebounds + dRebounds) DESC LIMIT 1 )"
+  },
+  {
+    "question": "Which team(s) has greater than 75% lost among all the games played.",
+    "evidence": "greater than 75% lost refers to Divide(lost, games) > 0.75; team refers to tmID",
+    "sql": "SELECT name FROM teams WHERE CAST(lost AS REAL) * 100 / games > 75"
+  },
+  {
+    "question": "For team who has more home won than home lost more than 80%, list the team name and the offense points.",
+    "evidence": "home won than home lost more than 80% refers to Divide(Subtract(homeWon, homeLost), games) > 0.8; offense point refers to o_fgm",
+    "sql": "SELECT name, o_pts FROM teams WHERE CAST((homeWon - homeLost) AS REAL) * 100 / games > 80"
+  },
+  {
+    "question": "Among the players that went to high school in New York and have won the MVP, what is their average height?",
+    "evidence": "high school in New York refers to highSchool like '%New York%'; won the MVP refers to award = 'Most Valuable Player'; average height = Divide (Sum(height), Count(playerID))",
+    "sql": "SELECT AVG(T1.height) FROM players AS T1 INNER JOIN awards_players AS T2 ON T1.playerID = T2.playerID WHERE T2.award = 'Most Valuable Player' AND T1.birthCity = 'New York'"
+  },
+  {
+    "question": "Please list the last names and first names of all-star players whose team were ranked 1 for consecutive 3 years from 1937 to 1940.",
+    "evidence": "from 1937 to 1940 refers to year between 1937 and 1940; rank 1 for 3 years refers to tmID where Count (rank = 1) > = 3",
+    "sql": "SELECT T5.lastName, T5.firstName FROM players_teams AS T4 INNER JOIN players AS T5 ON T4.playerID = T5.playerID WHERE T4.year BETWEEN 1937 AND 1940 AND T4.tmID IN ( SELECT DISTINCT T1.tmID FROM teams AS T1 INNER JOIN teams AS T2 INNER JOIN teams AS T3 ON T1.tmID = T2.tmID AND T2.tmID = T3.tmID AND T3.year - T2.year = 1 AND T2.year - T1.year = 1 WHERE T1.rank = 1 AND T1.year BETWEEN 1937 AND 1940 )"
+  },
+  {
+    "question": "Please list the team names which have at least 5 players were born in the same state.",
+    "evidence": "team name refers to teams.name; state that a player is born refers to birthState",
+    "sql": "SELECT DISTINCT name FROM teams WHERE tmID IN ( SELECT tmID FROM players_teams AS T1 INNER JOIN players AS T2 ON T1.playerID = T2.playerID WHERE T2.birthState IS NOT NULL GROUP BY T1.tmID, T2.birthState HAVING COUNT(*) > 5 )"
+  },
+  {
+    "question": "Player from which team has the highest point per minute in NBA from 1991 to 2000?",
+    "evidence": "team refers to tmID; the highest point per minute refers to max(divide(points, minutes)); NBA refers to lgID = 'NBA'; from 1991 to 2000 refers to year BETWEEN 1991 AND 2000",
+    "sql": "SELECT tmID FROM players_teams WHERE year BETWEEN 1991 AND 2000 ORDER BY CAST(points AS REAL) / minutes DESC LIMIT 1"
+  }
+]

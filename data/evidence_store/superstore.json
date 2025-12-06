@@ -1,0 +1,412 @@
+[
+  {
+    "question": "Among all the orders made by Aimee Bixby, what was the longest shipment time?",
+    "evidence": "made by Aimee Bixby refers to \"Customer Name\" = 'Aimee Bixby'; longest shipment time refers to MAX(SUM(SUTRACT(julianday(\"Ship Date\"), julianday(\"Order Date\")), 1))",
+    "sql": "SELECT MAX(strftime('%J', `Ship Date`) - strftime('%J', `Order Date`)) AS longestTimeDays FROM people AS T1 INNER JOIN central_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T1.`Customer Name` = 'Aimee Bixby'"
+  },
+  {
+    "question": "How many orders has Aimee Bixby made?",
+    "evidence": "Aimee Bixby made refers to \"Customer Name\" = 'Aimee Bixby';",
+    "sql": "SELECT COUNT(DISTINCT T2.`Order ID`) FROM people AS T1 INNER JOIN central_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T1.`Customer Name` = 'Aimee Bixby'"
+  },
+  {
+    "question": "Among the orders made by Aimee Bixby, how many of them included at least one kind of product under the category \"Furniture\"?",
+    "evidence": "made by Aimee Bixby refers to \"Customer Name\" = 'Aimee Bixby';",
+    "sql": "SELECT COUNT(DISTINCT T2.`Order ID`) FROM people AS T1 INNER JOIN central_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T2.`Product ID` WHERE T3.Category = 'Furniture' AND T1.`Customer Name` = 'Aimee Bixby'"
+  },
+  {
+    "question": "Please list the names of all the products ordered by Aimee Bixby in 2016.",
+    "evidence": "ordered by Aimee Bixby refers to \"Customer Name\" = 'Aimee Bixby'; ordered n 2016 refers to strftime('%Y', \"Order Date\") = '2016';",
+    "sql": "SELECT DISTINCT T3.`Product Name` FROM people AS T1 INNER JOIN central_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T2.`Product ID` WHERE T1.`Customer Name` = 'Aimee Bixby' AND STRFTIME('%Y', T2.`Ship Date`) = '2016'"
+  },
+  {
+    "question": "Please list the names of all the customers who had ordered the product \"Telescoping Adjustable Floor Lamp\".",
+    "evidence": "\"Telescoping Adjustable Floor Lamp\" is a product name; names of all the customers refers to \"Customer Name\"",
+    "sql": "SELECT DISTINCT T1.`Customer Name` FROM people AS T1 INNER JOIN central_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T2.`Product ID` WHERE T3.`Product Name` = 'Telescoping Adjustable Floor Lamp'"
+  },
+  {
+    "question": "Who is the customer who purchased the largest total cost of products in a single order?",
+    "evidence": "largest total cost refers to MAX(SUTRACT(MULTIPLY(DIVIDE(Sales, SUTRACT(1, discount)), Quantity), Profit))",
+    "sql": "SELECT T2.`Customer Name` FROM east_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` GROUP BY T1.`Order ID`, T2.`Customer Name` ORDER BY SUM((T1.Sales / (1 - T1.Discount)) * T1.Quantity - T1.Profit) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the name of the product that has the highest original price?",
+    "evidence": "has the highest original price refers to MAX(DIVIDE(Sales, SUTRACT(1, discount))); name of the product refers to \"Product Name\"",
+    "sql": "SELECT T2.`Product Name` FROM east_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` ORDER BY (T1.Sales / (1 - T1.Discount)) DESC LIMIT 1"
+  },
+  {
+    "question": "What are the names of the products that were ordered by Alejandro Grove?",
+    "evidence": "ordered by Alejandro Grove refers to \"Customer Name\" = 'Alejandro Grove'; names of the products refers to \"Product Name\"",
+    "sql": "SELECT DISTINCT T3.`Product Name` FROM west_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T1.`Product ID` WHERE T2.`Customer Name` = 'Alejandro Grove'"
+  },
+  {
+    "question": "How many customers in Chicago ordered at least 10 Cardinal EasyOpen D-Ring Binders in a single order?",
+    "evidence": "at least 10 goods refers to Quantity > = 14; Cardinal EasyOpen D-Ring Binders refers to \"Product Name\"; customers in Chicago refers to City = 'Chicago'",
+    "sql": "SELECT COUNT(DISTINCT T1.`Customer ID`) FROM west_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T1.`Product ID` WHERE T3.`Product Name` = 'Cardinal EasyOpen D-Ring Binders' AND T2.City = 'Chicago' AND T1.Quantity > 10"
+  },
+  {
+    "question": "List the products ordered by Becky Martin around the Central region.",
+    "evidence": "ordered by Becky Martin refers to \"Customer Name\" = 'Becky Martin'; Region = 'Central'; products refers to \"Product Name\"",
+    "sql": "SELECT DISTINCT T3.`Product Name` FROM people AS T1 INNER JOIN central_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T2.`Product ID` WHERE T1.`Customer Name` = 'Becky Martin' AND T3.Region = 'Central'"
+  },
+  {
+    "question": "List 5 customers in the West region who had their item shipped 'Second Class.'",
+    "evidence": "shipped 'Second Class.' refers to \"Ship Mode\" = 'Second Class'; customers refers to \"Customer Name\"; Region = 'West'",
+    "sql": "SELECT DISTINCT T2.`Customer Name` FROM west_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T1.Region = 'West' AND T1.`Ship Mode` = 'Second Class' LIMIT 5"
+  },
+  {
+    "question": "What is the total sales of 'Avery Hi-Liter EverBold Pen Style Fluorescent Highlighters, 4/Pack' in the Central region?",
+    "evidence": "'Avery Hi-Liter EverBold Pen Style Fluorescent Highlighters, 4/Pack' is the \"Product Name\";",
+    "sql": "SELECT SUM(T1.Sales) FROM central_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T2.`Product Name` = 'Avery Hi-Liter EverBold Pen Style Fluorescent Highlighters, 4/Pack' AND T2.Region = 'Central'"
+  },
+  {
+    "question": "Name the item ordered by Jonathan Doherty with the highest quantity in the East region.",
+    "evidence": "Jonathan Doherty is the \"Customer Name\"; highest quantity refers to MAX(Quantity); Region = 'East'",
+    "sql": "SELECT T3.`Product Name` FROM east_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T1.`Product ID` WHERE T2.`Customer Name` = 'Jonathan Doherty' AND T2.Region = 'East' ORDER BY T1.Quantity DESC LIMIT 1"
+  },
+  {
+    "question": "Which customer ordered 'Global High-Back Leather Tilter, Burgundy' on 10/13/2013 in the East region?",
+    "evidence": "'Global High-Back Leather Tilter, Burgundy' is the \"Product Name\"; on 10/13/2013 refers to \"Order Date\" = Date('2013-10-13'); Region = 'East'",
+    "sql": "SELECT DISTINCT T2.`Customer Name` FROM east_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T1.`Product ID` WHERE T3.`Product Name` = 'Global High-Back Leather Tilter, Burgundy' AND T1.`Order Date` = '2013-10-13' AND T1.Region = 'East'"
+  },
+  {
+    "question": "What category does the item ordered by Katherine Murray on 11/4/2018 in the South region belong to?",
+    "evidence": "ordered by Katherine Murray refers to \"Customer Name\" = 'Katherine Murray'; on 11/4/2018 refers to \"Order Date\" = Date('2018-11-04');",
+    "sql": "SELECT DISTINCT T3.Category FROM south_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T1.`Product ID` WHERE T2.`Customer Name` = 'Katherine Murray' AND T1.`Order Date` = '2018-11-04' AND T2.Region = 'South'"
+  },
+  {
+    "question": "Give the customer segment from the West region that orders the order ID CA-2011-108189.",
+    "evidence": "Region = 'West'",
+    "sql": "SELECT DISTINCT T2.Segment FROM west_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T1.Region = 'West' AND T1.`Order ID` = 'CA-2011-108189'"
+  },
+  {
+    "question": "Provide the order ID of Frank Olsen of the South region.",
+    "evidence": "Frank Olsen' is the \"Customer Name\"; Region = 'South'",
+    "sql": "SELECT T1.`Order ID` FROM south_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T2.Region = 'South' AND T2.`Customer Name` = 'Frank Olsen'"
+  },
+  {
+    "question": "What product was ordered in the Central region on April 26, 2018, and shipped by April 27, 2018?",
+    "evidence": "on April 26, 2018 refers to \"Order Date\" = date('2018-04-26'); shipped by April 27, 2018 refers to \"Ship Date\" = date('2018-04-27');",
+    "sql": "SELECT T2.`Product Name` FROM central_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T1.`Order Date` = '2018-04-26' AND T1.`Ship Date` = '2018-04-27' AND T2.Region = 'Central'"
+  },
+  {
+    "question": "Who is the customer from the East region that purchased the order with the highest profit?",
+    "evidence": "highest profit refers to MAX(profit); Region = 'East'",
+    "sql": "SELECT T2.`Customer Name` FROM east_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T1.Region = 'East' ORDER BY T1.Profit DESC LIMIT 1"
+  },
+  {
+    "question": "Among the customers from Chicago, Illinois, what is the highest quantity of products bought in a single order?",
+    "evidence": "from Chicago refers to City = 'Chicago'; Illinois refers to State = 'Illinois'; highest quantity refers to max(Quantity)",
+    "sql": "SELECT T1.Quantity FROM west_superstore AS T1 INNER JOIN east_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN central_superstore AS T3 ON T3.`Customer ID` = T2.`Customer ID` INNER JOIN south_superstore AS T4 ON T4.`Customer ID` = T3.`Customer ID` INNER JOIN people AS T5 ON T5.`Customer ID` = T4.`Customer ID` WHERE T5.City = 'Chicago' AND T5.State = 'Illinois' ORDER BY T1.Quantity DESC LIMIT 1"
+  },
+  {
+    "question": "List down the customers that purchased the product named Xerox 23 in the South region.",
+    "evidence": "product named Xerox 23 refers to \"Product Name\" = 'Xerox 23'; customers refers to \"Customer Name\"",
+    "sql": "SELECT DISTINCT T2.`Customer Name` FROM south_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T1.`Product ID` WHERE T1.Region = 'South' AND T3.`Product Name` = 'Xerox 23'"
+  },
+  {
+    "question": "Among the products under the office supplies category, what is the product that made the highest sales in the Central region?",
+    "evidence": "made the highest sales refers to MAX(Sales)",
+    "sql": "SELECT T2.`Product Name` FROM central_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T2.Category = 'Office Supplies' AND T2.Region = 'Central' ORDER BY T1.Sales DESC LIMIT 1"
+  },
+  {
+    "question": "Provide the names of the products with a profit greater than 98% of the average profit of all products in the East region.",
+    "evidence": "names of the products refers to \"Product Name\";\u00a0 profit greater than 98% of the average profit refers to Profit > MULTIPLY(AVG(Profit), 0.98)",
+    "sql": "SELECT DISTINCT T2.`Product Name` FROM east_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T2.Region = 'East' AND T1.Profit > ( SELECT AVG(Profit) * 0.98 FROM east_superstore )"
+  },
+  {
+    "question": "Name the customers from the Eastern region whose orders cost above 80000.",
+    "evidence": "cost above 80000 refers to SUTRACT(MULTIPLY(DIVIDE(Sales, SUTRACT(1, discount)), Quantity), Profit) > 80000",
+    "sql": "SELECT DISTINCT T2.`Customer Name` FROM east_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T1.Region = 'East' AND T1.Sales / (1 - T1.Discount) * T1.Quantity - T1.Profit > 80000"
+  },
+  {
+    "question": "How many orders were made by Maxwell Schwartz in 2015?",
+    "evidence": "Maxwell Schwartz' is the \"Customer Name\"; in 2015 refers to strftime('%Y', \"Order Date\") = '2015';",
+    "sql": "SELECT COUNT(DISTINCT T1.`Order ID`) FROM east_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T2.`Customer Name` = 'Maxwell Schwartz' AND STRFTIME('%Y', T1.`Order Date`) = '2015'"
+  },
+  {
+    "question": "Who ordered the Bush Mission Pointe Library in the Central Region?",
+    "evidence": "Bush Mission Pointe Library' is the \"Product Name\";",
+    "sql": "SELECT DISTINCT T2.`Customer Name` FROM central_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T1.`Product ID` WHERE T3.`Product Name` = 'Bush Mission Pointe Library' AND T3.Region = 'Central'"
+  },
+  {
+    "question": "List the products that were ordered by Anne McFarland from the Western store.",
+    "evidence": "Anne McFarland' is the \"Customer Name\"; Western store refers to west_superstore; products refers to \"Product Name\"",
+    "sql": "SELECT DISTINCT T3.`Product Name` FROM west_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T1.`Product ID` WHERE T2.`Customer Name` = 'Anne McFarland'"
+  },
+  {
+    "question": "List the products ordered by customers in Coachella.",
+    "evidence": "in Coachella refers to City = 'Coachella'; products refers to \"Product Name\"",
+    "sql": "SELECT DISTINCT T3.`Product Name` FROM west_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T1.`Product ID` WHERE T2.City = 'Coachella'"
+  },
+  {
+    "question": "List the products ordered by Matt Abelman from the Western store in 2013.",
+    "evidence": "ordered by Matt Abelman refers to \"Customer Name\" = 'Matt Abelman'; in 2013 refers to \"Order Date\" like '2013%'",
+    "sql": "SELECT DISTINCT T3.`Product Name` FROM west_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T1.`Product ID` WHERE T2.`Customer Name` = 'Matt Abelman' AND STRFTIME('%Y', T1.`Order Date`) = '2013'"
+  },
+  {
+    "question": "Provide the names, cities, and countries of the customers who ordered the Plantronics single ear headset.",
+    "evidence": "Plantronics Single Ear Headset' is the \"Product Name\"; name refers to \"Customer Name\";",
+    "sql": "SELECT DISTINCT T2.`Customer Name`, T2.City, T2.Country FROM west_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T1.`Product ID` WHERE T3.`Product Name` = 'Plantronics Single Ear Headset'"
+  },
+  {
+    "question": "Provide the shipping dates and products of the orders by Gene Hale.",
+    "evidence": "Gene Hale' refers to \"Customer Name\"; shipping date refers to \"Ship Date\"; products refers to \"Product Name\"",
+    "sql": "SELECT DISTINCT T2.`Ship Date`, T3.`Product Name` FROM people AS T1 INNER JOIN central_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T2.`Product ID` WHERE T1.`Customer Name` = 'Gene Hale'"
+  },
+  {
+    "question": "How many orders in the south superstore with the fastest delivery are items of furniture?",
+    "evidence": "fastest delivery refers to Ship Mode = 'First Class'; furniture refers to Category = 'Furniture'",
+    "sql": "SELECT COUNT(T1.`Order ID`) FROM south_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T1.`Ship Mode` = 'First Class' AND T2.Category = 'Furniture'"
+  },
+  {
+    "question": "List the name of all products in the west superstore that customers chose for same-day shipment in the year 2013.",
+    "evidence": "name of all products refers to Product Name; same-day shipment refers to \"Ship Mode\" = 'Same Day'; year 2013 refers to \"Ship Date\" BETWEEN '2013-01-01' AND '2013-12-31'",
+    "sql": "SELECT T2.`Product Name` FROM west_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T1.`Ship Mode` = 'Same Day' AND T1.`Ship Date` LIKE '2013%'"
+  },
+  {
+    "question": "What is the total quantity that Cindy Stewart order \"Lexmark X 9575 Professional All-in-One Color Printer\" in the south superstore?",
+    "evidence": "Lexmark X 9575 Professional All-in-One Color Printer' is the \"Product Name\"",
+    "sql": "SELECT SUM(T1.Quantity) FROM south_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T1.`Product ID` WHERE T2.`Customer Name` = 'Cindy Stewart' AND T3.`Product Name` = 'Lexmark X 9575 Professional All-in-One Color Printer'"
+  },
+  {
+    "question": "List the name of all the products with order quantities greater than or equal to 10 in the central superstore that has been shipped by the slowest delivery method.",
+    "evidence": "name of all the products refers to Product Name; order quantities greater than or equal to 10 refers to COUNT(\"Order ID\") > = 10; slowest delivery refers to \"Ship Mode\" = 'Standard Class'",
+    "sql": "SELECT DISTINCT T2.`Product Name` FROM central_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T1.`Ship Mode` = 'Standard Class' AND T1.Quantity >= 10"
+  },
+  {
+    "question": "What is the total sales of furniture products in the east superstore in the year 2016.\n",
+    "evidence": "furniture products refers to Category = 'Furnitures'; in the year 2016 refers to \"Order Date\" BETWEEN '2016-01-01' AND '2016-12-31'",
+    "sql": "SELECT SUM(T1.Sales) FROM east_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE STRFTIME('%Y', T1.`Order Date`) = '2016' AND T2.Category = 'Furniture'"
+  },
+  {
+    "question": "What is the ratio between customers who live in Texas and customers who live in Indiana?",
+    "evidence": "live in Texas refers to State = 'Texas'; live in Indiana refers to State = 'Indiana'; Ratio = divide(sum(State = 'Texas'), sum(State = 'Indiana'))",
+    "sql": "SELECT CAST(SUM(CASE  WHEN State = 'Texas' THEN 1 ELSE 0 END) AS REAL) * 100 / SUM(CASE  WHEN State = 'Indiana' THEN 1 ELSE 0 END) FROM people"
+  },
+  {
+    "question": "Among the customers in South superstore, which customers ordered more than 3 times in 2015? State the name of the customers.",
+    "evidence": "name of the customers refers to Customer_Name; in 2015 refers to \"Order Date\" BETWEEN '2015-01-01' AND '2015-12-31'; more than 3 times refers to count(Order_ID) > 3",
+    "sql": "SELECT DISTINCT T2.`Customer Name` FROM south_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE STRFTIME('%Y', T1.`Order Date`) = '2015' GROUP BY T2.`Customer Name` HAVING COUNT(T2.`Customer Name`) > 3"
+  },
+  {
+    "question": "State the highest profit made by Anna Chung's orders in the Central Superstore.",
+    "evidence": "highest profit refers to max(Profit)",
+    "sql": "SELECT MAX(T2.Profit) FROM people AS T1 INNER JOIN central_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T1.`Customer Name` = 'Anna Chung'"
+  },
+  {
+    "question": "What are the names of the ordered products that have profit deficiency in central superstore?",
+    "evidence": "names of the ordered products refers to Product Name; deficiency refers to profit value is negative; profit > 0",
+    "sql": "SELECT DISTINCT T2.`Product Name` FROM central_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T2.Region = 'Central' AND T1.Profit < 0"
+  },
+  {
+    "question": "How many orders of O'Sullivan Plantations 2-Door Library in Landvery Oak in central superstore were shipped through the shipping mode with the fastest delivery speed?",
+    "evidence": "'O'Sullivan Cherrywood Estates Traditional Bookcase' is the \"Product Name\"; shipping mode with the fastest delivery speed refers to \"Ship Mode\" = 'First Class'",
+    "sql": "SELECT COUNT(DISTINCT T1.`Order ID`) FROM central_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T2.`Product Name` = 'O''Sullivan Plantations 2-Door Library in Landvery Oak' AND T2.Region = 'Central' AND T1.`Ship Mode` = 'First Class'"
+  },
+  {
+    "question": "In which segment does the customer who purchased the product from the east superstore with the highest original price belong?",
+    "evidence": "highest original price refers to max(divide(Sales, subtract(1, Discount)))",
+    "sql": "SELECT T2.Segment FROM east_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T1.`Product ID` WHERE T1.Region = 'East' ORDER BY (T1.Sales / (1 - T1.Discount)) DESC LIMIT 1"
+  },
+  {
+    "question": "How many orders with a quantity greater than 5 have been shipped by the fastest delivery method?",
+    "evidence": "orders with a quantity greater than 5 refers to Quantity > 5; shipped by the fastest delivery method refers to Ship Mode = 'First Class'",
+    "sql": "SELECT COUNT(DISTINCT `Order ID`) FROM central_superstore WHERE Quantity > 5 AND `Ship Mode` = 'First Class'"
+  },
+  {
+    "question": "Please list any three orders that caused a loss to the company.",
+    "evidence": "caused a loss to the company refers to Profit < 0",
+    "sql": "SELECT `Order ID` FROM central_superstore WHERE Profit < 0 LIMIT 3"
+  },
+  {
+    "question": "Which product did Phillina Ober buy?",
+    "evidence": "product refers to \"Product Name\"",
+    "sql": "SELECT DISTINCT T3.`Product Name` FROM people AS T1 INNER JOIN central_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T2.`Product ID` WHERE T1.`Customer Name` = 'Phillina Ober'"
+  },
+  {
+    "question": "Who was the customer in the South Region superstore who bought the most \u201cHon Multipurpose Stacking Arm Chairs\"?",
+    "evidence": "customer refers to \"Customer Name\"; \u201cHon Multipurpose Stacking Arm Chairs\" is the \"Product Name\";",
+    "sql": "SELECT T2.`Customer Name` FROM south_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T1.`Product ID` WHERE T3.`Product Name` = 'Hon Multipurpose Stacking Arm Chairs' GROUP BY T2.`Customer Name` ORDER BY COUNT(T2.`Customer Name`) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the name of the product that Aimee Bixby bought?",
+    "evidence": "name of the product refers to \"Product Name\"",
+    "sql": "SELECT DISTINCT T3.`Product Name` FROM east_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T1.`Product ID` WHERE T2.`Customer Name` = 'Aimee Bixby'"
+  },
+  {
+    "question": "What is the highest profit order in the East superstore of customers from Houston, Texas?",
+    "evidence": "highest profit refers to max(Profit); Houston, Texas refers to City = 'Houston' and State = 'Texas'",
+    "sql": "SELECT T1.`Order ID` FROM east_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T2.City = 'Houston' AND T2.State = 'Texas' ORDER BY T1.Profit DESC LIMIT 1"
+  },
+  {
+    "question": "How many orders were made by customers who live in Texas at the Central superstore?",
+    "evidence": "customer live in Texas refers to State = 'Texas'",
+    "sql": "SELECT COUNT(DISTINCT T2.`Order ID`) FROM people AS T1 INNER JOIN central_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T1.State = 'Texas'"
+  },
+  {
+    "question": "List the product's name bought by the customer named Bill Shonely from the Central region.",
+    "evidence": "",
+    "sql": "SELECT DISTINCT T3.`Product Name` FROM people AS T1 INNER JOIN central_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T2.`Product ID` WHERE T1.`Customer Name` = 'Bill Shonely' AND T2.Region = 'Central'"
+  },
+  {
+    "question": "Please give the name of customers from the West region that bought exactly 8 items in their purchase.",
+    "evidence": "name of customers refers to \"Customer Name\"; bought exactly 8 items refers to Quantity = 8",
+    "sql": "SELECT DISTINCT T2.`Customer Name` FROM west_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T1.Quantity = 8 AND T1.Region = 'West'"
+  },
+  {
+    "question": "Who ordered the order ID CA-2011-118976 from the East region?",
+    "evidence": "Who refers to \"Customer Name\"",
+    "sql": "SELECT DISTINCT T2.`Customer Name` FROM east_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T1.`Order ID` = 'CA-2011-118976' AND T2.Region = 'East'"
+  },
+  {
+    "question": "Provide the product's name of the product with the highest sales in the South region.",
+    "evidence": "highest sales refers to max(Sales)",
+    "sql": "SELECT T2.`Product Name` FROM south_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T2.Region = 'South' ORDER BY T1.Sales DESC LIMIT 1"
+  },
+  {
+    "question": "What is the product's name in the highest quantity in a single purchase?",
+    "evidence": "highest quantity refers to max(Quantity)",
+    "sql": "SELECT T2.`Product Name` FROM east_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T2.Region = 'East' ORDER BY T1.Quantity DESC LIMIT 1"
+  },
+  {
+    "question": "List the customer's name from the South region with a standard class ship mode and sales greater than the 88% of the average sales of all orders.",
+    "evidence": "sales greater than the 88% of the average sales of all orders refers to Sales > avg(Sales) * 0.88; South region refers to south_superstore",
+    "sql": "SELECT DISTINCT T2.`Customer Name` FROM south_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T2.Region = 'South' AND T1.`Ship Mode` = 'Standard Class' AND 100 * T1.Sales / ( SELECT AVG(Sales) FROM south_superstore ) > 88"
+  },
+  {
+    "question": "Please list the names of all the products ordered in order CA-2011-112326 in superstores in the center.",
+    "evidence": "names of all the products refers to \"Product Name\"; order CA-2011-112326 refers to \"Order ID\" = 'CA-2011-112326'; in the center refers to Region = 'Central';",
+    "sql": "SELECT DISTINCT T2.`Product Name` FROM central_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T1.`Order ID` = 'CA-2011-112326'"
+  },
+  {
+    "question": "Add the total profit of Patrick Gardner in the Central region.",
+    "evidence": "Patrick Gardner is the \"Customer Name\"; Region = 'Central'",
+    "sql": "SELECT SUM(T2.Profit) FROM people AS T1 INNER JOIN central_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T1.`Customer Name` = 'Patrick Gardner' AND T1.Region = 'Central'"
+  },
+  {
+    "question": "What are the order date and product name of the order ID CA-2011-137274 from the Central region?",
+    "evidence": "",
+    "sql": "SELECT T1.`Order Date`, T2.`Product Name` FROM central_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T1.`Order ID` = 'CA-2011-137274' AND T2.Region = 'Central'"
+  },
+  {
+    "question": "Calculate the total cost of the orders by Brad Thomas in 2016.",
+    "evidence": "Brad Thomas is the \"Customer Name\"; in 2016 refers to strftime('%Y', \"Order Date\") = '2016'; total cost refers to SUM(SUTRACT(MULTIPLY(DIVIDE(Sales, SUTRACT(1, discount)), Quantity), Profit))",
+    "sql": "SELECT SUM((T1.Sales / (1 - T1.Discount)) * T1.Quantity - T1.Profit) AS cost FROM east_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T1.`Product ID` = T3.`Product ID` AND T1.Region = T3.Region WHERE T1.Region = 'East' AND T2.`Customer Name` = 'Brad Thomas' AND strftime('%Y', T1.`Order Date`) = '2016'"
+  },
+  {
+    "question": "What is the name of the corporate customer from Rhode Island who had the highest number of orders in 2016 from the east superstore?",
+    "evidence": "corporate customer refers to Segment = 'Corporate'; Rhode Island refers to State = 'Rhode Island'; in 2016 refers to \"Order Date\" BETWEEN '2016-01-01' AND '2016-12-31'; east superstore refers to Region = 'East'; highest number of orders refers to max(order_number); name of corporate customer refers to \"Customer Name\"",
+    "sql": "SELECT T2.`Customer Name` FROM east_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T2.Segment = 'Corporate' AND T2.State = 'Rhode Island' AND T2.Region = 'East' AND STRFTIME('%Y', T1.`Order Date`) = '2016' GROUP BY T2.`Customer Name` ORDER BY COUNT(T2.`Customer Name`) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the shipment duration for order number CA-2011-134103?",
+    "evidence": "shipment duration = subtract(\"Ship Date\", \"Order Date\"); order number CA-2011-134103 refers to \"Order ID\" = 'CA-2011-134103'",
+    "sql": "SELECT DISTINCT strftime('%J', `Ship Date`) - strftime('%J', `Order Date`) AS duration FROM central_superstore WHERE `Order ID` = 'CA-2011-134103'"
+  },
+  {
+    "question": "What are the names of the products that had been shipped in March 2013 at central superstore?",
+    "evidence": "names of the products refers to Product Name; shipped in March 2013 refers to \"Ship Date\" = '2013-03%'",
+    "sql": "SELECT DISTINCT T2.`Product Name` FROM central_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE strftime('%Y-%m', T1.`Ship Date`) = '2013-03'"
+  },
+  {
+    "question": "Who order from the west region on August 12, 2013, and received a discount of 0.2?",
+    "evidence": "Who refers to \"Customer Name\"; on August 12, 2013 refers to \"Order Date\" = '2013-08-12'; discount of 0.2 refers to discount = 0.2",
+    "sql": "SELECT DISTINCT T2.`Customer Name` FROM west_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T1.`Order Date` = '2013-08-12' AND T1.Discount = 0.2 AND T1.Region = 'West'"
+  },
+  {
+    "question": "What is the order ID of the security-Tint Envelopes product ordered on June 3, 2013, in the Central region?",
+    "evidence": "Security-Tint Envelopes' refers to \"Product Name\"; ordered on June 3, 2013 refers to \"Order Date\" = '2013-06-03'",
+    "sql": "SELECT DISTINCT T1.`Order ID` FROM central_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T2.`Product Name` = 'Security-Tint Envelopes' AND T1.`Order Date` = '2013-06-03'"
+  },
+  {
+    "question": "List down the sales, profit, and subcategories of the product ordered in the order ID US-2011-126571 in the East region.",
+    "evidence": "",
+    "sql": "SELECT T1.Sales, T1.Profit, T2.`Sub-Category` FROM east_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T1.`Order ID` = 'US-2011-126571' AND T2.Region = 'East'"
+  },
+  {
+    "question": "Among the customers from Indiana, what is the percentage of their purchased orders in the Central region with no discount?",
+    "evidence": "Indiana refers to State = 'Indiana'; no discount refers to Discount = 0; percentage = divide(sum(Discount) when Discount = 0, count(Discount)) as percentage",
+    "sql": "SELECT CAST(SUM(CASE  WHEN T2.Discount = 0 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM people AS T1 INNER JOIN central_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T2.Region = 'Central' AND T1.State = 'Indiana'"
+  },
+  {
+    "question": "For how many times has Aimee Bixby ordered the product Xerox 1952?",
+    "evidence": "Xerox 1952 is a \"Product Name\"; Aimee Bixby ordered refers to \"Customer Name\" = 'Aimee Bixby';",
+    "sql": "SELECT COUNT(DISTINCT T2.`Order ID`) FROM people AS T1 INNER JOIN central_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T2.`Product ID` WHERE T1.`Customer Name` = 'Aimee Bixby' AND T3.`Product Name` = 'Xerox 1952'"
+  },
+  {
+    "question": "What was the original price of Xerox 1952 ordered by Aimee Bixby on 2014/9/10?",
+    "evidence": "Xerox 1952 is a \"Product Name\"; ordered by Aimee Bixby refers to \"Customer Name\" = 'Aimee Bixby'; on 2014/9/10 refers to \"Order Date\" = date('2014-09-10'); original price refers to DIVIDE(Sales, SUTRACT(1, discount))",
+    "sql": "SELECT DISTINCT T2.Sales / (1 - T2.Discount) FROM people AS T1 INNER JOIN central_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T2.`Product ID` WHERE T1.`Customer Name` = 'Aimee Bixby' AND T3.`Product Name` = 'Xerox 1952' AND T2.`Order Date` = '2014-09-10'"
+  },
+  {
+    "question": "How many art products were ordered in 2013 in the east superstore?",
+    "evidence": "ordered in 2013 refers to strftime('%Y', \"Order Date\") = '2013'; art products refers to \"Sub-Category\" = 'Art'",
+    "sql": "SELECT COUNT(DISTINCT T1.`Product ID`) FROM east_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T2.`Sub-Category` = 'Art' AND T1.Region = 'East' AND STRFTIME('%Y', T1.`Order Date`) = '2013'"
+  },
+  {
+    "question": "Which item was shipped on 3/4/2013 and scheduled for same day delivery in the South region?",
+    "evidence": "shipped on 3/4/2013 refers to \"Order Date\" = date('2013-03-04'); same day delivery refers to \"Ship Mode\" = 'Same Day'; item refers to \"Product Name\"",
+    "sql": "SELECT T2.`Product Name` FROM south_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T1.`Ship Date` = '2013-03-04' AND T2.Region = 'South' AND T1.`Order Date` = '2013-03-04'"
+  },
+  {
+    "question": "What is the ship date of the order by the customer named Ann Chong in the central region?",
+    "evidence": "Ann Chong' is the \"Customer Name\"; Region = 'Central'",
+    "sql": "SELECT T2.`Ship Date` FROM people AS T1 INNER JOIN central_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T1.`Customer Name` = 'Ann Chong' AND T1.Region = 'Central'"
+  },
+  {
+    "question": "What product category got the least sales in the west superstore?",
+    "evidence": "least sales refers to Sales = MIN(Sales)",
+    "sql": "SELECT T2.Category FROM west_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` ORDER BY T1.Sales LIMIT 1"
+  },
+  {
+    "question": "What is the profit from selling the \"O'Sullivan Living Dimensions 2-Shelf Bookcases\"?",
+    "evidence": "\"O'Sullivan Living Dimensions 2-Shelf Bookcases\" refers to \"Product Name\"",
+    "sql": "SELECT DISTINCT T1.Profit FROM central_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T2.`Product Name` = 'O''Sullivan Living Dimensions 2-Shelf Bookcases'"
+  },
+  {
+    "question": "How many orders were made by Alan Barnes in 2015 at the Central superstore?",
+    "evidence": "in 2015 refers to \"Order Date\" = '2015%'",
+    "sql": "SELECT COUNT(DISTINCT T2.`Order ID`) FROM people AS T1 INNER JOIN central_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T1.`Customer Name` = 'Alan Barnes' AND STRFTIME('%Y', T2.`Order Date`) = '2015'"
+  },
+  {
+    "question": "Who is the customer with an order shipped on March 5, 2013, in the eastern region?",
+    "evidence": "Who is the customer refers to Customer Name; shipped on March 5, 2013 refers to \"Ship Date\" = '2013-03-05'; eastern region refers to Region = 'East'",
+    "sql": "SELECT DISTINCT T2.`Customer Name` FROM east_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T1.`Ship Date` = '2013-03-05'"
+  },
+  {
+    "question": "Among the orders from 2016 in the Central region, what is the product with the lowest profit?",
+    "evidence": "orders from 2016 refers to \"Order Date\" = '2016%'; product refers to \"Product Name\"; lowest profit refers to min(Profit)",
+    "sql": "SELECT T2.`Product Name` FROM central_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T2.Region = 'Central' AND STRFTIME('%Y', T1.`Order Date`) = '2016' ORDER BY T1.Profit ASC LIMIT 1"
+  },
+  {
+    "question": "What was the total cost of Xerox 1952 ordered by Aimee Bixby on 2014/9/10?",
+    "evidence": "Xerox 1952 is a \"Product Name\"; ordered by Aimee Bixby refers to \"Customer Name\" = 'Aimee Bixby'; on 2014/9/10 refers to \"Order Date\" = date('2014-09-10'); total cost refers to SUTRACT(MULTIPLY(DIVIDE(Sales, SUTRACT(1, discount)), Quantity), Profit)",
+    "sql": "SELECT DISTINCT (T2.Sales / (1 - T2.discount)) * T2.Quantity - Profit FROM people AS T1 INNER JOIN central_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T2.`Product ID` WHERE T1.`Customer Name` = 'Aimee Bixby' AND T3.`Product Name` = 'Xerox 1952' AND T2.`Order Date` = '2014-09-10'"
+  },
+  {
+    "question": "How many quantities of Advantus plastic paper clips were ordered overall?",
+    "evidence": "Advantus plastic paper clips is the \"Product Name\";",
+    "sql": "SELECT SUM(T1.Quantity) FROM central_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T2.`Product Name` = 'Advantus Plastic Paper Clips'"
+  },
+  {
+    "question": "What are the total sales of the accumulated orders of Hon Valutask Swivel Chairs in the West region?",
+    "evidence": "'Hon Valutask Swivel Chairs' is the \"Product Name\"",
+    "sql": "SELECT SUM(T1.Sales) FROM west_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T2.`Product Name` = 'Hon Valutask Swivel Chairs' AND T1.Region = 'West'"
+  },
+  {
+    "question": "What product category that Sam Craven ordered from the central and east superstore?",
+    "evidence": "",
+    "sql": "SELECT DISTINCT T3.Category FROM east_superstore AS T1 INNER JOIN people AS T2 ON T1.`Customer ID` = T2.`Customer ID` INNER JOIN product AS T3 ON T3.`Product ID` = T1.`Product ID` LEFT JOIN central_superstore AS T4 ON T3.`Product ID` = T4.`Product ID` WHERE T2.`Customer Name` = 'Sam Craven'"
+  },
+  {
+    "question": "Indicate the profit of product Sauder Camden County Barrister Bookcase, Planked Cherry Finish.",
+    "evidence": "Sauder Camden County Barrister Bookcase, Planked Cherry Finish' refers to \"Product Name\"",
+    "sql": "SELECT DISTINCT T1.Profit FROM south_superstore AS T1 INNER JOIN product AS T2 ON T1.`Product ID` = T2.`Product ID` WHERE T2.`Product Name` = 'Sauder Camden County Barrister Bookcase, Planked Cherry Finish'"
+  },
+  {
+    "question": "What is the percentage of orders with 0.2 discount in the Central superstore were purchased by customers who live in Texas?",
+    "evidence": "live in Texas refers to State = 'Texas'; percentage = divide(sum(Order ID) when Discount = 0.2, sum(Order ID)) as percentage",
+    "sql": "SELECT CAST(SUM(CASE  WHEN T2.Discount = 0.2 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM people AS T1 INNER JOIN central_superstore AS T2 ON T1.`Customer ID` = T2.`Customer ID` WHERE T1.State = 'Texas'"
+  }
+]

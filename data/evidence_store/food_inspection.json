@@ -1,0 +1,327 @@
+[
+  {
+    "question": "Please list the names of all the restaurants that have met all requirements in one inspection.",
+    "evidence": "met all requirements refers to inspections where score = 100;",
+    "sql": "SELECT DISTINCT T2.name FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.score = 100"
+  },
+  {
+    "question": "What was the type of inspection Tiramisu Kitchen had on 2014/1/14?",
+    "evidence": "Tiramisu Kitchen is the name of the business; inspection on 2014/1/14 refers to date = '2014-01-14';",
+    "sql": "SELECT T1.type FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.`date` = '2014-01-14' AND T2.name = 'Tiramisu Kitchen'"
+  },
+  {
+    "question": "What is the description of the low risk violation of Tiramisu Kitchen on 2014/1/14?",
+    "evidence": "Tiramisu Kitchen is the name of the business; 2014/1/14 refers to date = '2014-01-14'; low risk violations refer to risk_category = 'Low Risk';",
+    "sql": "SELECT T1.description FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.`date` = '2014-01-14' AND T2.name = 'Tiramisu Kitchen' AND T1.risk_category = 'Low Risk'"
+  },
+  {
+    "question": "Please list the descriptions of all the high risk violations of Tiramisu Kitchen.",
+    "evidence": "Tiramisu Kitchen is the name of the business; high risk violations refer to risk_category = 'High Risk';",
+    "sql": "SELECT DISTINCT T1.description FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.risk_category = 'High Risk' AND T2.name = 'Tiramisu Kitchen'"
+  },
+  {
+    "question": "How many routine inspections did Tiramisu Kitchen have?",
+    "evidence": "Tiramisu Kitchen is the name of the business; routine inspections refer to type = 'Routine - Unscheduled';",
+    "sql": "SELECT COUNT(T1.business_id) FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.type = 'Routine - Unscheduled' AND T2.name = 'Tiramisu Kitchen'"
+  },
+  {
+    "question": "Among the routine inspections of Tiramisu Kitchen, how many of them have a score of over 70?",
+    "evidence": "Tiramisu Kitchen is the name of the business; routine inspections refer to type = 'Routine - Unscheduled'; score of over 70 refers to score > 70;",
+    "sql": "SELECT COUNT(T2.business_id) FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T2.name = 'Tiramisu Kitchen' AND T1.type = 'Routine - Unscheduled' AND T1.score > 70"
+  },
+  {
+    "question": "Which restaurant had more low risk violation in inspections, Tiramisu Kitchen or OMNI S.F. Hotel - 2nd Floor Pantry?",
+    "evidence": "Tiramisu Kitchen and OMNI S.F. Hotel - 2nd Floor Pantry are names of the business; more low risk violations refer to MAX(COUNT(risk_category = 'Low Risk'));",
+    "sql": "SELECT CASE WHEN SUM(CASE WHEN T2.name = 'OMNI S.F. Hotel - 2nd Floor Pantry' THEN 1 ELSE 0 END) > SUM(CASE WHEN T2.name = 'Tiramisu Kitchen' THEN 1 ELSE 0 END) THEN 'OMNI S.F. Hotel - 2nd Floor Pantry' ELSE 'Tiramisu Kitchen' END AS result FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.risk_category = 'Low Risk'"
+  },
+  {
+    "question": "How many high risk violations do the restaurants in San Francisco have in total?",
+    "evidence": "restaurants in San Francisco refer to business_id where city in ('San Francisco', 'SF', 'S.F.', 'SAN FRANCISCO'); high risk violations refer to risk_category = 'High Risk';",
+    "sql": "SELECT COUNT(T2.business_id) FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T2.city IN ('San Francisco', 'SF', 'S.F.', 'SAN FRANCISCO') AND T1.risk_category = 'High Risk'"
+  },
+  {
+    "question": "Which restaurant has the highest total number of high risk violations?",
+    "evidence": "the highest total number of high risk violations refer to MAX(COUNT(risk_category = 'High Risk'));",
+    "sql": "SELECT T2.name FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.risk_category = 'High Risk' GROUP BY T2.name ORDER BY COUNT(T2.name) DESC LIMIT 1"
+  },
+  {
+    "question": "Tell the Id number of the business with the most number of violations.",
+    "evidence": "Id number for that business refers to business_id; the most number of violations refers to MAX(COUNT(business_id));",
+    "sql": "SELECT business_id FROM violations GROUP BY business_id ORDER BY COUNT(business_id) DESC LIMIT 1"
+  },
+  {
+    "question": "Which business had the most number of high risk violations? Give the name of the business.",
+    "evidence": "the most number of high risk violations refers to MAX(COUNT(business_id)) where risk_category = 'High';",
+    "sql": "SELECT T2.name FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.risk_category = 'High Risk' GROUP BY T2.name ORDER BY COUNT(T2.name) DESC LIMIT 1"
+  },
+  {
+    "question": "How many kinds of violations did \"Stacks Restaurant\" have on 2016/10/4?",
+    "evidence": "\"Stacks Restaurant\" is the name of the business; date = '2016-10-04';",
+    "sql": "SELECT COUNT(DISTINCT T1.violation_type_id) FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T2.name = 'Stacks Restaurant' AND T1.`date` = '2016-10-04'"
+  },
+  {
+    "question": "Give the description of the moderate risk violation which \"Chez Fayala, Inc.\" had on 2016/7/1.",
+    "evidence": "\"Chez Fayala, Inc.\" is the name of the business; moderate risk violation refers to risk_category = 'Moderate Risk'; date = '2016-07-01';",
+    "sql": "SELECT T1.description FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T2.name = 'Chez Fayala, Inc.' AND T1.`date` = '2016-07-01' AND T1.risk_category = 'Moderate Risk'"
+  },
+  {
+    "question": "Which business had the lowest score for the unscheduled routine inspection on 2016/9/26? Give the name of the business.",
+    "evidence": "the lowest score for unscheduled routine inspection refers to type = 'Routine - Unscheduled' where MIN(score); date = '2016-09-26';",
+    "sql": "SELECT T2.name FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE score = ( SELECT MIN(score) FROM inspections WHERE `date` = '2016-09-26' AND type = 'Routine - Unscheduled' ) AND T1.`date` = '2016-09-26' AND T1.type = 'Routine - Unscheduled'"
+  },
+  {
+    "question": "How many unscheduled routine inspections did \"Soma Restaurant And Bar\" have?",
+    "evidence": "\"Soma Restaurant And Bar\" is the name of the business; unscheduled routine inspections refer to type = 'Routine - Unscheduled';",
+    "sql": "SELECT COUNT(T1.business_id) FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T2.name = 'Soma Restaurant And Bar' AND T1.type = 'Routine - Unscheduled'"
+  },
+  {
+    "question": "Give the address of the business with the most number of the low risk violations.",
+    "evidence": "the most number of the low risk violations refers to MAX(COUNT(business_id)) where risk_category = 'Low Risk' ;",
+    "sql": "SELECT T2.address FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.risk_category = 'Low Risk' GROUP BY T2.address ORDER BY COUNT(T1.business_id) DESC LIMIT 1"
+  },
+  {
+    "question": "Which business was the first one to get a low risk violation because of \"Permit license or inspection report not posted\"? Give the name of the business.",
+    "evidence": "low risk violation because of \"Permit license or inspection report not posted\" refers to risk_category = 'Low Risk' where description = 'Permit license or inspection report not posted'; business was the first one refers to name where MIN(date);",
+    "sql": "SELECT T2.name FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.`date` = ( SELECT MIN(`date`) FROM violations WHERE risk_category = 'Low Risk' AND description = 'Permit license or inspection report not posted' ) AND T1.risk_category = 'Low Risk' AND T1.description = 'Permit license or inspection report not posted'"
+  },
+  {
+    "question": "For the business whose business certificate number is 304977, how many violations did it have on 2013/10/7?",
+    "evidence": "date = '2013-10-07';",
+    "sql": "SELECT COUNT(T1.business_id) FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T2.business_certificate = '304977' AND T1.`date` = '2013-10-07'"
+  },
+  {
+    "question": "What percentage of the violations for \"Melody Lounge\" are moderate risks?",
+    "evidence": "DIVIDE(COUNT(risk_category = 'Moderate Risk' where name = 'Melody Lounge'), COUNT(business_id where name = 'Melody Lounge')) as percentage;",
+    "sql": "SELECT CAST(SUM(CASE WHEN T2.risk_category = 'Moderate Risk' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.business_id) FROM businesses AS T1 INNER JOIN violations AS T2 ON T1.business_id = T2.business_id WHERE T1.name = 'Melody Lounge'"
+  },
+  {
+    "question": "What are the names of the establishments that met all of the required standards in 2013?",
+    "evidence": "establishments have the same meaning as businesses; met all of the required standards refers to score = 100; year(date) = 2013",
+    "sql": "SELECT DISTINCT T2.name FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE STRFTIME('%Y', T1.`date`) = '2013' AND T1.score = 100"
+  },
+  {
+    "question": "In 2016, which city has the highest number of establishments with the highest health and safety hazards?",
+    "evidence": "the highest health and safety hazards refer to risk_category = 'High Risk'; year(date) = 2016; establishments has the same meaning as businesses;",
+    "sql": "SELECT T2.city FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE STRFTIME('%Y', T1.`date`) = '2016' AND T1.risk_category = 'High Risk' GROUP BY T2.city ORDER BY COUNT(T2.city) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the name of the establishment with the lowest inspection score of all time?",
+    "evidence": "the lowest inspection score refers to MIN(score);",
+    "sql": "SELECT T2.name FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.score = ( SELECT MIN(score) FROM inspections )"
+  },
+  {
+    "question": "How many high risks violations did the Tiramisu Kitchen violate?",
+    "evidence": "Tiramisu Kitchen is the name of the business; high risks violations refer to risk_category = 'High Risk';",
+    "sql": "SELECT COUNT(T1.business_id) FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T2.name = 'Tiramisu Kitchen' AND T1.risk_category = 'High Risk'"
+  },
+  {
+    "question": "In 2013, what are the names of the establishments with contaminated or adulterated food?",
+    "evidence": "establishments have the same meaning as businesses; contaminated or adulterated food refers to violations where description = 'Contaminated or adulterated food'; date = '2013';",
+    "sql": "SELECT T2.name FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE STRFTIME('%Y', T1.`date`) = '2013' AND T1.description = 'Contaminated or adulterated food'"
+  },
+  {
+    "question": "What are the names of the establishments that met all the required standards for 4 consecutive years?",
+    "evidence": "establishment has the same meaning as business; score of 90 or more refers to score \u2265 90; year(date) = 2015; ; met all required standards for 4 consecutive years refers to COUNT(year(date)) = 4 where score = 100;",
+    "sql": "SELECT DISTINCT T4.name FROM ( SELECT T3.name, T3.years, row_number() OVER (PARTITION BY T3.name ORDER BY T3.years) AS rowNumber FROM ( SELECT DISTINCT name, STRFTIME('%Y', `date`) AS years FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.score = 100 ) AS T3 ) AS T4 GROUP BY T4.name, date(T4.years || '-01-01', '-' || (T4.rowNumber - 1) || ' years') HAVING COUNT(T4.years) = 4"
+  },
+  {
+    "question": "Between 2014 to 2016, what is the average inpsection score of the establishment owned by Yiu Tim Chan in 808 Pacific Ave, San Francisco?",
+    "evidence": "average inspection score refers to avg(score); establishment owned by Yiu Tim Chan refers to business_id where owner_name = 'Yiu Tim Chan'; Between 2014 to 2016 refers to year(date) between 2014 and 2016; address = '808 Pacific Ave'; city = 'San Francisco';",
+    "sql": "SELECT AVG(T1.score) FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE STRFTIME('%Y', T1.`date`) BETWEEN '2014' AND '2016' AND T2.owner_name = 'Yiu Tim Chan' AND T2.address = '808 Pacific Ave' AND T2.city = 'San Francisco'"
+  },
+  {
+    "question": "What is the average score of the establishments owned by the owner with the highest number of establishments?",
+    "evidence": "average score refers avg(score); owner with the highest number of establishments refers to owner_name where MAX(COUNT(business_id));",
+    "sql": "SELECT AVG(T1.score) FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id GROUP BY T2.owner_name ORDER BY COUNT(T2.business_id) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the name of the establishment with the highest number of low risk violations in 2014?",
+    "evidence": "establishment with the highest number of low risk violations refers to business_id where MAX(COUNT(risk_category = 'Low Risk')); year(date) = 2014;",
+    "sql": "SELECT T2.name FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE STRFTIME('%Y', T1.`date`) = '2014' AND T1.risk_category = 'Low Risk' GROUP BY T2.name ORDER BY COUNT(T2.business_id) DESC LIMIT 1"
+  },
+  {
+    "question": "Among the top 5 owners with highest number of establishments, which owner has the highest number of high risk violations? Give the name of the owner.",
+    "evidence": "5 owners with highest number of establishments refer to owner_name where MAX(COUNT(business_id)) LIMIT 5; the highest number of high risk violations refers to MAX(COUNT(risk_category = 'High Risk'));",
+    "sql": "SELECT T4.owner_name FROM violations AS T3 INNER JOIN businesses AS T4 ON T3.business_id = T4.business_id INNER JOIN ( SELECT T2.owner_name FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id GROUP BY T2.owner_name ORDER BY COUNT(T1.business_id) DESC LIMIT 5 ) AS T5 ON T4.owner_name = T5.owner_name WHERE T3.risk_category = 'High Risk' GROUP BY T4.owner_name ORDER BY COUNT(T3.risk_category) DESC LIMIT 1"
+  },
+  {
+    "question": "Which establishment has the highest number of inspections done? Give the name of the establishment and calculate for its average score per inspection.",
+    "evidence": "establishment refers to business_id; the highest number of inspections refers to MAX(COUNT(business_id)); avg(score);",
+    "sql": "SELECT T2.name, AVG(T1.score) FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id GROUP BY T2.name ORDER BY COUNT(T2.business_id) DESC LIMIT 1"
+  },
+  {
+    "question": "How many eateries got highest inspection in 2013?",
+    "evidence": "eateries got highest inspection score in 2013 refer to business_id from inspections where score = 100 and year(date) = 2013;",
+    "sql": "SELECT COUNT(DISTINCT business_id) FROM inspections WHERE STRFTIME('%Y', `date`) = '2013' AND score = ( SELECT MAX(score) FROM inspections WHERE STRFTIME('%Y', `date`) = '2013' )"
+  },
+  {
+    "question": "Provide eateries' IDs, risk categories and descriptions with violation ID of 103101.",
+    "evidence": "eateries' IDs refer to business_id; violation ID of 103101 refers to violation_type_id = '103101';",
+    "sql": "SELECT business_id, risk_category, description FROM violations WHERE violation_type_id = '103101'"
+  },
+  {
+    "question": "When did eateries from San Bruno city get highest score in inspection?",
+    "evidence": "eateries represent business; highest score in inspection refers to score = 100;",
+    "sql": "SELECT T1.`date` FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T2.city = 'SAN BRUNO' ORDER BY T1.score DESC LIMIT 1"
+  },
+  {
+    "question": "Mention the violation type ID and description of high risk category for STARBUCKS.",
+    "evidence": "STARBUCKS is the name of the business; high risk category refers to risk_category = 'High Risk';",
+    "sql": "SELECT DISTINCT T1.violation_type_id, T1.description FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T2.name = 'STARBUCKS' AND T1.risk_category = 'High Risk'"
+  },
+  {
+    "question": "Describe the violation dates, risk categories, descriptions and names of the eateries under Jade Chocolates LLC.",
+    "evidence": "eateries under Jade Chocolates LLC refer to business_id where owner_name = 'Jade Chocolates LLC';",
+    "sql": "SELECT T1.`date`, T1.risk_category, T1.description, T2.name FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T2.owner_name = 'Jade Chocolates LLC'"
+  },
+  {
+    "question": "Among violations on 3rd June, 2014, describe any 5 names, located cities and tax codes of the eateries with high risk category.",
+    "evidence": "eateries with high risk category refer to business_id where risk_category = 'High Risk'; 3rd June, 2014 refers to date = '2014-06-03';",
+    "sql": "SELECT DISTINCT T2.name, T2.city, T2.tax_code FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.risk_category = 'High Risk' AND T1.`date` = '2014-06-03' LIMIT 5"
+  },
+  {
+    "question": "What was the inspection type when El Aji Peruvian Restaurant got highest inspection score?",
+    "evidence": "El Aji Peruvian Restaurant is the name of the business; highest inspection score refers to MAX(score);",
+    "sql": "SELECT T1.type FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T2.name = 'El Aji Peruvian Restaurant' ORDER BY T1.score DESC LIMIT 1"
+  },
+  {
+    "question": "List the eateries' names and addresses which had reinspection on 2nd February, 2015.",
+    "evidence": "eateries which had reinspection on 2nd February, 2015 refer to business_id where date = '2015-02-02' and type = 'Reinspection/Followup';",
+    "sql": "SELECT T2.name, T2.address FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.`date` = '2015-02-02' AND T1.type = 'Reinspection/Followup'"
+  },
+  {
+    "question": "List down the owner's name with a zip code 94104.",
+    "evidence": "zip code 94104 refers to owner_zip = '94104';",
+    "sql": "SELECT DISTINCT owner_name FROM businesses WHERE owner_zip = '94104'"
+  },
+  {
+    "question": "List owner's name of businesses with a 100 score.",
+    "evidence": "owner's name of businesses refers to owner_name;",
+    "sql": "SELECT DISTINCT T2.owner_name FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.score = 100"
+  },
+  {
+    "question": "Among the businesses within the postal code 94117, what is total number of businesses with a high risk category?",
+    "evidence": "businesses with a high risk category refer to business_id where risk_category = 'High Risk';",
+    "sql": "SELECT COUNT(DISTINCT T2.business_id) FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T2.postal_code = 94117 AND T1.risk_category = 'High Risk'"
+  },
+  {
+    "question": "In businesses that violates 103157 on May 27, 2016 , what is the name of the business that has an unscheduled inspection?",
+    "evidence": "businesses that violates 103157 refer to business_id where violation_type_id = 103157; date = '2016-05-27'; unscheduled inspection refers to type = 'Routine - Unscheduled';",
+    "sql": "SELECT DISTINCT T3.name FROM violations AS T1 INNER JOIN inspections AS T2 ON T1.business_id = T2.business_id INNER JOIN businesses AS T3 ON T2.business_id = T3.business_id WHERE T1.`date` = '2016-05-27' AND T1.violation_type_id = 103157 AND T2.type = 'Routine - Unscheduled'"
+  },
+  {
+    "question": "Who is the owner of the business that has a high risk violation of 103109 and described as unclean or unsanitary food contact surfaces?",
+    "evidence": "owner refers to owner_name; high risk violation of 103109 and described as unclean or unsanitary food contact surfaces refers to risk_category = 'High Risk' where violation_type_id = 103109 and description = 'Unclean or unsanitary food contact surfaces';",
+    "sql": "SELECT DISTINCT T2.owner_name FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.risk_category = 'High Risk' AND T1.violation_type_id = 103109 AND T1.description = 'Unclean or unsanitary food contact surfaces'"
+  },
+  {
+    "question": "Among the owners from Cameron Park, what is the business name of the business with a score of 100?",
+    "evidence": "Cameron Park is a name of city;",
+    "sql": "SELECT DISTINCT T2.name FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T2.owner_city = 'Cameron Park' AND T1.score = 100"
+  },
+  {
+    "question": "What is the owner's name of the of the business that violates 103156 on June 12, 2014?",
+    "evidence": "business that violates 103156 on June 12, 2014 refers to business_id where violation_type_id = 103156 and date = '2014-06-12';",
+    "sql": "SELECT DISTINCT T2.owner_name FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.violation_type_id = 103156 AND T1.`date` = '2014-06-12'"
+  },
+  {
+    "question": "List the business' name and risk category of businesses with a score greater than the 80% of average score of all businesses.",
+    "evidence": "score greater than the 80% of average score of all businesses refers to score > MULTIPLY(0.8, avg(score) from inspections);",
+    "sql": "SELECT DISTINCT T1.name, T3.risk_category FROM businesses AS T1 INNER JOIN inspections AS T2 ON T1.business_id = T2.business_id INNER JOIN violations AS T3 ON T1.business_id = T3.business_id WHERE T2.score > 0.8 * ( SELECT AVG(score) FROM inspections )"
+  },
+  {
+    "question": "How many restaurants' owners are in California?",
+    "evidence": "restaurants' owners in California refer to owner_state = 'CA';",
+    "sql": "SELECT COUNT(owner_state) FROM businesses WHERE owner_state = 'CA'"
+  },
+  {
+    "question": "Among the inspections carried out in 2016, how many of them are routine?",
+    "evidence": "inspections carried out in 2016 refer to YEAR(date) = 2016; routine inspections refer to type = 'Routine - Unscheduled';",
+    "sql": "SELECT COUNT(`date`) FROM inspections WHERE STRFTIME('%Y', `date`) = '2016' AND type = 'Routine - Unscheduled'"
+  },
+  {
+    "question": "Among the restaurants being inspected in 2016, how many of them are in San Francisco?",
+    "evidence": "inspected in 2016 refers to YEAR(date) = 2016; San Francisco refers to city in ('San Francisco', 'SF' ,'S.F.', 'SAN FRANCISCO');",
+    "sql": "SELECT COUNT(DISTINCT T2.business_id) FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE STRFTIME('%Y', T1.`date`) = '2016' AND T2.city IN ('San Francisco', 'SAN FRANCISCO', 'SF', 'S.F.')"
+  },
+  {
+    "question": "How many low risk violations were found in the inspection on 2014/1/14 for Tiramisu Kitchen?",
+    "evidence": "Tiramisu Kitchen is the name of the business; inspection on 2014/1/14 refers to date = '2014-01-14'; low risk violations refer to risk_category = 'Low Risk';",
+    "sql": "SELECT COUNT(T1.business_id) FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.`date` = '2014-01-14' AND T2.name = 'Tiramisu Kitchen' AND T1.risk_category = 'Low Risk'"
+  },
+  {
+    "question": "Please list the names of the restaurants that had a low risk violation in inspections in 2014.",
+    "evidence": "inspection in 2014 refers to year(date) = 2014; low risk violations refer to risk_category = 'Low Risk';",
+    "sql": "SELECT DISTINCT T2.name FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE STRFTIME('%Y', T1.`date`) = '2014' AND T1.risk_category = 'Low Risk'"
+  },
+  {
+    "question": "Give the name of the business which met all the required standards during the unscheduled routine inspection on 2016/9/28.",
+    "evidence": "met all the required standards refers to score = 100; unscheduled routine inspection on 2016/9/28 refers to type = 'Routine - Unscheduled' where date = '2016-09-28';",
+    "sql": "SELECT T2.name FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.score = 100 AND T1.`date` = '2016-09-28' AND T1.type = 'Routine - Unscheduled'"
+  },
+  {
+    "question": "How many eateries are located in Hayward?",
+    "evidence": "eateries in Hayward refer city = 'HAYWARD';",
+    "sql": "SELECT COUNT(business_id) FROM businesses WHERE city = 'HAYWARD'"
+  },
+  {
+    "question": "How many establishments have an inspection score of no more than 50?",
+    "evidence": "establishments have the same meaning as businesses; inspection score of no more than 50 refers to score < 50;",
+    "sql": "SELECT COUNT(DISTINCT business_id) FROM inspections WHERE score < 50"
+  },
+  {
+    "question": "List down the eateries' IDs with structural inspection type in February 2016.",
+    "evidence": "eateries' IDs refer to business_id; structural inspection type refers to inspections WHERE type = 'Structural Inspection'; in February 2016 refers to year(date) = 2016 and month(date) = 2;",
+    "sql": "SELECT business_id FROM inspections WHERE type = 'Structural Inspection' AND `date` LIKE '2016-02%'"
+  },
+  {
+    "question": "List the inspection dates, scores and inspection types for the eateries with tax code AA.",
+    "evidence": "eateries with tax code AA refer to business_id where tax_code = 'AA';",
+    "sql": "SELECT T1.`date`, T1.score, T1.type FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T2.tax_code = 'AA'"
+  },
+  {
+    "question": "Provide eateries' IDs, names and addresses which were inspected on 30th July, 2016.",
+    "evidence": "eateries' IDs inspected on 30th July, 2016 refer to business_id where business_id is not null and date = '2016-07-30';",
+    "sql": "SELECT DISTINCT T2.business_id, T2.name, T2.address FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.date = '2016-07-30'"
+  },
+  {
+    "question": "Who were the owners of eateries which had highest health hazard by improper cooking time or temperatures?",
+    "evidence": "owners of eateries refer to owner_name; highest health hazard by improper cooking time or temperatures refers to risk_category = 'High Risk' and description = 'Improper cooking time or temperatures';",
+    "sql": "SELECT T2.owner_name FROM violations AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T1.risk_category = 'High Risk' AND T1.description = 'Improper cooking time or temperatures'"
+  },
+  {
+    "question": "What is the total number of businesses with a tax code H25?",
+    "evidence": "",
+    "sql": "SELECT COUNT(tax_code) FROM businesses WHERE tax_code = 'H25'"
+  },
+  {
+    "question": "In businesses with a score lower than 95 and located around the postal code of 94110, what is the percentage of businesses with a risk category of low risk?",
+    "evidence": "DIVIDE(COUNT(business_id where risk_category = 'Low Risk', score < 95 and postal_code = 94110), COUNT(business_id where score < 95 and postal_code = 94110)) as percentage;",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.risk_category = 'Low Risk' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.risk_category) FROM violations AS T1 INNER JOIN inspections AS T2 ON T1.business_id = T2.business_id INNER JOIN businesses AS T3 ON T2.business_id = T3.business_id WHERE T2.score < 95 AND T3.postal_code = 94110"
+  },
+  {
+    "question": "How many restaurants have met all requirements in the inspection?",
+    "evidence": "met all requirements in the inspection refers to score = 100;",
+    "sql": "SELECT COUNT(score) FROM inspections WHERE score = 100"
+  },
+  {
+    "question": "What is the average scores of Tiramisu Kitchen in all inspections?",
+    "evidence": "avg(score);",
+    "sql": "SELECT AVG(T1.score) FROM inspections AS T1 INNER JOIN businesses AS T2 ON T1.business_id = T2.business_id WHERE T2.name = 'Tiramisu Kitchen'"
+  },
+  {
+    "question": "How many foodborne illness investigations were done in 2014?",
+    "evidence": "foodborne illness investigations refer to inspections where type = 'Foodborne Illness Investigation'; investigations in 2014 refers to date between '2014-01-01' and '2014-12-31';",
+    "sql": "SELECT COUNT(business_id) FROM inspections WHERE STRFTIME('%Y', `date`) = '2014' AND type = 'Foodborne Illness Investigation'"
+  },
+  {
+    "question": "How many owners have 5 or more establishments?",
+    "evidence": "5 or more establishments COUNT(business_id) > = 5;",
+    "sql": "SELECT COUNT(T1.owner_name) FROM ( SELECT owner_name FROM businesses GROUP BY owner_name HAVING COUNT(owner_name) > 5 ) T1"
+  },
+  {
+    "question": "In the violations in 2014, how many of them have a low risk category?",
+    "evidence": "in 2014 refers to year(date) = 2014; risk_category = 'Low Risk';",
+    "sql": "SELECT COUNT(risk_category) FROM violations WHERE STRFTIME('%Y', `date`) = '2014' AND risk_category = 'Low Risk'"
+  }
+]

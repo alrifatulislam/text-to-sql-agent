@@ -1,0 +1,247 @@
+[
+  {
+    "question": "What is the title of the recipe that is most likely to gain weight?",
+    "evidence": "most likely to gain weight refers to MAX(total_fat)",
+    "sql": "SELECT T1.title FROM Recipe AS T1 INNER JOIN Nutrition AS T2 ON T1.recipe_id = T2.recipe_id ORDER BY T2.total_fat DESC LIMIT 1"
+  },
+  {
+    "question": "Please list the titles of all the recipes that are salt/sodium-free.",
+    "evidence": "salt/sodium-free refers to sodium < 5",
+    "sql": "SELECT T1.title FROM Recipe AS T1 INNER JOIN Nutrition AS T2 ON T1.recipe_id = T2.recipe_id WHERE T2.sodium < 5"
+  },
+  {
+    "question": "Please list the titles of all the recipes that may lead to constipation, feeling sick or stomach pain.",
+    "evidence": "may lead to constipation, feeling sick or stomach pain refers to iron > 20",
+    "sql": "SELECT T1.title FROM Recipe AS T1 INNER JOIN Nutrition AS T2 ON T1.recipe_id = T2.recipe_id WHERE T2.iron > 20"
+  },
+  {
+    "question": "Among the recipes that take more than 10 minutes to prepare, what is the title of the one with the most calories?",
+    "evidence": "more than 10 minutes to prepare refers to prep_min > 10; the most calories refers to MAX(calories)",
+    "sql": "SELECT T1.title FROM Recipe AS T1 INNER JOIN Nutrition AS T2 ON T1.recipe_id = T2.recipe_id WHERE T1.prep_min > 10 ORDER BY T2.calories DESC LIMIT 1"
+  },
+  {
+    "question": "Please list the names of all the ingredients needed for the recipe \"Raspberry Chiffon Pie\" that do not need preprocessing.",
+    "evidence": "Raspberry Chiffon Pie refers to title; do not need preprocessing refers to preparation IS NULL",
+    "sql": "SELECT T3.name FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id INNER JOIN Ingredient AS T3 ON T3.ingredient_id = T2.ingredient_id WHERE T1.title = 'Raspberry Chiffon Pie' AND T2.preparation IS NULL"
+  },
+  {
+    "question": "How many recipes include the ingredient \"graham cracker crumbs\"?",
+    "evidence": "'graham cracker crumbs' is a name of an ingredient",
+    "sql": "SELECT COUNT(*) FROM Ingredient AS T1 INNER JOIN Quantity AS T2 ON T1.ingredient_id = T2.ingredient_id WHERE T1.name = 'graham cracker crumbs'"
+  },
+  {
+    "question": "At least how many cups of graham cracker crumbs does the recipe \"Raspberry Chiffon Pie\" need?",
+    "evidence": "'graham cracker crumbs' is a name of an ingredient; 'Raspberry Chiffon Pie' refers to title",
+    "sql": "SELECT T2.min_qty FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id INNER JOIN Ingredient AS T3 ON T3.ingredient_id = T2.ingredient_id WHERE T1.title = 'Raspberry Chiffon Pie' AND T3.name = 'graham cracker crumbs'"
+  },
+  {
+    "question": "How many calories on average does a recipe that comes from \"Produce for Better Health Foundation and 5 a Day\" contain?",
+    "evidence": "Produce for Better Health Foundation and 5 a Day is a source of recipe; calculation = DIVIDE(SUM(calories), COUNT(recipe_id))",
+    "sql": "SELECT AVG(T2.calories) FROM Recipe AS T1 INNER JOIN Nutrition AS T2 ON T1.recipe_id = T2.recipe_id WHERE T1.source = 'Produce for Better Health Foundation and 5 a Day'"
+  },
+  {
+    "question": "Which recipe needs the most frozen raspberries in light syrup? State its title.",
+    "evidence": "frozen raspberries in light syrup is a name of an ingredient; max_qty = min_qty",
+    "sql": "SELECT T1.title FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id INNER JOIN Ingredient AS T3 ON T3.ingredient_id = T2.ingredient_id WHERE T3.name = 'frozen raspberries in light syrup' AND T2.max_qty = T2.min_qty"
+  },
+  {
+    "question": "Give the name of the most widely used ingredient.",
+    "evidence": "the most widely used ingredient refers to MAX(COUNT(ingredient_id))",
+    "sql": "SELECT T1.name FROM Ingredient AS T1 INNER JOIN Quantity AS T2 ON T1.ingredient_id = T2.ingredient_id GROUP BY T1.name ORDER BY COUNT(T1.name) DESC LIMIT 1"
+  },
+  {
+    "question": "What kind of preparation is needed for apple juice to make a raspberry-pear couscous cake?",
+    "evidence": "apple juice is a name of an ingredient; raspberry-pear couscous cake refers to title",
+    "sql": "SELECT T2.preparation FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id INNER JOIN Ingredient AS T3 ON T3.ingredient_id = T2.ingredient_id WHERE T1.title = 'Raspberry-Pear Couscous Cake' AND T3.name = 'apple juice'"
+  },
+  {
+    "question": "How much Vitamin A is in Sherry beef?",
+    "evidence": "Sherry beef refers to title = 'Sherried Beef'",
+    "sql": "SELECT T2.vitamin_a FROM Recipe AS T1 INNER JOIN Nutrition AS T2 ON T1.recipe_id = T2.recipe_id WHERE T1.title = 'Sherried Beef'"
+  },
+  {
+    "question": "State the title of the recipe with most kinds of ingredients.",
+    "evidence": "the most kinds of ingredients refers to MAX(COUNT(recipe_id))",
+    "sql": "SELECT T1.title FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id GROUP BY T1.title ORDER BY COUNT(title) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the average calorie count for all recipes using coarsely ground black pepper?",
+    "evidence": "coarsely ground black pepper is a name of an ingredient; calculation = AVG(calories)",
+    "sql": "SELECT AVG(T3.calories) FROM Ingredient AS T1 INNER JOIN Quantity AS T2 ON T2.ingredient_id = T1.ingredient_id INNER JOIN Nutrition AS T3 ON T3.recipe_id = T2.recipe_id WHERE T1.name = 'coarsely ground black pepper'"
+  },
+  {
+    "question": "What are the names of the recipes that will cause stomach pain?",
+    "evidence": "cause stomach pain refers to iron > 20",
+    "sql": "SELECT T1.title FROM Recipe AS T1 INNER JOIN Nutrition AS T2 ON T1.recipe_id = T2.recipe_id WHERE T2.iron > 20"
+  },
+  {
+    "question": "Which ingredient appeared the least in recipes?",
+    "evidence": "ingredient appeared the least in recipes refers to MIN(ingredient_id)",
+    "sql": "SELECT T1.name FROM Ingredient AS T1 INNER JOIN Quantity AS T2 ON T1.ingredient_id = T2.ingredient_id GROUP BY T2.ingredient_id ORDER BY COUNT(T2.ingredient_id) ASC LIMIT 1"
+  },
+  {
+    "question": "List all the ingredients for Strawberry Sorbet.",
+    "evidence": "Strawberry Sorbet refers to title",
+    "sql": "SELECT T3.name FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id INNER JOIN Ingredient AS T3 ON T3.ingredient_id = T2.ingredient_id WHERE T1.title = 'Strawberry Sorbet'"
+  },
+  {
+    "question": "What are the optional ingredients for Warm Chinese Chicken Salad?",
+    "evidence": "optional refers to optional = 'TRUE'; Warm Chinese Chicken Salad refers to title",
+    "sql": "SELECT T3.name FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id INNER JOIN Ingredient AS T3 ON T3.ingredient_id = T2.ingredient_id WHERE T1.title = 'Warm Chinese Chicken Salad' AND T2.optional = 'TRUE'"
+  },
+  {
+    "question": "Among the recipes with alcohol content over 10, which recipe takes the longest to prepare?",
+    "evidence": "with alcohol content over 10 refers to alcohol > 10; takes the longest to prepare refers to MAX(prep_min)",
+    "sql": "SELECT T1.title FROM Recipe AS T1 INNER JOIN Nutrition AS T2 ON T1.recipe_id = T2.recipe_id WHERE T2.alcohol > 10 ORDER BY T1.prep_min DESC LIMIT 1"
+  },
+  {
+    "question": "Among the recipes whose source is the National Potato Board, which recipe has the highest calories?",
+    "evidence": "the National Potato Board is a source; the highest calories refers to MAX(calories)",
+    "sql": "SELECT T1.title FROM Recipe AS T1 INNER JOIN Nutrition AS T2 ON T1.recipe_id = T2.recipe_id WHERE T1.source = 'National Potato Board' ORDER BY T2.calories DESC LIMIT 1"
+  },
+  {
+    "question": "Provide the title and total time of the recipe which has the highest possibility of gaining weight.",
+    "evidence": "the highest possibility of gaining weight refers to MAX(total_fat); total time refers to recipe_id, total time refers to TOTAL(prep_min, cook_min, stnd_min)",
+    "sql": "SELECT T1.title, T1.prep_min + T1.cook_min + T1.stnd_min FROM Recipe AS T1 INNER JOIN Nutrition AS T2 ON T1.recipe_id = T2.recipe_id ORDER BY T2.total_fat DESC LIMIT 1"
+  },
+  {
+    "question": "List the ingredients in Tomato-Cucumber Relish.",
+    "evidence": "Tomato-Cucumber Relish refers to title",
+    "sql": "SELECT T3.name FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id INNER JOIN Ingredient AS T3 ON T3.ingredient_id = T2.ingredient_id WHERE T1.title = 'Tomato-Cucumber Relish'"
+  },
+  {
+    "question": "Describe the ingredients in the recipe with the highest vitamin that helps vision in dim light.",
+    "evidence": "the highest vitamin that helps vision in dim light refers to MAX(vitamin_a)",
+    "sql": "SELECT T1.name FROM Ingredient AS T1 INNER JOIN Quantity AS T2 ON T1.ingredient_id = T2.ingredient_id INNER JOIN Nutrition AS T3 ON T3.recipe_id = T2.recipe_id ORDER BY T3.vitamin_a DESC LIMIT 1"
+  },
+  {
+    "question": "Among the recipes from The California Tree Fruit Agreement, calculate the percentage of sodium-free recipes.",
+    "evidence": "The California Tree Fruit Agreement is a source; calculation = MULTIPLY(DIVIDE(COUNT(sodium BETWEEN 0 AND 5 THEN recipe_id), COUNT(recipe_id)), 100)",
+    "sql": "SELECT CAST(SUM(CASE WHEN T2.sodium < 5 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM Recipe AS T1 INNER JOIN Nutrition AS T2 ON T1.recipe_id = T2.recipe_id WHERE T1.source = 'The California Tree Fruit Agreement'"
+  },
+  {
+    "question": "How many recipes can be made with canned dairy?",
+    "evidence": "canned dairy is a category",
+    "sql": "SELECT COUNT(*) FROM Ingredient AS T1 INNER JOIN Quantity AS T2 ON T1.ingredient_id = T2.ingredient_id WHERE T1.category = 'canned dairy'"
+  },
+  {
+    "question": "Provide the title and total time of the recipe which can be made with only lima beans.",
+    "evidence": "total time refers to total time refers to TOTAL(prep_min, cook_min, stnd_min); lima beans is a name of an ingredient",
+    "sql": "SELECT T1.title, T1.prep_min + T1.cook_min + T1.stnd_min FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id INNER JOIN Ingredient AS T3 ON T3.ingredient_id = T2.ingredient_id WHERE T3.name = 'lima beans'"
+  },
+  {
+    "question": "Among the recipes with sea bass, how many percent of recipes can serve 10 people and above?",
+    "evidence": "sea bass is a name of an ingredient; can serve 10 people and above refers to servings > = 10; calculation = MULTIPLY(DIVIDE(COUNT(servings > = 10 THEN recipe_id)), COUNT(recipe_id), 100)",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.servings >= 10 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id INNER JOIN Ingredient AS T3 ON T3.ingredient_id = T2.ingredient_id WHERE T3.name = 'sea bass steak'"
+  },
+  {
+    "question": "List the names of alcohol free recipes.",
+    "evidence": "alcohol free refers to alcohol = 0",
+    "sql": "SELECT T1.title FROM Recipe AS T1 INNER JOIN Nutrition AS T2 ON T1.recipe_id = T2.recipe_id WHERE T2.alcohol = 0"
+  },
+  {
+    "question": "What is the average vitamin C amount of all cakes?",
+    "evidence": "average vitamin C refers to AVG(vitamin_c); all cakes refers to title LIKE '%cake%'",
+    "sql": "SELECT AVG(T1.vitamin_c) FROM Nutrition AS T1 INNER JOIN Recipe AS T2 ON T2.recipe_id = T1.recipe_id WHERE T2.title LIKE '%cake%'"
+  },
+  {
+    "question": "What ingredients does the longest cooking time recipe have?",
+    "evidence": "the longest cooking time refers to MAX(cook_min)",
+    "sql": "SELECT T3.name FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id INNER JOIN Ingredient AS T3 ON T3.ingredient_id = T2.ingredient_id ORDER BY T1.cook_min DESC LIMIT 1"
+  },
+  {
+    "question": "Calculate the percentage of recipes with no cholesterol included and have a cooking time less than 20 minutes among all recipes.",
+    "evidence": "no cholesterol refers to cholestrl = 0; cooking time less than 20 minutes refers to cook_min < 20; calculation = MULTIPLY(DIVIDE(COUNT(cholestrl = 0 THEN recipe_id), COUNT(recipe_id)), 100)",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.cook_min < 20 AND T2.cholestrl = 0 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM Recipe AS T1 INNER JOIN Nutrition AS T2 ON T1.recipe_id = T2.recipe_id"
+  },
+  {
+    "question": "How many ingredients must be rationed in the recipe \"Raspberry Chiffon Pie\"?",
+    "evidence": "Raspberry Chiffon Pie refers to title; ingredient must be rationed refers to max_qty = min_qty",
+    "sql": "SELECT COUNT(*) FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id WHERE T1.title = 'Raspberry Chiffon Pie' AND T2.max_qty = T2.min_qty"
+  },
+  {
+    "question": "How many calories does the turkey tenderloin bundles recipe have?",
+    "evidence": "turkey tenderloin refers to title",
+    "sql": "SELECT T2.calories FROM Recipe AS T1 INNER JOIN Nutrition AS T2 ON T1.recipe_id = T2.recipe_id WHERE T1.title = 'Turkey Tenderloin Bundles'"
+  },
+  {
+    "question": "How many cups of 1% lowfat milk should be added to no.1436 recipe?",
+    "evidence": "1% lowfat milk is a name of an ingredient; no.1436 recipe refers to recipe_id = 1436; max_qty = min_qty",
+    "sql": "SELECT COUNT(*) FROM Ingredient AS T1 INNER JOIN Quantity AS T2 ON T1.ingredient_id = T2.ingredient_id WHERE T1.name = '1% lowfat milk' AND T2.unit = 'cup(s)' AND T2.recipe_id = 1436"
+  },
+  {
+    "question": "State the name of the optional ingredient of no.1397 recipe.",
+    "evidence": "no.1397 recipe refers to recipe_id = 1397; optional ingredient refers to optional = 'TRUE'",
+    "sql": "SELECT T1.name FROM Ingredient AS T1 INNER JOIN Quantity AS T2 ON T1.ingredient_id = T2.ingredient_id WHERE T2.recipe_id = 1397 AND T2.optional = 'TRUE'"
+  },
+  {
+    "question": "How many cups of almonds do you need for a chicken pocket sandwich?",
+    "evidence": "cups is a unit; almonds is a name of an ingredient; chicken pocket sandwich refers to title",
+    "sql": "SELECT COUNT(*) FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id INNER JOIN Ingredient AS T3 ON T3.ingredient_id = T2.ingredient_id WHERE T1.title = 'Chicken Pocket Sandwich' AND T3.name = 'almonds' AND T2.unit = 'cup(s)'"
+  },
+  {
+    "question": "How many times is the sodium content in Lasagne-Spinach Spirals to Beef and Spinach Pita Pockets?",
+    "evidence": "sodium is a name of an ingredient; calculation = DIVIDE(SUM(title = 'Lasagne-Spinach Spirals' THEN sodium), SUM(title = 'Beef and Spinach Pita Pockets' THEN sodium))",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.title = 'Lasagne-Spinach Spirals' THEN T2.sodium ELSE 0 END) AS REAL) * 100 / SUM(CASE WHEN T1.title = 'Beef and Spinach Pita Pockets' THEN T2.sodium ELSE 0 END) FROM Recipe AS T1 INNER JOIN Nutrition AS T2 ON T1.recipe_id = T2.recipe_id"
+  },
+  {
+    "question": "How many baking product ingredients are there in the No-Bake Chocolate Cheesecake?",
+    "evidence": "baking product is a category; No-Bake Chocolate Cheesecake refers to title;",
+    "sql": "SELECT COUNT(*) FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id INNER JOIN Ingredient AS T3 ON T3.ingredient_id = T2.ingredient_id WHERE T3.category = 'baking products' AND T1.title = 'No-Bake Chocolate Cheesecake'"
+  },
+  {
+    "question": "Which recipes contain almond extract?",
+    "evidence": "almond extract is a name of an ingredient",
+    "sql": "SELECT T1.title FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id INNER JOIN Ingredient AS T3 ON T3.ingredient_id = T2.ingredient_id WHERE T3.name = 'almond extract'"
+  },
+  {
+    "question": "List the ingredients which measure in slices.",
+    "evidence": "slices refers to unit = 'slice(s)'",
+    "sql": "SELECT T1.name FROM Ingredient AS T1 INNER JOIN Quantity AS T2 ON T1.ingredient_id = T2.ingredient_id WHERE T2.unit = 'slice(s)'"
+  },
+  {
+    "question": "What is the percentage calories protein of Raspberry Chiffon Pie?",
+    "evidence": "Raspberry Chiffon Pie refers title; percentage calories protein refers to pcnt_cal_prot",
+    "sql": "SELECT pcnt_cal_prot FROM Recipe AS T1 INNER JOIN Nutrition AS T2 ON T1.recipe_id = T2.recipe_id WHERE T1.title = 'Raspberry Chiffon Pie'"
+  },
+  {
+    "question": "How many ingredients are required to make the Raspberry Chiffon Pie?",
+    "evidence": "Raspberry Chiffon Pie refer to title",
+    "sql": "SELECT COUNT(*) FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id INNER JOIN Ingredient AS T3 ON T3.ingredient_id = T2.ingredient_id WHERE T1.title = 'Raspberry Chiffon Pie'"
+  },
+  {
+    "question": "List the names of recipes that can lead to constipation.",
+    "evidence": "lead to constipation refers to iron > 20",
+    "sql": "SELECT T1.title FROM Recipe AS T1 INNER JOIN Nutrition AS T2 ON T1.recipe_id = T2.recipe_id WHERE T2.iron > 20"
+  },
+  {
+    "question": "List all the ingredients of Apricot Yogurt Parfaits.",
+    "evidence": "Apricot Yogurt Parfaits refers to title",
+    "sql": "SELECT T3.name, T3.category FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id INNER JOIN Ingredient AS T3 ON T3.ingredient_id = T2.ingredient_id WHERE T1.title = 'Apricot Yogurt Parfaits'"
+  },
+  {
+    "question": "Among all recipes containing cheese, what is the percentage of recipes with calories greater than 200?",
+    "evidence": "cheese is a category; calories greater than 200 refers to calories > 200; calculation = MULTIPLY(DIVIDE(COUNT(calories > 200 THEN recipe_id), COUNT(recipe_id)), 100)",
+    "sql": "SELECT CAST(SUM(CASE WHEN T4.calories > 200 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id INNER JOIN Ingredient AS T3 ON T3.ingredient_id = T2.ingredient_id INNER JOIN Nutrition AS T4 ON T4.recipe_id = T1.recipe_id WHERE T3.category = 'cheese'"
+  },
+  {
+    "question": "Is the ingredient \"graham cracker crumbs\" optional in the recipe \"Raspberry Chiffon Pie\"?",
+    "evidence": "'graham cracker crumbs' is a name of an ingredient; 'Raspberry Chiffon Pie' refers to title",
+    "sql": "SELECT T2.optional FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id INNER JOIN Ingredient AS T3 ON T3.ingredient_id = T2.ingredient_id WHERE T1.title = 'Raspberry Chiffon Pie' AND T3.name = 'graham cracker crumbs'"
+  },
+  {
+    "question": "What are the names of the ingredients that need to be cook in beef broth?",
+    "evidence": "'cook in beef broth' refers to a preparation",
+    "sql": "SELECT T1.name FROM Ingredient AS T1 INNER JOIN Quantity AS T2 ON T1.ingredient_id = T2.ingredient_id WHERE T2.preparation = 'cooked in beef broth'"
+  },
+  {
+    "question": "How much fat does the Raspberry Chiffon Pie have?",
+    "evidence": "Raspberry Chiffon Pie refers to title",
+    "sql": "SELECT T2.total_fat FROM Recipe AS T1 INNER JOIN Nutrition AS T2 ON T1.recipe_id = T2.recipe_id WHERE T1.title = 'Raspberry Chiffon Pie'"
+  },
+  {
+    "question": "Identify recipes with different maximum and minimum quantities.",
+    "evidence": "maximum quantities refers to max_qty; minimum quantities refers to max_qty <> min_qty",
+    "sql": "SELECT T1.title FROM Recipe AS T1 INNER JOIN Quantity AS T2 ON T1.recipe_id = T2.recipe_id WHERE T2.max_qty <> T2.min_qty"
+  }
+]

@@ -1,0 +1,522 @@
+[
+  {
+    "question": "How many authors are affiliated with University of California Berkeley?",
+    "evidence": "affiliated refers to Affiliation; 'University of California Berkeley' is the Affiliation",
+    "sql": "SELECT COUNT(Id) FROM Author WHERE Affiliation = 'University of California Berkeley'"
+  },
+  {
+    "question": "What is the paper \"Stitching videos streamed by mobile phones in real-time\" about?",
+    "evidence": "\"Stitching videos streamed by mobile phones in real-time\" is the Title of paper; what the paper is about refers to Keywords",
+    "sql": "SELECT Keyword FROM Paper WHERE Title = 'Stitching videos streamed by mobile phones in real-time'"
+  },
+  {
+    "question": "How many authors does the paper \"Equation Solving in Geometrical Theories\" have?",
+    "evidence": "\"Equation Solving in Geometrical Theories\" is the title of paper",
+    "sql": "SELECT COUNT(T1.AuthorId) FROM PaperAuthor AS T1 INNER JOIN Paper AS T2 ON T1.PaperId = T2.Id WHERE T2.Title = 'Equation Solving in Geometrical Theories'"
+  },
+  {
+    "question": "What is the title of the paper published in 1995 and whose author included Thomas Wiegand?",
+    "evidence": "published in 1995 refers to Year = 1995; 'Thomas Wiegand' is the name of author",
+    "sql": "SELECT T2.Title FROM PaperAuthor AS T1 INNER JOIN Paper AS T2 ON T1.PaperId = T2.Id WHERE T1.Name = 'Thomas Wiegand' AND T2.Year = 1995"
+  },
+  {
+    "question": "Write down the title and affiliation of the preprinted paper written by \"Roger J.Marshal\".",
+    "evidence": "\"Roger J. Marshall\" is the name of author; preprinted paper refers to ConferenceId = 0 AND JournalId = 0",
+    "sql": "SELECT T1.Title, T2.Affiliation FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId WHERE T2.Name = 'Roger J. Marshall' AND T1.ConferenceID = 0 AND T1.JournalID = 0"
+  },
+  {
+    "question": "Write down homepage URL of journal for paper \"364: Induction of Mixed Chimerism and Transplantation Tolerance in a Non-Human Primate Lung Allograft Model: Early Results\".",
+    "evidence": "paper \"364: Induction of Mixed Chimerism and Transplantation Tolerance in a Non-Human Primate Lung Allograft Model: Early Results\" refers to Title = '364: Induction of Mixed Chimerism and Transplantation Tolerance in a Non-Human Primate Lung Allograft Model: Early Results'",
+    "sql": "SELECT T2.HomePage FROM Paper AS T1 INNER JOIN Journal AS T2 ON T1.JournalId = T2.Id WHERE T1.Title = '364: Induction of Mixed Chimerism and Transplantation Tolerance in a Non-Human Primate Lung Allograft Model: Early Results'"
+  },
+  {
+    "question": "List down all paper name that were published in conference \"International Conference on Internet Computing\".",
+    "evidence": "conference \"International Conference on Internet Computing\" refers to FullName = 'International Conference on Internet Computing'; paper name refers to Title",
+    "sql": "SELECT T1.Title FROM Paper AS T1 INNER JOIN Conference AS T2 ON T1.ConferenceId = T2.Id WHERE T2.FullName = 'International Conference on Internet Computing' AND T1.Title <> ''"
+  },
+  {
+    "question": "List the names of all authors affiliated with Birkbeck University of London.",
+    "evidence": "affiliated with Birkbeck University of London refers to Affiliation = 'Birkbeck University of London'",
+    "sql": "SELECT Name FROM Author WHERE Affiliation = 'Birkbeck University of London'"
+  },
+  {
+    "question": "What is the full name of the conference where paper number 5 was published?",
+    "evidence": "paper number 5 refers to Id = 5",
+    "sql": "SELECT T2.FullName FROM Paper AS T1 INNER JOIN Conference AS T2 ON T1.ConferenceId = T2.Id WHERE T1.Id = 5"
+  },
+  {
+    "question": "Please provide the full name of the conference where one of the papers of Jean-luc Hainaut were published.",
+    "evidence": "papers of Jean-luc Hainaut refers to Name = 'Jean-luc Hainaut'",
+    "sql": "SELECT DISTINCT T3.FullName FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId INNER JOIN Conference AS T3 ON T1.ConferenceId = T3.Id WHERE T2.Name = 'Jean-luc Hainaut' LIMIT 1"
+  },
+  {
+    "question": "List the short name and home page URL of all the international conferences on artificial intelligence.",
+    "evidence": "all the international conferences on artificial intelligence refers to FullName LIKE 'International Conference on Artificial Intelligence%'",
+    "sql": "SELECT ShortName, HomePage FROM Conference WHERE FullName LIKE 'International Conference on Artificial Intelligence%'"
+  },
+  {
+    "question": "How many authors is affiliated to the organization \"Otterbein University\"?",
+    "evidence": "Otterbein University is an Affiliation",
+    "sql": "SELECT COUNT(Name) FROM Author WHERE Affiliation = 'Otterbein University'"
+  },
+  {
+    "question": "What is the short name for \"Software - Concepts and Tools / Structured Programming\"?",
+    "evidence": "'Software - Concepts and Tools / Structured Programming' is the FullName;",
+    "sql": "SELECT ShortName FROM Journal WHERE FullName = 'Software - Concepts and Tools / Structured Programming'"
+  },
+  {
+    "question": "What are the keywords for the paper which was published on \"Modeling Identification and Control\" in 1994?",
+    "evidence": "'Modeling Identification and Control' is the FullName of the journal; 1994 refers to Year = '1994'; if the year is \"0\", it means this paper is preprint, or not published",
+    "sql": "SELECT T2.Keyword FROM Journal AS T1 INNER JOIN Paper AS T2 ON T1.Id = T2.JournalId WHERE T1.FullName = 'Modeling Identification and Control' AND T2.Year = 1994"
+  },
+  {
+    "question": "Which conference has the longest name?",
+    "evidence": "the longest name refers to MAX(length(FullName))",
+    "sql": "SELECT FullName FROM Conference ORDER BY LENGTH(FullName) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the name of author with the ID of 1722?",
+    "evidence": "",
+    "sql": "SELECT Name FROM Author WHERE Id = 1722"
+  },
+  {
+    "question": "State the name and affiliation of author for the 'Education, democracy and growth' paper?",
+    "evidence": "Education, democracy and growth' refer to title of paper\n",
+    "sql": "SELECT T2.Name, T2.Affiliation FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId WHERE T1.Title = 'Education, democracy and growth'"
+  },
+  {
+    "question": "Provide the name of the author who is affiliated with the organization named 'ABB Electrical Machines'.",
+    "evidence": "'ABB Electrical Machines' is an affiliation",
+    "sql": "SELECT Name FROM Author WHERE Affiliation = 'ABB Electrical Machines'"
+  },
+  {
+    "question": "Among the authors of the paper \"Stitching videos streamed by mobile phones in real-time\", how many of them are affiliated with Cairo Microsoft Innovation Lab?",
+    "evidence": "\"FIBER: A Generalized Framework for Auto-tuning Software\" is the Title of paper; affiliated refers to Affiliation;\u00a0 University of Tokyo is the affiliation organization",
+    "sql": "SELECT COUNT(T1.AuthorId) FROM PaperAuthor AS T1 INNER JOIN Paper AS T2 ON T1.PaperId = T2.Id WHERE T1.Affiliation = 'University of Tokyo' AND T2.Title = 'FIBER: A Generalized Framework for Auto-tuning Software'"
+  },
+  {
+    "question": "Please list the titles of the paper whose authors include Klaus Zimmermann.",
+    "evidence": "\"Klaus Zimmermann\" is the name of author",
+    "sql": "SELECT T2.Title FROM PaperAuthor AS T1 INNER JOIN Paper AS T2 ON T1.PaperId = T2.Id WHERE T1.Name = 'Klaus Zimmermann'"
+  },
+  {
+    "question": "Which author of the paper \"Incremental Extraction of Keyterms for Classifying Multilingual Documents in the Web\" is affiliated with National Taiwan University Department of Computer Science and Information Engineering Taiwan?",
+    "evidence": "\"Incremental Extraction of Keyterms for Classifying Multilingual Documents in the Web\" is the title of paper; affiliated with refers to Affiliation; \"National Taiwan University Department of Computer Science and Information Engineering Taiwan\" is the Affiliation organization",
+    "sql": "SELECT T1.Name FROM PaperAuthor AS T1 INNER JOIN Paper AS T2 ON T1.PaperId = T2.Id WHERE T2.Title = 'Incremental Extraction of Keyterms for Classifying Multilingual Documents in the Web' AND T1.Affiliation = 'National Taiwan University Department of Computer Science and Information Engineering Taiwan'"
+  },
+  {
+    "question": "How many journals have a word \"computing\" in its full name?",
+    "evidence": "word computing refers to FullName LIKE '%computing%'",
+    "sql": "SELECT COUNT(Id) FROM Journal WHERE FullName LIKE '%computing%'"
+  },
+  {
+    "question": "In year 1999, list the titles and conference's short name of paper authored by someone named \"Philip\".",
+    "evidence": "in year 1999 refers to Year = 1999;\u00a0 someone named \"Philip\" refers to Name LIKE 'Philip%'",
+    "sql": "SELECT T1.Title, T3.ShortName FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId INNER JOIN Conference AS T3 ON T1.ConferenceId = T3.Id WHERE T1.Year = 1999 AND T2.Name LIKE 'Philip%'"
+  },
+  {
+    "question": "What is the title of the paper published in 2003 by an author with affiliation with Department of Network Science, Graduate School of Information Systems, The University of Electro-Communications?",
+    "evidence": "published in 2003 refers to Year = 2003; 'Department of Network Science, Graduate School of Information Systems, The University of Electro-Communications' is the Affiliation organization",
+    "sql": "SELECT DISTINCT T2.Title FROM PaperAuthor AS T1 INNER JOIN Paper AS T2 ON T1.PaperId = T2.Id WHERE T1.Affiliation = 'Department of Network Science, Graduate School of Information Systems, The University of Electro-Communications' AND T2.Year = 2003"
+  },
+  {
+    "question": "What is the title and author ID of paper with conference ID less than 100 in year 2006?",
+    "evidence": "conference ID less than 100 refers to ConferenceId < 100; in year 2006 refers to Year = 2006",
+    "sql": "SELECT DISTINCT T1.Title, T2.AuthorId FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId WHERE T1.Year = 2006 AND T1.ConferenceId < 100"
+  },
+  {
+    "question": "What is the ratio of author with affiliation and without affiliation?",
+    "evidence": "with affiliation refers to Affiliation is not Null; without affiliation refers to Affiliation IS NULL; Ration = Count(Id(Affiliation is NOT NULL)) : Count (Id (Affiliation IS NULL))",
+    "sql": "SELECT CAST(SUM(CASE WHEN Affiliation IS NULL THEN 1 ELSE 0 END) AS REAL) / COUNT(*) FROM Author"
+  },
+  {
+    "question": "How many papers were preprinted between the years 1990 and 2000?",
+    "evidence": "years 1990 and 2000 refers to Year BETWEEN '1990' AND '2000'; papers refers to COUNT(id)",
+    "sql": "SELECT COUNT(id) FROM Paper WHERE Year BETWEEN '1990' AND '2000' AND ConferenceId = 0 AND JournalId = 0"
+  },
+  {
+    "question": "List the short name of all conferences whose full name begins with International Symposium.",
+    "evidence": "full name refers to FullName LIKE 'International Symposium%'",
+    "sql": "SELECT ShortName FROM Conference WHERE FullName LIKE 'International Symposium%'"
+  },
+  {
+    "question": "List author name for articles that are preprinted but not published.",
+    "evidence": "articles that are preprinted but not published refers to Year = 0",
+    "sql": "SELECT T2.Name FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId WHERE T1.Year = 0"
+  },
+  {
+    "question": "What is the full name of the journals that are published in the database papers whose topic is Sustainability?",
+    "evidence": "topic is Sustainability refers to Keyword = 'Sustainability'",
+    "sql": "SELECT T2.FullName FROM Paper AS T1 INNER JOIN Journal AS T2 ON T1.JournalId = T2.Id WHERE T1.Keyword = 'Sustainability'"
+  },
+  {
+    "question": "Please list the names of the authors of the paper \"Hypermethylation of the <I>TPEF/HPP1</I> Gene in Primary and Metastatic Colorectal Cancers\".",
+    "evidence": "paper \"Hypermethylation of the <I>TPEF/HPP1</I> Gene in Primary and Metastatic Colorectal Cancers\" refers to Title = 'Hypermethylation of the <I>TPEF/HPP1</I> Gene in Primary and Metastatic Colorectal Cancers'",
+    "sql": "SELECT T2.Name FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId WHERE T1.Title = 'Hypermethylation of the <I>TPEF/HPP1</I> Gene in Primary and Metastatic Colorectal Cancers'"
+  },
+  {
+    "question": "Please list the titles of any two papers that Jundu has written.",
+    "evidence": "papers that Jundu has written refers to Name LIKE '%Jun du%'",
+    "sql": "SELECT T1.Title FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId WHERE T2.Name LIKE 'Jun du%' LIMIT 2"
+  },
+  {
+    "question": "List the names of authors affiliated with the University of Oxford in alphabetical order.",
+    "evidence": "affiliated with the University of Oxford refers to Affiliation = 'University of Oxford'",
+    "sql": "SELECT Name FROM Author WHERE Affiliation = 'University of Oxford' ORDER BY Name ASC"
+  },
+  {
+    "question": "How many authors finished the paper \"An Improved Active Suspension Model for Attitude Control of Electric Vehicles\" together?",
+    "evidence": "authors refers to AuthorId; 'An Improved Active Suspension Model for Attitude Control of Electric Vehicles' is the Title of a paper; A paper can have more than one author. Co-authorship can be derived from (paper ID, author ID) pair.",
+    "sql": "SELECT COUNT(T2.AuthorId) FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId WHERE T1.Title = 'An Improved Active Suspension Model for Attitude Control of Electric Vehicles'"
+  },
+  {
+    "question": "How many journals don\u2019t have a short name?",
+    "evidence": "don\u2019t have a short name means ShortName is null",
+    "sql": "SELECT COUNT(ShortName) FROM Journal WHERE ShortName = ''"
+  },
+  {
+    "question": "List the name of the author that affiliated with University of Illinois Chicago?",
+    "evidence": "'University of Illinois Chicago' is an affiliation",
+    "sql": "SELECT Name FROM Author WHERE Affiliation = 'University of Illinois Chicago'"
+  },
+  {
+    "question": "State the title of papers published in the Ibm Journal of Research and Development.",
+    "evidence": "Ibm Journal of Research and Development refer to FullName\n\n'Ibm Journal of Research and Development' is the full name of paper",
+    "sql": "SELECT T2.Title FROM Journal AS T1 INNER JOIN Paper AS T2 ON T1.Id = T2.JournalId WHERE T1.FullName = 'Ibm Journal of Research and Development'"
+  },
+  {
+    "question": "Mention the titile of paper writen by Joe Lograsso.",
+    "evidence": "'Joe Lograsso' is name of paper author",
+    "sql": "SELECT T1.Title FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId WHERE T2.Name = 'Joe Lograsso'"
+  },
+  {
+    "question": "Please list the titles of the papers published in the journal \"Concepts in Magnetic Resonance Part A\" in 2008.",
+    "evidence": "journal \"Concepts in Magnetic Resonance Part A\" refers to FullName = 'Concepts in Magnetic Resonance Part A'; in 2018 refers to Year = 2018",
+    "sql": "SELECT T2.Title FROM Journal AS T1 INNER JOIN Paper AS T2 ON T1.Id = T2.JournalId WHERE T1.FullName = 'Concepts in Magnetic Resonance Part A' AND T2.Year = 2008"
+  },
+  {
+    "question": "How many papers were published in 2011 in the journal whose short name is \"Mol Brain\"?",
+    "evidence": "in 2011 refers to Year = 2011; 'Mol Brain' is the ShortName of journal",
+    "sql": "SELECT COUNT(T2.Id) FROM Journal AS T1 INNER JOIN Paper AS T2 ON T1.Id = T2.JournalId WHERE T2.Year = 2011 AND T1.ShortName = 'Mol Brain'"
+  },
+  {
+    "question": "List the title of papers with a conference ID from 160 to 170, include their conference short name.",
+    "evidence": "conference ID from 160 to 170 refers to ConferenceId BETWEEN 160 AND 170",
+    "sql": "SELECT DISTINCT T1.Title, T2.ShortName FROM Paper AS T1 INNER JOIN Conference AS T2 ON T1.ConferenceId = T2.Id WHERE T1.ConferenceId BETWEEN 160 AND 170"
+  },
+  {
+    "question": "What is the title and journal homepage of the latest published paper?",
+    "evidence": "latest published paper refers to Max(Year)",
+    "sql": "SELECT T1.Title, T2.HomePage FROM Paper AS T1 INNER JOIN Journal AS T2 ON T1.JournalId = T2.Id ORDER BY T1.Year DESC LIMIT 1"
+  },
+  {
+    "question": "Write down the author's name and IDs who are affiliated with Univeristiy of Oulu.",
+    "evidence": "\"University of Oulu\" is the Affiliation Organization",
+    "sql": "SELECT Name, id FROM Author WHERE Affiliation = 'University of Oulu'"
+  },
+  {
+    "question": "List author affiliation for papers whose topic is Quantum Physics.",
+    "evidence": "topic is Quantum Physics refers to Keyword = 'Quantum Physics'",
+    "sql": "SELECT T2.Affiliation FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId WHERE T1.Keyword = 'Quantum Physics'"
+  },
+  {
+    "question": "Provide the title of the latest publication published by it's author 'Zuliang Du'.",
+    "evidence": "'Zuliang Du' is the name of paper author; latest publication refers to MAX(Year)",
+    "sql": "SELECT T2.Title FROM PaperAuthor AS T1 INNER JOIN Paper AS T2 ON T1.PaperId = T2.Id WHERE T1.Name = 'Zuliang Du' ORDER BY T2.Year DESC LIMIT 1"
+  },
+  {
+    "question": "How many papers were published in the journal \"Concepts in Magnetic Resonance Part A\"?",
+    "evidence": "journal \"Concepts in Magnetic Resonance Part A\" refers to FullName = 'Concepts in Magnetic Resonance Part A'",
+    "sql": "SELECT COUNT(T2.Id) FROM Journal AS T1 INNER JOIN Paper AS T2 ON T1.Id = T2.JournalId WHERE T1.FullName = 'Concepts in Magnetic Resonance Part A'"
+  },
+  {
+    "question": "Among the papers published in the journal \"Molecular Brain\", how many of them were published in the year 2011?",
+    "evidence": "\"Molecular Brain\" is the FullName of journal",
+    "sql": "SELECT COUNT(T2.Id) FROM Journal AS T1 INNER JOIN Paper AS T2 ON T1.Id = T2.JournalId WHERE T2.Year = 2011 AND T1.FullName = 'Molecular Brain'"
+  },
+  {
+    "question": "How many papers whose authors include Thomas Wiegand were published in 1995?",
+    "evidence": "published in 1995 refers to Year = 1995; 'Thomas Wiegand' is the name of author",
+    "sql": "SELECT COUNT(T2.Title) FROM PaperAuthor AS T1 INNER JOIN Paper AS T2 ON T1.PaperId = T2.Id WHERE T1.Name = 'Thomas Wiegand' AND T2.Year = 1995"
+  },
+  {
+    "question": "What is the average number of papers published in the journal \"Molecular Brain\" every year from 2008 to 2011?",
+    "evidence": "\"Molecular Brain\" is the FullName of journal; year from 2008 to 2011 refers to Year BETWEEN 2008 AND 2011; average = Divide (Count(Id),4)",
+    "sql": "SELECT CAST(COUNT(T2.Id) AS REAL) / COUNT(DISTINCT T2.Year) FROM Journal AS T1 INNER JOIN Paper AS T2 ON T1.Id = T2.JournalId WHERE T1.FullName = 'Molecular Brain' AND T2.Year BETWEEN 2008 AND 2011"
+  },
+  {
+    "question": "Enumerate the paper and author ID of authors with affiliation with Cairo Microsoft Innovation Lab.",
+    "evidence": "\"Cairo Microsoft Innovation Lab\" is the Affiliation organization",
+    "sql": "SELECT PaperId, AuthorId FROM PaperAuthor WHERE Affiliation LIKE 'Cairo Microsoft Innovation Lab%'"
+  },
+  {
+    "question": "List down the author ID of authors with a name of \"Peter\".",
+    "evidence": "\"Peter\" is the name of author",
+    "sql": "SELECT AuthorId FROM PaperAuthor WHERE Name = 'Peter'"
+  },
+  {
+    "question": "What is the total number and conference's homepage of papers held in a conference with an ID of 187 during 1990 to 2000?",
+    "evidence": "Id of 187 refers to ConferenceId = 187; during 1990 to 2000 refers to Year BETWEEN 1990 and 2000; total number of conference refers to Count(ConferenceId = 187)",
+    "sql": "SELECT COUNT(T2.ConferenceId), T1.HomePage FROM Conference AS T1 INNER JOIN Paper AS T2 ON T1.Id = T2.ConferenceId WHERE T2.Year BETWEEN 1990 AND 2000 AND T2.ConferenceId = 187"
+  },
+  {
+    "question": "Among the papers with conference ID of 0, list down the authors of papers with a journal ID less than 100.",
+    "evidence": "Conference ID of 0 refers to ConferenceId = 0; journal ID of less than 100 refers to JournalId < 100",
+    "sql": "SELECT DISTINCT T2.Name FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId WHERE T1.ConferenceId = 0 AND T1.JournalId < 100"
+  },
+  {
+    "question": "Among author ID of under 1000, who published the paper in affiliation with Zurich, ETH, provide paper ID, year and keyword if any.",
+    "evidence": "author ID of under 100 refers to AuthorId < 100; 'Zurich, ETH' is the Affiliation",
+    "sql": "SELECT T2.Id, T2.Year, T2.Keyword FROM PaperAuthor AS T1 INNER JOIN Paper AS T2 ON T1.PaperId = T2.Id WHERE T1.AuthorId < 1000 AND T1.Affiliation = 'Zurich, ETH'"
+  },
+  {
+    "question": "Name the title, year and keyword of the paper which were written by the author ID of 661002 with the affiliation of \"Scientific Computing and Imaging Institute, University of Utah, UT 84112, USA\" organization.",
+    "evidence": "\"661002\" is the AuthorId;\u00a0 \"Scientific Computing and Imaging Institute, University of Utah, UT 84112, USA\" is the Affiliation organization",
+    "sql": "SELECT T2.Title, T2.Year, T2.Keyword FROM PaperAuthor AS T1 INNER JOIN Paper AS T2 ON T1.PaperId = T2.Id WHERE T1.AuthorId = 661002 AND T1.Affiliation = 'Scientific Computing and Imaging Institute, University of Utah, UT 84112, USA'"
+  },
+  {
+    "question": "Calculate the differences of the paper number with the journal name of IWC in 2000 and 2010.",
+    "evidence": "\"IWC\" is the ShortName of journal;\u00a0 '2000' and '2010' are Year;\u00a0 Difference = Subtract(Count(Paper.Id(Year = 2000)), Count(Paper.Id(Year = 2010)))",
+    "sql": "SELECT SUM(CASE WHEN T2.Year = 2000 THEN 1 ELSE 0 END) - SUM(CASE WHEN T2.Year = 2010 THEN 1 ELSE 0 END) AS DIFF FROM Journal AS T1 INNER JOIN Paper AS T2 ON T1.Id = T2.JournalId WHERE T1.ShortName = 'IWC'"
+  },
+  {
+    "question": "Provide any four valid Journal ID along with short name and full name of the papers which were made in 2013.",
+    "evidence": "valid journal ID refers to JournalId! = 0 and JournalId! = -1; made in 2013 refers to Year = 2013",
+    "sql": "SELECT DISTINCT T2.JournalId, T1.ShortName, T1.FullName FROM Journal AS T1 INNER JOIN Paper AS T2 ON T1.Id = T2.JournalId WHERE T2.Year = 2013 AND T2.JournalId != 0 AND T2.JournalId != -1 LIMIT 4"
+  },
+  {
+    "question": "How many of the papers are preprinted or not published?",
+    "evidence": "preprinted or not published refers to Year = 0",
+    "sql": "SELECT COUNT(Id) FROM Paper WHERE Year = 0"
+  },
+  {
+    "question": "State the full name of conference for paper \"The Dissimilarity Representation as a Tool for Three-Way Data Classification: A 2D Measure\".",
+    "evidence": "\"The Dissimilarity Representation as a Tool for Three-Way Data Classification: A 2D Measure\" is the Title of paper",
+    "sql": "SELECT T2.FullName FROM Paper AS T1 INNER JOIN Conference AS T2 ON T1.ConferenceId = T2.Id WHERE T1.Title = 'The Dissimilarity Representation as a Tool for Three-Way Data Classification: A 2D Measure'"
+  },
+  {
+    "question": "What is the homepage address for paper \"Energy-efficiency bounds for noise-tolerant dynamic circuits\"?",
+    "evidence": "\"Energy-efficiency bounds for noise-tolerant dynamic circuits\" is the Title of paper",
+    "sql": "SELECT T2.HomePage FROM Paper AS T1 INNER JOIN Conference AS T2 ON T1.ConferenceId = T2.Id WHERE T1.Title = 'Energy-efficiency bounds for noise-tolerant dynamic circuits'"
+  },
+  {
+    "question": "Write down the name of authors for paper with id from 101 to 105.",
+    "evidence": "paper with ID from 101 to 105 refers to Id BETWEEN 100 AND 106",
+    "sql": "SELECT T2.Name FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId WHERE T1.Id > 100 AND T1.Id < 106"
+  },
+  {
+    "question": "Identify by conference full name all papers in which a journal was not published but a conference.",
+    "evidence": "journal was not published but a conference refers to ConferenceId ! = 0 And JournalId = 0 Year ! = 0",
+    "sql": "SELECT T2.FullName FROM Paper AS T1 INNER JOIN Conference AS T2 ON T1.ConferenceId = T2.Id WHERE T1.ConferenceId != 0 AND T1.JournalId = 0 AND T1.Year != 0"
+  },
+  {
+    "question": "Identify by publication year in the paper database all journals that don't have short name.",
+    "evidence": "don't have short name refers to ShortName is NULL OR ShortName = ''",
+    "sql": "SELECT DISTINCT T2.Year, FullName FROM Journal AS T1 INNER JOIN Paper AS T2 ON T1.Id = T2.JournalId WHERE T1.ShortName = ''"
+  },
+  {
+    "question": "What is the name of the co-authors of the paper titled 'Particle identification using the time-over-threshold method in the ATLAS Transition Radiation Tracker'?",
+    "evidence": "paper titled 'Particle identification using the time-over-threshold method in the ATLAS Transition Radiation Tracker' refers to Title = 'Particle identification using the time-over-threshold method in the ATLAS Transition Radiation Tracker'",
+    "sql": "SELECT T1.Name FROM PaperAuthor AS T1 INNER JOIN Paper AS T2 ON T1.PaperId = T2.Id WHERE T2.Title = 'Particle identification using the time-over-threshold method in the ATLAS Transition Radiation Tracker'"
+  },
+  {
+    "question": "In how many papers and in what years was the International Conference on Database Theory published?",
+    "evidence": "the International Conference on Database Theory refers to FullName = 'International Conference on Database Theory'; published refers to year ! = 0",
+    "sql": "SELECT COUNT(T1.Id) AS PAPER, COUNT(DISTINCT T1.Year) AS YEARS FROM Paper AS T1 INNER JOIN Conference AS T2 ON T1.ConferenceId = T2.Id WHERE year != 0 AND T2.FullName = 'International Conference on Database Theory'"
+  },
+  {
+    "question": "What was the topic of the article \"A Formal Approach to Service Component Architecture\" and when was it published?",
+    "evidence": "article \"A Formal Approach to Service Component Architecture\" refers to Title = 'A Formal Approach to Service Component Architecture'; topic of the article refers to Keyword",
+    "sql": "SELECT Keyword, Year FROM Paper WHERE Title = 'A Formal Approach to Service Component Architecture'"
+  },
+  {
+    "question": "How many papers were in the journal \"Iet Software/iee Proceedings - Software\"?",
+    "evidence": "journal \"Iet Software/iee Proceedings - Software\" refers to FullName = 'Iet Software/iee Proceedings - Software'; papers refers to COUNT(JournalId)",
+    "sql": "SELECT COUNT(T1.JournalId) FROM Paper AS T1 INNER JOIN Journal AS T2 ON T1.JournalId = T2.Id WHERE T2.FullName = 'Iet Software/iee Proceedings - Software'"
+  },
+  {
+    "question": "What is the title of the paper that was written by Cheng Huang and affiliated with Microsoft?",
+    "evidence": "paper that was written by Cheng Huang refers to Name = 'Cheng Huang'; affiliated with Microsoft refers to Affiliation LIKE 'Microsoft %'",
+    "sql": "SELECT T1.Title FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId WHERE T2.Name = 'Cheng Huang' AND T2.Affiliation = 'Microsoft'"
+  },
+  {
+    "question": "What are the three journals that the papers written by Andrew Cain were published in? Please provide your answer with the full name of each journal.",
+    "evidence": "written by Andrew Cain refers to Name = 'Andrew Cain'",
+    "sql": "SELECT T3.FullName FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId INNER JOIN Journal AS T3 ON T1.JournalId = T3.Id WHERE T2.Name = 'Andrew Cain'"
+  },
+  {
+    "question": "Please list all of the associations that the authors of the paper \"FIBER: A Generalized Framework for Auto-tuning Software\" are affiliated with.",
+    "evidence": "paper \"FIBER: A Generalized Framework for Auto-tuning Software\" refers to Title = 'FIBER: A Generalized Framework for Auto-tuning Software'; are affiliated with refers to Affiliation",
+    "sql": "SELECT DISTINCT T2.Affiliation FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId WHERE T1.Title = 'FIBER: A Generalized Framework for Auto-tuning Software'"
+  },
+  {
+    "question": "What is the journal's short and full names that feature papers on the \"Materials\" topic?",
+    "evidence": "papers on the \"Materials\" topic refers to Keyword = 'Materials'",
+    "sql": "SELECT T2.ShortName, T2.FullName FROM Paper AS T1 INNER JOIN Journal AS T2 ON T1.JournalId = T2.Id WHERE T1.Keyword LIKE '%Materials%'"
+  },
+  {
+    "question": "Find the names of papers which are published in the year 1996.",
+    "evidence": "",
+    "sql": "SELECT Title FROM Paper WHERE year = 1996"
+  },
+  {
+    "question": "List the title and author's name of papers published in the 2007 Neoplasia journal.",
+    "evidence": "published in the 2007 refers to Year = 2007; Neoplasia journal refers to FullName = 'Neoplasia'",
+    "sql": "SELECT T1.Title, T2.Name FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId INNER JOIN Journal AS T3 ON T1.JournalId = T3.Id WHERE T3.FullName = 'Neoplasia' AND T1.Year = 2007"
+  },
+  {
+    "question": "What is the average number of papers published in the World Computer Congress each year?",
+    "evidence": "published in the World Computer Congress refers to FullName = 'World Computer Congress'; average refers to DIVIDE(COUNT(FullName = 'World Computer Congress'), COUNT(Id))",
+    "sql": "SELECT CAST(SUM(CASE WHEN T2.FullName = 'International Congress Series' THEN 1 ELSE 0 END) AS REAL) / COUNT(T1.Id) AS Div1, T1.Year FROM Paper AS T1 INNER JOIN Journal AS T2 ON T1.JournalId = T2.Id GROUP BY T1.YEAR HAVING Div1 != 0"
+  },
+  {
+    "question": "Give the Title and author's name of the books that were preprint in 1997.",
+    "evidence": "in 1997 refers to Year = 1997; books that were preprint refers to ConferenceId = 0 AND JournalId = 0",
+    "sql": "SELECT DISTINCT T2.Name, T1.Title FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId WHERE T1.ConferenceId = 0 AND T1.JournalId = 0 AND T1.Year = 1997 AND T1.Title <> ''"
+  },
+  {
+    "question": "What is the full name of the conference in which the paper titled \"Extended Fuzzy Regression Models\" was published?",
+    "evidence": "'Extended Fuzzy Regression Models' is the title of paper; full name of the conference refers to FullName",
+    "sql": "SELECT T2.FullName FROM Paper AS T1 INNER JOIN Conference AS T2 ON T1.ConferenceId = T2.Id WHERE T1.Title = 'Extended Fuzzy Regression Models'"
+  },
+  {
+    "question": "How many papers are published under the conference \"Mathematics of Program Construction\n\"?",
+    "evidence": "'Mathematics of Program Construction' is the FullName of conference",
+    "sql": "SELECT COUNT(T1.Id) FROM Paper AS T1 INNER JOIN Conference AS T2 ON T1.ConferenceId = T2.Id WHERE T2.FullName = 'Mathematics of Program Construction'"
+  },
+  {
+    "question": "List all the title of the paper that Jianli Hua published.",
+    "evidence": "Jianli Hua is the author of a paper",
+    "sql": "SELECT T1.Title FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId WHERE T2.Name = 'Jianli Hua'"
+  },
+  {
+    "question": "Who authored the paper titled \"Testing timed automata\n\"?",
+    "evidence": "'Testing timed automata' is a title of a paper; Who authored refers to PaperAuthor.Name",
+    "sql": "SELECT T2.Name FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId WHERE T1.Title = 'Testing timed automata'"
+  },
+  {
+    "question": "List all the paper that the journal \"Theoretical Computer Science\n\" published in 2003.",
+    "evidence": "'Theoretical Computer Science' is the FullName; paper refers to Title; published in 2003 refers to Year = 2003",
+    "sql": "SELECT DISTINCT T1.Title FROM Paper AS T1 INNER JOIN Journal AS T2 ON T1.JournalId = T2.Id WHERE T2.FullName = 'Theoretical Computer Science' AND T1.Year = 2003 AND T1.Title <> ''"
+  },
+  {
+    "question": "What is the conference homepage URL of the paper titled \"Quality evaluation of long duration audiovisual content\"?",
+    "evidence": "homepage URL refers to HomePage; 'Quality evaluation of long duration audiovisual content' is the Title",
+    "sql": "SELECT T2.HomePage FROM Paper AS T1 INNER JOIN Conference AS T2 ON T1.ConferenceId = T2.Id WHERE T1.Title = 'Quality evaluation of long duration audiovisual content'"
+  },
+  {
+    "question": "List all the paper that were under the conference homepage URL \"http://www.irma-international.org/\".",
+    "evidence": "paper refers to Paper.Title; http://www.irma-international.org/ is the HomePage",
+    "sql": "SELECT T1.Title FROM Paper AS T1 INNER JOIN Conference AS T2 ON T1.ConferenceId = T2.Id WHERE T2.HomePage = 'http://www.irma-international.org/'"
+  },
+  {
+    "question": "Calculate the total average number of papers published from 2002 to 2010 under the conference \"Information and Knowledge Engineering\".",
+    "evidence": "average number of papers refers to DIVIDE(count(id), 9); published from 2002 to 2010 refers to Year BETWEEN 2002 AND 2010; 'Information and Knowledge Engineering' is the FullName of conference;",
+    "sql": "SELECT CAST(COUNT(T1.Id) AS REAL) / COUNT(DISTINCT T1.Year) FROM Paper AS T1 INNER JOIN Conference AS T2 ON T1.ConferenceId = T2.Id WHERE T2.FullName = 'Information and Knowledge Engineering' AND T1.Year >= 2002 AND T1.Year <= 2010"
+  },
+  {
+    "question": "Give the number of papers that were published on \"IEEE Transactions on Nuclear Science\" in 1999.",
+    "evidence": "'IEEE Transactions on Nuclear Science' is the FullName of journal; 1999 refers to Year = '1999'; papers refers to Paper.Id",
+    "sql": "SELECT COUNT(T2.Id) FROM Journal AS T1 INNER JOIN Paper AS T2 ON T1.Id = T2.JournalId WHERE T1.FullName = 'IEEE Transactions on Nuclear Science' AND T2.Year = 1999"
+  },
+  {
+    "question": "What was the name of the paper that was published on \"IEEE Transactions on Pattern Analysis and Machine Intelligence\" in 2011?",
+    "evidence": "'IEEE Transactions on Pattern Analysis and Machine Intelligence' is the FullName of journal; 2011 refers to Year = '2011'; name of the paper refers to Title of paper",
+    "sql": "SELECT T2.Title FROM Journal AS T1 INNER JOIN Paper AS T2 ON T1.Id = T2.JournalId WHERE T1.FullName = 'IEEE Transactions on Pattern Analysis and Machine Intelligence' AND T2.Year = 2011 AND T2.Title <> ''"
+  },
+  {
+    "question": "Tell the number of papers that were presented at \"International Symposium on Software Testing and Analysis\" conference.",
+    "evidence": "'International Symposium on Software Testing and Analysis' is the FullName of the conference; papers refers to Paper.Id",
+    "sql": "SELECT COUNT(T1.Id) FROM Paper AS T1 INNER JOIN Conference AS T2 ON T1.ConferenceId = T2.Id WHERE T2.FullName = 'International Symposium on Software Testing and Analysis'"
+  },
+  {
+    "question": "How many papers were presented at 'ECSQARU' in 2003?",
+    "evidence": "Papers refers to Paper.Id; ECSQARU is the ShortName of the conference; 2003 refers to Year = '2003'",
+    "sql": "SELECT COUNT(T1.Id) FROM Paper AS T1 INNER JOIN Conference AS T2 ON T1.ConferenceId = T2.Id WHERE T2.ShortName = 'ECSQARU' AND T1.Year = '2003'"
+  },
+  {
+    "question": "Show the keywords of the paper that was presented at \"International Radar Symposium\" in 2012.",
+    "evidence": "'International Radar Symposium' is the FullName of the conference; 2012 refers to Year = '2012'",
+    "sql": "SELECT T1.Keyword FROM Paper AS T1 INNER JOIN Conference AS T2 ON T1.ConferenceId = T2.Id WHERE T2.FullName = 'International Radar Symposium' AND T1.Year = 2012"
+  },
+  {
+    "question": "How many times more for the papers that were presented at the \"International Conference on Thermoelectrics\" conference than \"International Conference on Wireless Networks, Communications and Mobile Computing\u201c conference?",
+    "evidence": "'International Conference on Thermoelectrics' AND 'International Conference on Wireless Networks, Communications and Mobile Computing' are the FullName of the conference; Papers refers to Paper.Id; Calculation = SUBTRACT(SUM(Paper.Id where FullName = 'International Conference on Thermoelectrics'), SUM(Paper.Id where FullName = 'International Conference on Wireless Networks, Communications and Mobile Computing'))",
+    "sql": "SELECT CAST(SUM(CASE WHEN T2.FullName = 'International Conference on Thermoelectrics' THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN T2.FullName = 'International Conference on Wireless Networks, Communications and Mobile Computing' THEN 1 ELSE 0 END) FROM Paper AS T1 INNER JOIN Conference AS T2 ON T1.ConferenceId = T2.Id"
+  },
+  {
+    "question": "List all of the papers written by the author \"Karin Rengefors.\"",
+    "evidence": "all the papers refers to Title; Karin Rengefors is the Name of the author",
+    "sql": "SELECT T2.Title FROM PaperAuthor AS T1 INNER JOIN Paper AS T2 ON T1.PaperId = T2.Id WHERE T1.Name = 'Karin Rengefors'"
+  },
+  {
+    "question": "How many papers were published by the \"Virtual Reality, IEEE Annual International Symposium\" conference in 2012?",
+    "evidence": "'Virtual Reality, IEEE Annual International Symposium' is the FullName of conference; in 2012 refers to Year = 2012;",
+    "sql": "SELECT COUNT(T2.Id) FROM Conference AS T1 INNER JOIN Paper AS T2 ON T1.Id = T2.ConferenceId WHERE T1.FullName = 'Virtual Reality, IEEE Annual International Symposium' AND T2.Year = 2012"
+  },
+  {
+    "question": "Which year did the \"Internet, Multimedia Systems and Applications\" conference publish the most papers?",
+    "evidence": "'Internet, Multimedia Systems and Applications' is the FullName of paper; published the most papers refers to MAX(COUNT(year))",
+    "sql": "SELECT T2.Year FROM Conference AS T1 INNER JOIN Paper AS T2 ON T1.Id = T2.ConferenceId WHERE T1.FullName = 'Internet, Multimedia Systems and Applications' GROUP BY T2.Year ORDER BY COUNT(T2.Id) DESC LIMIT 1"
+  },
+  {
+    "question": "What are the different ways the name of the author, Randall Davis, is written on their papers?",
+    "evidence": "Randall Davis refer to Author.Name",
+    "sql": "SELECT DISTINCT T1.Name FROM PaperAuthor AS T1 INNER JOIN Author AS T2 ON T1.AuthorId = T2.Id WHERE T2.Name = 'Randall Davis' AND T1.Name != 'Randall Davis'"
+  },
+  {
+    "question": "List all of the conferences where a paper was published in 2008.",
+    "evidence": "Published in 2008 refer to Year = 2008\n\n",
+    "sql": "SELECT DISTINCT T2.FullName FROM Paper AS T1 INNER JOIN Conference AS T2 ON T1.ConferenceId = T2.Id WHERE T1.Year = 2008"
+  },
+  {
+    "question": "What is the homepage URL for the journal that published the most papers?",
+    "evidence": "published the most papers refer to MAX(JournalId); homepage URL refers to HomePage",
+    "sql": "SELECT T2.HomePage FROM Paper AS T1 INNER JOIN Journal AS T2 ON T1.JournalId = T2.Id GROUP BY T1.JournalId ORDER BY COUNT(T1.JournalId) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the proportion of the papers that have the keyword \"cancer\"? Please provide a list of authors and their affiliations.",
+    "evidence": "Proportion refer to DIVIDE(COUNT(Keyword = \u2019cancer\u2019), COUNT(PaperID))",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.Keyword = 'cancer' THEN 1 ELSE 0 END) AS REAL) / COUNT(T1.Id), T2.Name, T2.Affiliation FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId"
+  },
+  {
+    "question": "How many papers were published in 2005. Calculate the difference between the number of paper published in 2005 and the number of paper published in the previous year.",
+    "evidence": "published in 2005 refer to Year = 2005; Difference refer to SUBTRACT(SUM(Year = 2005). SUM(Year = 2004))",
+    "sql": "SELECT SUM(CASE WHEN Year = 2005 THEN 1 ELSE 0 END) , SUM(CASE WHEN year = 2005 THEN 1 ELSE 0 END) - SUM(CASE WHEN year = 2004 THEN 1 ELSE 0 END) AS diff FROM Paper"
+  },
+  {
+    "question": "Where was the 'A context-based navigation paradigm for accessing Web data' paper published? State the name of the conference.",
+    "evidence": "A context-based navigation paradigm for accessing Web data' is the title of paper; name of conference refer to FullName\n",
+    "sql": "SELECT T2.FullName FROM Paper AS T1 INNER JOIN Conference AS T2 ON T1.ConferenceId = T2.Id WHERE T1.Title = 'A context-based navigation paradigm for accessing Web data'"
+  },
+  {
+    "question": "How many papers were published in International Workshop on Inductive Logic Programming from 2001 to 2009?",
+    "evidence": "From 2001 to 2009 refer to Year 2001 BETWEEN 2009; 'International Workshop on Inductive Logic Programming' refer to Conference.FullName\n",
+    "sql": "SELECT COUNT(T1.Id) FROM Paper AS T1 INNER JOIN Conference AS T2 ON T1.ConferenceId = T2.Id WHERE T2.FullName = 'International Workshop on Inductive Logic Programming' AND T1.Year BETWEEN 2001 AND 2009"
+  },
+  {
+    "question": "Indicate the year and a full name of the journal in which the publication named 'Area Effects in Cepaea' was published.",
+    "evidence": "'Area Effects in Cepaea' is the title of paper",
+    "sql": "SELECT T1.Year, T2.FullName FROM Paper AS T1 INNER JOIN Journal AS T2 ON T1.JournalId = T2.Id WHERE T1.Title = 'Area Effects in Cepaea'"
+  },
+  {
+    "question": "Provide the number of publications published in the journal named 'Academic Medicine' between 2005 and 2010.",
+    "evidence": "'Academic Medicine' is the FullName of journal; between 2005 and 2010 refer to Year 2005 BETWEEN 2010",
+    "sql": "SELECT COUNT(T2.JournalId) FROM Journal AS T1 INNER JOIN Paper AS T2 ON T1.Id = T2.JournalId WHERE T1.FullName = 'Academic Medicine' AND T2.Year BETWEEN 2005 AND 2010"
+  },
+  {
+    "question": "Provide the average number of papers that are published in the journal named 'Information Sciences' annually.",
+    "evidence": "'Information Sciences' is the FullName of journal; average = DIVIDE(COUNT(JournalId = 48), COUNT(Years))",
+    "sql": "SELECT CAST(COUNT(T2.JournalId) AS REAL) / COUNT(DISTINCT T2.Year) FROM Journal AS T1 INNER JOIN Paper AS T2 ON T1.Id = T2.JournalId WHERE T1.FullName = 'Information Sciences'"
+  },
+  {
+    "question": "Indicate the number of authors affiliated with the organization named 'Arizona State University'.",
+    "evidence": "'Arizona State University' is an affiliation",
+    "sql": "SELECT COUNT(Name) FROM Author WHERE Affiliation = 'Arizona State University'"
+  },
+  {
+    "question": "Mention the name of author for paper id 5 and state the keyword of this page.",
+    "evidence": "",
+    "sql": "SELECT T1.Name, T3.Keyword FROM Author AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.AuthorId INNER JOIN Paper AS T3 ON T2.PaperId = T3.Id WHERE T2.PaperId = 5"
+  }
+]

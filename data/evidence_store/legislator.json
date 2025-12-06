@@ -1,0 +1,642 @@
+[
+  {
+    "question": "Please list the official full names of all the current legislators who do not have an account on C-SPAN's video website.",
+    "evidence": "legislators who do not have an account refers to cspan_id IS NULL OR cspan_id = ''",
+    "sql": "SELECT official_full_name FROM current WHERE cspan_id IS NULL OR cspan_id = ''"
+  },
+  {
+    "question": "What is the username of the current official Facebook presence of current legislator Todd Young?",
+    "evidence": "Todd Young is an official_full_name; username of current official Facebook presences refers to facebook;",
+    "sql": "SELECT T1.facebook FROM `social-media` AS T1 INNER JOIN current AS T2 ON T2.bioguide_id = T1.bioguide WHERE T2.official_full_name = 'Todd Young'"
+  },
+  {
+    "question": "How many current legislators do not have an account on instagram?",
+    "evidence": "do not have an account on instagram refers to instagram is null",
+    "sql": "SELECT COUNT(*) FROM `social-media` AS T1 INNER JOIN current AS T2 ON T1.bioguide = T2.bioguide_id WHERE T1.instagram IS NULL"
+  },
+  {
+    "question": "Please list the current official YouTube usernames of all the current female legislators.",
+    "evidence": "official YouTube usernames refers to youtube; female refers to gender_bio = 'F'",
+    "sql": "SELECT T2.youtube FROM current AS T1 INNER JOIN `social-media` AS T2 ON T2.bioguide = T1.bioguide_id WHERE T1.gender_bio = 'F'"
+  },
+  {
+    "question": "What is the username of the current official Facebook presence of the oldest current legislator?",
+    "evidence": "username of the official Facebook refers to facebook; the oldest refers to MAX(birthday_bio)",
+    "sql": "SELECT T2.facebook FROM current AS T1 INNER JOIN `social-media` AS T2 ON T2.bioguide = T1.bioguide_id ORDER BY T1.birthday_bio LIMIT 1"
+  },
+  {
+    "question": "Current legislator Roger F. Wicker has not been a representative for how many terms?",
+    "evidence": "Roger F. Wicker is an official_full_name; not a representative refers to district IS NULL OR district = ''",
+    "sql": "SELECT SUM(CASE WHEN T1.official_full_name = 'Roger F. Wicker' THEN 1 ELSE 0 END) AS count FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.district IS NULL OR T2.district = ''"
+  },
+  {
+    "question": "For how many terms has current legislator Sherrod Brown served?",
+    "evidence": "Sherrod Brown is an official_full_name",
+    "sql": "SELECT COUNT(*) FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.official_full_name = 'Sherrod Brown'"
+  },
+  {
+    "question": "Please list the official full names of all the current legislators who were once a senator during his or her terms.",
+    "evidence": "once a senator during term refers to state_rank IS NOT NULL",
+    "sql": "SELECT T2.official_full_name FROM `current-terms` AS T1 INNER JOIN current AS T2 ON T2.bioguide_id = T1.bioguide WHERE T1.state_rank IS NOT NULL"
+  },
+  {
+    "question": "For which state did current legislator Sherrod Brown serve during his term that started on 1993/1/5?",
+    "evidence": "Sherrod Brown is an full official name; started on 1993/1/5 refers to start = '1993-01-05';",
+    "sql": "SELECT T1.state FROM `current-terms` AS T1 INNER JOIN current AS T2 ON T2.bioguide_id = T1.bioguide WHERE T1.start = '1993-01-05' AND T2.official_full_name = 'Sherrod Brown'"
+  },
+  {
+    "question": "Among all the female current legislators, how many of them have served for more than 4 terms?",
+    "evidence": "female refers to gender_bio = 'F'; served for more than 4 terms refers to COUNT(bioguide > 4)",
+    "sql": "SELECT COUNT(CID) FROM ( SELECT T1.bioguide_id AS CID FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.gender_bio = 'F' GROUP BY T2.bioguide HAVING COUNT(T2.bioguide) > 4 )"
+  },
+  {
+    "question": "What is the average number of terms for a current female legislator?",
+    "evidence": "female refers to gender_bio = 'F'; calculation refers to DIVIDE(COUNT(bioguide WHERE gender_bio = 'F'), COUNT(bioguide_id))",
+    "sql": "SELECT CAST(COUNT(T2.bioguide) AS REAL) / COUNT(DISTINCT T1.bioguide_id) FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.gender_bio = 'F'"
+  },
+  {
+    "question": "What type of political party Sherrod Brown has in 2005?",
+    "evidence": "political party refers to party; Sherrod Brown is an official_full_name; official_full_name refers to first_name, last_name; 2005 refers to start = 2005",
+    "sql": "SELECT T1.party FROM `current-terms` AS T1 INNER JOIN current AS T2 ON T2.bioguide_id = T1.bioguide WHERE T2.first_name = 'Sherrod' AND T2.last_name = 'Brown' AND T1.start LIKE '%2005%'"
+  },
+  {
+    "question": "What is the current official Youtube username of Chris Van Hollen?",
+    "evidence": "Youtube username refers to youtube; Chris Van Hollen is an official_full_name",
+    "sql": "SELECT T2.youtube FROM current AS T1 INNER JOIN `social-media` AS T2 ON T2.bioguide = T1.bioguide_id WHERE T1.official_full_name = 'Chris Van Hollen'"
+  },
+  {
+    "question": "List the last name of all current legislators who live in California.",
+    "evidence": "California refers to state = 'CA'",
+    "sql": "SELECT T1.last_name FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.state = 'CA' GROUP BY T1.last_name"
+  },
+  {
+    "question": "What is the current official Twitter handle of Roger F. Wicker?",
+    "evidence": "Twitter handle refers to twitter; Roger F. Wicker is an official_full_name",
+    "sql": "SELECT T2.twitter FROM current AS T1 INNER JOIN `social-media` AS T2 ON T2.bioguide = T1.bioguide_id WHERE T1.official_full_name = 'Roger F. Wicker'"
+  },
+  {
+    "question": "What is the district number that Chris Van Hollen serving?",
+    "evidence": "Chris Van Hollen is an official_full_name",
+    "sql": "SELECT T2.district FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.official_full_name = 'Chris Van Hollen' AND T2.district IS NOT NULL GROUP BY T2.district"
+  },
+  {
+    "question": "How many times did Richard Durbin become a legislator in district 20?",
+    "evidence": "Richard Durbin is an official_full_name;\u00a0 official_full_name refers to first_name, last_name; district 20 refers to district = 20",
+    "sql": "SELECT SUM(CASE WHEN T2.district = 20 THEN 1 ELSE 0 END) AS count FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.first_name = 'Richard' AND T1.last_name = 'Durbin'"
+  },
+  {
+    "question": "Give the official full names of legislators representing Virginia.",
+    "evidence": "Virginia refers to state = 'VA'",
+    "sql": "SELECT T1.official_full_name FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.state = 'VA' GROUP BY T1.official_full_name"
+  },
+  {
+    "question": "List the full names of 10 legislators who only have a Facebook account.",
+    "evidence": "full names refers to official_full_name; only have a Facebook account refers to youtube is NULL or youtube = '', instagram is NULL or instagram = '', twitter is NULL or twitter = '', facebook is not NULL and facebook = ''",
+    "sql": "SELECT T2.official_full_name FROM `social-media` AS T1 INNER JOIN current AS T2 ON T1.bioguide = T2.bioguide_id WHERE (T1.youtube IS NULL OR T1.youtube = '') AND (T1.instagram IS NULL OR T1.instagram = '') AND (T1.twitter IS NULL OR T1.twitter = '') AND T1.facebook IS NOT NULL AND T1.facebook != ''"
+  },
+  {
+    "question": "Write the full names of junior ranked Republicans.",
+    "evidence": "full name refers to official_full_name; junior refers to state_rank = 'junior'; Republicans refers to party = 'Republican'",
+    "sql": "SELECT T1.official_full_name FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.party = 'Republican' AND T2.state_rank = 'junior' GROUP BY T1.official_full_name"
+  },
+  {
+    "question": "Give the Wikipedia IDs of historical legislators who are Readjuster Democrats.",
+    "evidence": "Readjuster Democrats refers to party = 'Readjuster Democrat'",
+    "sql": "SELECT T2.wikipedia_id FROM `historical-terms` AS T1 INNER JOIN historical AS T2 ON T2.bioguide_id = T1.bioguide WHERE T1.party = 'Readjuster Democrat'"
+  },
+  {
+    "question": "List the full names of Republican legislators who have a nickname.",
+    "evidence": "full names refers to official_full_name; Republican refers to party = 'Republican'; nickname refers to nickname_name",
+    "sql": "SELECT T1.official_full_name FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.party = 'Republican' AND T1.nickname_name IS NOT NULL GROUP BY T1.official_full_name"
+  },
+  {
+    "question": "What is the ratio of males and females among historical legislators?",
+    "evidence": "male refers to gender_bio = 'M'; female refers to gender_bio = 'F'; calculation = DIVIDE(COUNT(gender_bio = 'M' THEN bioguide_id), COUNT(gender_bio = 'F' THEN bioguide_id))",
+    "sql": "SELECT CAST(SUM(CASE WHEN gender_bio = 'M' THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN gender_bio = 'F' THEN 1 ELSE 0 END) FROM historical"
+  },
+  {
+    "question": "How many percent of senators were from class 1?",
+    "evidence": "senator refers to type = 'sen'; class 1 refers to class = 1; calculation = MULTIPLY(DIVIDE(COUNT(class = 1 then bioguide), COUNT(bioguide)), 1.0)",
+    "sql": "SELECT CAST(SUM(CASE WHEN class = 1 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM `historical-terms` WHERE type = 'sen'"
+  },
+  {
+    "question": "When was the last serving date of Matt Salmon?",
+    "evidence": "Matt Salmon is an official_full_name",
+    "sql": "SELECT T1.END FROM `historical-terms` AS T1 INNER JOIN historical AS T2 ON T2.bioguide_id = T1.bioguide WHERE T2.official_full_name = 'Matt Salmon'"
+  },
+  {
+    "question": "List the IDs and full names of legislators from the Liberal Republican party.",
+    "evidence": "full_name refers to first_name, last_name; from the Liberal Republican party refers to party = 'Liberal Republican'",
+    "sql": "SELECT T2.bioguide_id, T2.first_name, T2.last_name FROM `historical-terms` AS T1 INNER JOIN historical AS T2 ON T2.bioguide_id = T1.bioguide WHERE T1.party = 'Liberal Republican'"
+  },
+  {
+    "question": "Among the legislators who started a term on 2nd December 1793, how many of them were males?",
+    "evidence": "started a term on 2nd December 1793 refers to start = '1793-12-02'; male refers to gender_bio = 'M'",
+    "sql": "SELECT COUNT(T1.bioguide_id) FROM historical AS T1 INNER JOIN `historical-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.gender_bio = 'M' AND T2.start = '1793-12-02'"
+  },
+  {
+    "question": "Compare the number of legislators who started the term in 1875 and 2005.",
+    "evidence": "started the term in 1875 refers to start LIKE '1875%'; started the term in 2005 refers to start LIKE '2005%'",
+    "sql": "SELECT SUM(CASE WHEN `current-terms`.start LIKE '2005%' THEN 1 ELSE 0 END) - ( SELECT SUM(CASE WHEN start LIKE '1875%' THEN 1 ELSE 0 END) FROM `historical-terms` ) FROM `current-terms`"
+  },
+  {
+    "question": "List the full names, Twitter IDs, and YouTube IDs of legislators who have Richard as their first name.",
+    "evidence": "full names refers to official_full_name; Richard as their first name refers to first_name = 'Richard'",
+    "sql": "SELECT T2.official_full_name, T1.twitter_id, T1.youtube_id FROM `social-media` AS T1 INNER JOIN current AS T2 ON T1.bioguide = T2.bioguide_id WHERE T2.first_name = 'Richard'"
+  },
+  {
+    "question": "How many legislators hold the title \"Majority Leader\"?",
+    "evidence": "",
+    "sql": "SELECT COUNT(bioguide) FROM `current-terms` WHERE title = 'Majority Leader'"
+  },
+  {
+    "question": "What is the title of legislator whose birthday on 2/20/1942?",
+    "evidence": "birthday on 2/20/1942 refers to birthday_bio = '1942-02-20'",
+    "sql": "SELECT T2.title FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.birthday_bio = '1942-02-20' GROUP BY T2.title"
+  },
+  {
+    "question": "What is the gender of the legislator whose address at 317 Russell Senate Office Building Washington DC 20510?",
+    "evidence": "gender refers to gender_bio",
+    "sql": "SELECT T1.gender_bio FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.address = '317 Russell Senate Office Building Washington DC 20510'"
+  },
+  {
+    "question": "Mention the username of Facebook of Ralph Abraham.",
+    "evidence": "username of Facebook refers to facebook; Ralph Abraham is an official_full_name; official_full_name refers to first_name, last_name",
+    "sql": "SELECT T2.facebook FROM current AS T1 INNER JOIN `social-media` AS T2 ON T2.bioguide = T1.bioguide_id WHERE T1.first_name = 'Ralph' AND T1.last_name = 'Abraham'"
+  },
+  {
+    "question": "What is the Instagram name of the legislator whose birthday was on 8/24/1952?",
+    "evidence": "Instagram name refers to instagram; birthday on 8/24/1952 refers to birthday_bio = '1952-08-24'",
+    "sql": "SELECT T1.instagram FROM `social-media` AS T1 INNER JOIN current AS T2 ON T1.bioguide = T2.bioguide_id WHERE T2.birthday_bio = '1952-08-24'"
+  },
+  {
+    "question": "Provide the facebook ID of the facebook account named \"RepWilson\".",
+    "evidence": "",
+    "sql": "SELECT facebook_id FROM `social-media` WHERE facebook = 'RepWilson'"
+  },
+  {
+    "question": "Who is the Pro-Administration senator that runs from March 4, 1789 to December 31, 1791?",
+    "evidence": "Pro-Administration refers to party = 'Pro-Administration'; senator refers to type = 'sen'; runs from March 4, 1789 refers to start = '1789-03-04'; runs to refers to end = '1791-12-31';",
+    "sql": "SELECT T1.first_name, T1.last_name FROM historical AS T1 INNER JOIN `historical-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.party = 'Pro-Administration' AND T2.start = '1789-03-04' AND T2.end = '1791-12-31'"
+  },
+  {
+    "question": "What are the first and last name of the representatives of the house in district 9?",
+    "evidence": "representatives refers to type = 'rep';",
+    "sql": "SELECT T2.first_name, T2.last_name FROM `historical-terms` AS T1 INNER JOIN historical AS T2 ON T2.bioguide_id = T1.bioguide WHERE T1.district = 9"
+  },
+  {
+    "question": "Give the full name of the legislators with an independent party.",
+    "evidence": "full name refers to official_full_name;",
+    "sql": "SELECT T1.official_full_name FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.party = 'Independent' GROUP BY T1.official_full_name"
+  },
+  {
+    "question": "What is the party of the legislator named Susan M. Collins?",
+    "evidence": "legislator's name refers to offical_full_name;",
+    "sql": "SELECT T2.party FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.official_full_name = 'Susan M. Collins' GROUP BY T2.party"
+  },
+  {
+    "question": "Provide the full name and birth date of the legislator with a contact form of http://www.brown.senate.gov/contact/.",
+    "evidence": "full name refers to official_full_name; birth date refers to birthday_bio;",
+    "sql": "SELECT T1.official_full_name, T1.birthday_bio FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.contact_form = 'http://www.brown.senate.gov/contact/'"
+  },
+  {
+    "question": "Provide the type and end date of the term of the legislator named John Vining.",
+    "evidence": "end date of the term refers to end;",
+    "sql": "SELECT T2.type, T2.end FROM historical AS T1 INNER JOIN `historical-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.first_name = 'John' AND T1.last_name = 'Vining'"
+  },
+  {
+    "question": "Find the difference between the number of female senators and representatives born between 1930 to 1970.",
+    "evidence": "difference = SUBTRACT(SUM(type = 'sen' WHERE gender_bio = 'F' AND strftime('%Y', birthday_bio) between '1930' and '1970'), SUM(type = 'rep' WHERE gender_bio = 'F' AND strftime('%Y', birthday_bio) between '1930' and '1970')); female refers to gender_bio = 'F'; senators refers to type = 'sen'; representatives refers to type = 'rep'; born between 1930 to 1970 strftime('%Y', birthday_bio) between '1930' and '1970';",
+    "sql": "SELECT SUM(CASE WHEN T2.type = 'sen' THEN 1 ELSE 0 END) - SUM(CASE WHEN T2.type = 'rep' THEN 1 ELSE 0 END) FROM historical AS T1 INNER JOIN `historical-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.gender_bio = 'F' AND strftime('%Y', T1.birthday_bio) BETWEEN '1930' AND '1970'"
+  },
+  {
+    "question": "What is the name of the legislator with the ID of W000059?",
+    "evidence": "name of the legislator = first_name, last_name; ID of W000059 refers to bioguide_id = 'W000059';",
+    "sql": "SELECT first_name, last_name FROM historical WHERE bioguide_id = 'W000059'"
+  },
+  {
+    "question": "Does Thomas Carnes have an account on ballotpedia.org?",
+    "evidence": "if first_name = 'Thomas' and last_name = 'Carnes' AND ballotpedia_id is null then Thomas Carnes doesn't have an account on ballotpedia.org; if first_name = 'Thomas' and last_name = 'Carnes' AND ballotpedia_id is NOT null then Thomas Carnes have an account on ballotpedia.org;",
+    "sql": "SELECT CASE WHEN ballotpedia_id IS NULL THEN 'doesn''t have' ELSE 'have' END AS HaveorNot FROM historical WHERE first_name = 'Thomas' AND last_name = 'Carnes'"
+  },
+  {
+    "question": "Which legislators are woman?",
+    "evidence": "woman refers to gender_bio = 'F';",
+    "sql": "SELECT first_name, last_name FROM historical WHERE gender_bio = 'F'"
+  },
+  {
+    "question": "List all the representatives in 1789 along with the districts and state.",
+    "evidence": "representatives refers to type = 'rep'; in 1789 refers to start like '1789%';",
+    "sql": "SELECT T2.district, T2.state FROM historical AS T1 INNER JOIN `historical-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.start LIKE '1789%'"
+  },
+  {
+    "question": "State all the district that Benjamin Contee has served before.",
+    "evidence": "",
+    "sql": "SELECT T2.district FROM historical AS T1 INNER JOIN `historical-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.first_name = 'Benjamin' AND T1.last_name = 'Contee'"
+  },
+  {
+    "question": "State all the Facebook ID for current legislators under the democrat party.",
+    "evidence": "",
+    "sql": "SELECT T2.facebook_id FROM `current-terms` AS T1 INNER JOIN `social-media` AS T2 ON T1.bioguide = T2.bioguide WHERE T1.party = 'Democrat' GROUP BY T2.facebook_id"
+  },
+  {
+    "question": "List all the Jewish current legislators that had served in Florida.",
+    "evidence": "Jewish refers to religion_bio = 'Jewish'; in Florida refers to state = 'FL';",
+    "sql": "SELECT T1.first_name, T1.last_name FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.religion_bio = 'Jewish' AND T2.state = 'FL' GROUP BY T1.first_name, T1.last_name"
+  },
+  {
+    "question": "How many Catholic legislators do not have an account on ballotpedia.org?",
+    "evidence": "Catholic refers to religion_bio = 'Catholic'; do not have an account on ballotpedia.org refers to ballotpedia_id is null;",
+    "sql": "SELECT COUNT(bioguide_id) FROM historical WHERE religion_bio = 'Catholic' AND ballotpedia_id IS NULL"
+  },
+  {
+    "question": "List all of the ids of the representatives belonging to the Democrat party in district 13 that ended their term on 1/3/2019?",
+    "evidence": "ids refers to bioguide; representatives refers to type = 'rep'; ended the term on 1/3/2019 refers to end = '2019-01-03';",
+    "sql": "SELECT bioguide FROM `current-terms` WHERE type = 'rep' AND party = 'Democrat' AND end = '2019-01-03' AND district = 13"
+  },
+  {
+    "question": "Which party has the highest number of legislators who are Baptist?",
+    "evidence": "party that has the highest number of legislators refers to MAX(COUNT(party)); Baptist refers to religion_bio = 'Baptist';",
+    "sql": "SELECT T2.party FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.religion_bio = 'Baptist' GROUP BY T2.party ORDER BY COUNT(T2.party) DESC LIMIT 1"
+  },
+  {
+    "question": "How many districts did John Conyers, Jr. serve in total?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T3.district) FROM ( SELECT T2.district FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.official_full_name = 'John Conyers, Jr.' GROUP BY T2.district ) T3"
+  },
+  {
+    "question": "How many Federalist representatives are there whose first names are Benjamin?",
+    "evidence": "Federalist refers to party = 'Federalist'; representatives refers to type = 'rep';",
+    "sql": "SELECT COUNT(T.bioguide_id) FROM ( SELECT T1.bioguide_id FROM historical AS T1 INNER JOIN `historical-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.first_name = 'Benjamin' AND T2.party = 'Federalist' AND T2.type = 'rep' GROUP BY T1.bioguide_id ) AS T"
+  },
+  {
+    "question": "What is the current official Instagram handle of current legislator Bob Corker?",
+    "evidence": "official Instagram handle refers to instagram;",
+    "sql": "SELECT T2.instagram FROM current AS T1 INNER JOIN `social-media` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.official_full_name = 'Bob Corker'"
+  },
+  {
+    "question": "Among the current legislators who have accounts on both http://thomas.gov, how many of them have accounts on instagram?",
+    "evidence": "have accounts on both http://thomas.gov refers to thomas_id is NOT null; have accounts on instagram refers to instagram is not null;",
+    "sql": "SELECT COUNT(DISTINCT T1.bioguide_id) FROM current AS T1 INNER JOIN `social-media` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.thomas_id IS NOT NULL AND T2.instagram IS NOT NULL"
+  },
+  {
+    "question": "Please list the username of the current official Facebook presence of all the current legislators that are famous or impact.",
+    "evidence": "username of the current official Facebook presence of the legislators refers to facebook; legislators that are famous or impact refers to wikipedia_id is not null;",
+    "sql": "SELECT T2.facebook FROM current AS T1 INNER JOIN `social-media` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.wikipedia_id IS NOT NULL GROUP BY T2.facebook"
+  },
+  {
+    "question": "What was current legislator Sherrod Brown's Washington, D.C. office phone number during his term starting on 2013/1/3?",
+    "evidence": "Washington, DC office phone number refers to phone; terms starting on 2013/1/3 refers to start = '2013-01-03';",
+    "sql": "SELECT T1.phone FROM `current-terms` AS T1 INNER JOIN current AS T2 ON T2.bioguide_id = T1.bioguide WHERE T2.official_full_name = 'Sherrod Brown' AND T1.start = '2013-01-03'"
+  },
+  {
+    "question": "Current legislator Sherrod Brown has been in the Democrat party during how many terms that he has served?",
+    "evidence": "",
+    "sql": "SELECT COUNT(*) FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.official_full_name = 'Sherrod Brown' AND T2.party = 'Democrat'"
+  },
+  {
+    "question": "Please list the full official names of all the current legislators who served the term that started on 2013/1/3.",
+    "evidence": "term that started on 2013/1/3 refers to start = '2013-01-03';",
+    "sql": "SELECT T1.official_full_name FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.start = '2013-01-03'"
+  },
+  {
+    "question": "What is the full official name of the current legislator that has served for the most number of terms?",
+    "evidence": "served for the most number of terms refers to MAX(COUNT(bioguide));",
+    "sql": "SELECT T1.official_full_name FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide GROUP BY T1.official_full_name, T2.bioguide ORDER BY COUNT(T2.bioguide) DESC LIMIT 1"
+  },
+  {
+    "question": "Which current legislator has served for more terms, Sherrod Brown or Maria Cantwell?",
+    "evidence": "if sum(official_full_name = 'Maria Cantwell') > sum(official_full_name = 'Sherrod Brown') then Maria Cantwell has served for more term than Sherrod Brown; if sum(official_full_name = 'Sherrod Brown') > sum(official_full_name = 'Maria Cantwell'), then Sherrod Brown has served for more terms than Maria Cantwell;",
+    "sql": "SELECT CASE WHEN SUM(CASE WHEN T1.official_full_name = 'Maria Cantwell' THEN 1 ELSE 0 END) > SUM(CASE WHEN T1.official_full_name = 'Sherrod Brown' THEN 1 ELSE 0 END) THEN 'Maria Cantwell' ELSE 'Sherrod Brown' END FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide"
+  },
+  {
+    "question": "Among all the current legislators who have served for more than 4 terms, what is the percentage of them being female?",
+    "evidence": "have served for more than 4 years refers to count(bioguide) > 4; percentage = MULTIPLY(DIVIDE(SUM(gender_bio = 'F'), count(bioguide)), 100.0); female refers to gender_bio = 'F'",
+    "sql": "SELECT CAST(SUM(CASE WHEN gender_bio = 'F' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T3.bioguide) FROM ( SELECT T2.bioguide, T1.gender_bio FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide GROUP BY T2.bioguide HAVING COUNT(T2.bioguide) > 4 ) T3"
+  },
+  {
+    "question": "How many current legislators were born after the year 1960?",
+    "evidence": "born after the year 1960 refers to birthday_bio > '1960-01-01'",
+    "sql": "SELECT COUNT(bioguide_id) FROM current WHERE birthday_bio >= '1961-01-01'"
+  },
+  {
+    "question": "Among all the current female legislators, how many of them have not been registered in Federal Election Commission data?",
+    "evidence": "have not been registered refers to fec_id IS NULL; female refers to gender_bio = 'F'",
+    "sql": "SELECT COUNT(*) FROM current WHERE (fec_id IS NULL OR fec_id = '') AND gender_bio = 'F'"
+  },
+  {
+    "question": "Among the current legislators who have served for more than 6 terms, how many of them were born after 1960?",
+    "evidence": "served for more than 6 terms refers to COUNT(bioguide > 6); born after 1960 refers to birthday_bio > = '1960-01-01'",
+    "sql": "SELECT COUNT(CID) FROM ( SELECT T1.bioguide_id AS CID FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.birthday_bio >= '1960-01-01' GROUP BY T2.bioguide HAVING COUNT(T2.bioguide) > 6 )"
+  },
+  {
+    "question": "Among all the current legislators whose religion is Roman Catholic, what is the percentage of the ones without an instagram account?",
+    "evidence": "religion is Roman Catholic refers to religion_bio = 'Roman Catholic'; calculation = MULTIPLY(DIVIDE(COUNT(instagram is null), COUNT(bioguide_id)), 1.0)",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.instagram IS NULL THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM `social-media` AS T1 INNER JOIN current AS T2 ON T1.bioguide = T2.bioguide_id WHERE T2.religion_bio = 'Roman Catholic'"
+  },
+  {
+    "question": "How many males were members of the current legislators?",
+    "evidence": "male refers to gender_bio = 'M'",
+    "sql": "SELECT COUNT(*) FROM current WHERE gender_bio = 'M'"
+  },
+  {
+    "question": "How many current legislators chose Republican as their political party?",
+    "evidence": "chose Republican as their political party refers to party = 'Republican'",
+    "sql": "SELECT COUNT(*) FROM `current-terms` WHERE party = 'Republican'"
+  },
+  {
+    "question": "How many legislators have an Instagram account?",
+    "evidence": "have an Instagram account refers to instagram is NOT null and instagram <>''",
+    "sql": "SELECT COUNT(*) FROM `social-media` WHERE instagram IS NOT NULL AND instagram <> ''"
+  },
+  {
+    "question": "How many females were members of the past legislators?",
+    "evidence": "female refers to gender_bio = 'F'",
+    "sql": "SELECT COUNT(*) FROM historical WHERE gender_bio = 'F'"
+  },
+  {
+    "question": "How many male legislators are Roman Catholic?",
+    "evidence": "male refers to gender_bio = 'M'; Roman Catholic is a religion_bio",
+    "sql": "SELECT COUNT(*) FROM current WHERE religion_bio = 'Roman Catholic' AND gender_bio = 'M'"
+  },
+  {
+    "question": "How many official social media does Mark Warner have?",
+    "evidence": "official social media refers to facebook is not null, instagram is not null, twitter is not null, youtube is not null; Mark Warner is an official_full_name; official_full_name refers to first_name, last_name",
+    "sql": "SELECT CASE WHEN T1.facebook IS NOT NULL THEN 1 END + CASE WHEN T1.instagram IS NOT NULL THEN 1 END + CASE WHEN T1.twitter IS NOT NULL THEN 1 END + CASE WHEN T1.youtube IS NOT NULL THEN 1 END AS COUNTSOCIAL FROM `social-media` AS T1 INNER JOIN current AS T2 ON T1.bioguide = T2.bioguide_id WHERE T2.first_name = 'Mark' AND T2.last_name = 'Warner'"
+  },
+  {
+    "question": "List the official full names and genders of legislators who have Collins as their last name.",
+    "evidence": "genders refers to gender_bio; Collins is a last_name",
+    "sql": "SELECT official_full_name, gender_bio FROM current WHERE last_name = 'Collins'"
+  },
+  {
+    "question": "Provide the current legislators' official full names who are from the Independent party.",
+    "evidence": "Independent party refers to party = 'Independent'",
+    "sql": "SELECT T1.official_full_name FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.party = 'Independent' GROUP BY T1.official_full_name"
+  },
+  {
+    "question": "Among legislators who have an Instagram account, list down their full names and nicknames who have a Thomas ID of less than 1000.",
+    "evidence": "have an Instagram account refers to instagram is not null; full names refers to official_full_name; nicknames refers to nickname_name; Thomas ID of less than 1000 refers to thomas_id < 1000;",
+    "sql": "SELECT T1.official_full_name, T1.nickname_name FROM current AS T1 INNER JOIN `social-media` AS T2 ON T2.bioguide = T1.bioguide_id WHERE T2.instagram IS NOT NULL AND T1.thomas_id < 1000"
+  },
+  {
+    "question": "Among the legislators who have served in the U.S. House, provide the party and the state of the legislators who were born in 1738.",
+    "evidence": "have served in the U.S. House refers to house_history_id IS NOT NULL; born in 1738 refers to birthday_bio = 1738",
+    "sql": "SELECT T1.party, T1.state FROM `historical-terms` AS T1 INNER JOIN historical AS T2 ON T2.bioguide_id = T1.bioguide WHERE T2.house_history_id IS NOT NULL AND T2.birthday_bio LIKE '%1738%'"
+  },
+  {
+    "question": "State the number of female legislators in the list.",
+    "evidence": "female refers to gender_bio = 'F'",
+    "sql": "SELECT COUNT(*) FROM current WHERE gender_bio = 'F'"
+  },
+  {
+    "question": "What is the middle name of the legislator whose birthday was on 8/24/1956?",
+    "evidence": "birthday was on 8/24/1956 refers to birthday_bio = '1956-08-24'",
+    "sql": "SELECT middle_name FROM current WHERE birthday_bio = '1956-08-24'"
+  },
+  {
+    "question": "List out the first name of legislators who are senior Senator.",
+    "evidence": "senior refers to state_rank = 'senior'; only senator has this value 'senior'",
+    "sql": "SELECT T1.first_name FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.state_rank = 'senior' GROUP BY T1.first_name"
+  },
+  {
+    "question": "What is the twitter name of the legislator whose birthday was on 5/27/1946?",
+    "evidence": "birthday on 5/27/1946 refers to birthday_bio = '1946-05-27'",
+    "sql": "SELECT T2.twitter FROM current AS T1 INNER JOIN `social-media` AS T2 ON T2.bioguide = T1.bioguide_id WHERE T1.birthday_bio = '1946-05-27'"
+  },
+  {
+    "question": "State number of legislators who are not the senator among female legislators.",
+    "evidence": "not the senator refers to class IS NULL OR class = ''; female refers to gender_bio = 'F';",
+    "sql": "SELECT COUNT(*) FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.gender_bio = 'F' AND (T2.class IS NULL OR T2.class = '')"
+  },
+  {
+    "question": "How many minority leaders have not been registered in Federal Election Commission data?",
+    "evidence": "minority leaders is a title; have not been registered in Federal Election Commission data refers to fec_id IS NULL OR fec_id = ''",
+    "sql": "SELECT COUNT(*) FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.title = 'Minority Leader' AND (T1.fec_id IS NULL OR T1.fec_id = '')"
+  },
+  {
+    "question": "What is the total number of legislators with \"John\" as their first name?",
+    "evidence": "",
+    "sql": "SELECT COUNT(*) FROM current WHERE first_name = 'John'"
+  },
+  {
+    "question": "Give the district numbers with an Anti-Administration party.",
+    "evidence": "",
+    "sql": "SELECT district FROM `historical-terms` WHERE party = 'Anti-Administration' GROUP BY district"
+  },
+  {
+    "question": "What is the google entity ID of Benjamin Hawkins?",
+    "evidence": "",
+    "sql": "SELECT google_entity_id_id FROM historical WHERE first_name = 'Benjamin' AND last_name = 'Hawkins'"
+  },
+  {
+    "question": "List down the open secrets and thomas ID of the democrat senators of New Jersey.",
+    "evidence": "open secrets refers to opensecrets_id; democrat refers to party = democrat; senators refers to type = 'sen'; New Jersey refers to state = 'NJ';",
+    "sql": "SELECT T1.opensecrets_id, T1.thomas_id FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.type = 'sen' AND T2.state = 'NJ' GROUP BY T1.opensecrets_id, T1.thomas_id"
+  },
+  {
+    "question": "Provide the google entity ID of the senators in New York.",
+    "evidence": "google entity ID refers to google_entity_id_id; senators refers to type = 'sen'; New York refers to state = 'NY';",
+    "sql": "SELECT T1.google_entity_id_id FROM historical AS T1 INNER JOIN `historical-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.type = 'sen' AND T2.state = 'NY'"
+  },
+  {
+    "question": "List down the district number of the representative of the house named Jonathan Grout.",
+    "evidence": "district number refers to district; representative of the house refers to type = 'rep';",
+    "sql": "SELECT T2.district FROM historical AS T1 INNER JOIN `historical-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.last_name = 'Grout' AND T1.first_name = 'Jonathan' AND T2.type = 'rep'"
+  },
+  {
+    "question": "How many legislators were born in 1736?",
+    "evidence": "born in 1736 refers to birthday_bio like '1736%';",
+    "sql": "SELECT COUNT(bioguide_id) FROM historical WHERE birthday_bio LIKE '1736%'"
+  },
+  {
+    "question": "How many legislators are not senator?",
+    "evidence": "not senator refers to class is null;",
+    "sql": "SELECT COUNT(bioguide) FROM `current-terms` WHERE class IS NULL"
+  },
+  {
+    "question": "Calculate the percentage of famous_legislatorss.",
+    "evidence": "percentage = MULTIPLY(DIVIDE(SUM(wikipedia_id is not null), (bioguide_id)), 100.0); famous legislators refers to wikipedia_id is not null;",
+    "sql": "SELECT CAST(SUM(CASE WHEN wikipedia_id IS NOT NULL THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(bioguide_id) FROM historical"
+  },
+  {
+    "question": "Which legislators do not have instagram account?",
+    "evidence": "do not have instagram account refers to instagram is null;",
+    "sql": "SELECT T1.first_name, T1.last_name FROM current AS T1 INNER JOIN `social-media` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.instagram IS NULL"
+  },
+  {
+    "question": "What is the Twitter ID of Emanuel Cleaver?",
+    "evidence": "",
+    "sql": "SELECT T1.twitter_id FROM `social-media` AS T1 INNER JOIN current AS T2 ON T2.bioguide_id = T1.bioguide WHERE T2.first_name = 'Emanuel' AND T2.last_name = 'Cleaver'"
+  },
+  {
+    "question": "In California, how many representatives ended their term in 1995?",
+    "evidence": "California refers to state = 'CA'; representatives refers to type = 'rep'; ended the term in 1995 refers to end like '1995%';",
+    "sql": "SELECT COUNT(*) FROM `current-terms` WHERE state = 'CA' AND type = 'rep' AND end LIKE '1995%'"
+  },
+  {
+    "question": "Among the Independent senators that started their term in 2011 and onwards, what are the official full names of the senators that caucused with the Democrat?",
+    "evidence": "Independent refers to party = 'Independent'; senators refers to type = 'sen'; started the term in 2011 and onwards refers to strftime('%Y', start) > = '2011'; caucused with the Democrat refers to caucus = 'Democrat';",
+    "sql": "SELECT T1.official_full_name FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.party = 'Independent' AND strftime('%Y', T2.start) >= '2011' AND T2.type = 'sen' AND T2.caucus = 'Democrat'"
+  },
+  {
+    "question": "List the official full names of all the legislators who have facebook, instagram, twitter and youtube accounts.",
+    "evidence": "have facebook, instagram, twitter and youtube accounts refers to 'facebook' is not null AND 'instagram' is not null AND 'twitter' is not null AND 'youtube' is not null;",
+    "sql": "SELECT T1.official_full_name FROM current AS T1 INNER JOIN `social-media` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.facebook IS NOT NULL AND T2.instagram IS NOT NULL AND T2.twitter IS NOT NULL AND T2.youtube IS NOT NULL"
+  },
+  {
+    "question": "Who is the Lutheran representative that served in the state of Ohio for 14 years before becoming a senator?",
+    "evidence": "Lutheran refers to religion_bio = 'Lutheran'; representative refers to type = 'rep'; served for 14 years refers to SUBTRACT(SUM(CAST(strftime('%Y', end)), CAST(strftime('%Y', start)))) = 14;",
+    "sql": "SELECT CASE WHEN SUM(CAST(strftime('%Y', T2.end) AS int) - CAST(strftime('%Y', T2.start) AS int)) = 14 THEN official_full_name END FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.religion_bio = 'Lutheran' AND T2.state = 'OH' AND T2.type = 'rep'"
+  },
+  {
+    "question": "Among all the current legislators born after the year 1960, how many of them are not google entities?",
+    "evidence": "born after the year 1960 refers to strftime('%Y', birthday_bio) > '1960'; not google entities refers to google_entity_id_id is null;",
+    "sql": "SELECT COUNT(*) FROM current WHERE strftime('%Y', birthday_bio) > '1960' AND google_entity_id_id IS NULL"
+  },
+  {
+    "question": "How many current legislators have both accounts on both VoteView.com and maplight.org?",
+    "evidence": "have both accounts on both VoteView.com and maplight.org refers to icpsr_id is not null AND maplight_id is not null;",
+    "sql": "SELECT COUNT(*) FROM current WHERE icpsr_id IS NOT NULL AND maplight_id IS NOT NULL"
+  },
+  {
+    "question": "Among all the current female legislators, how many of them have attended in Senate roll call votes?",
+    "evidence": "female refers to gender_bio = 'F'; have attended in Senate roll call votes refers to lis_id is not null;",
+    "sql": "SELECT COUNT(lis_id) FROM current WHERE gender_bio = 'F' AND lis_id IS NOT NULL"
+  },
+  {
+    "question": "For how many terms have the oldest current legislator served?",
+    "evidence": "oldest legislator refers to MIN(birthday_bio);",
+    "sql": "SELECT COUNT(T2.bioguide) FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.birthday_bio = ( SELECT MIN(birthday_bio) FROM current )"
+  },
+  {
+    "question": "What is the average number of terms served for a current legislator that's famous or impact?",
+    "evidence": "average = DIVIDE(COUNT(bioguide), COUNT(bioguide_id)); legislator that's famous or impact refers to wikipedia_id is not null;",
+    "sql": "SELECT CAST(COUNT(T2.bioguide) AS REAL) / COUNT(DISTINCT T1.bioguide_id) FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.wikipedia_id IS NOT NULL"
+  },
+  {
+    "question": "How many of the legislators are female?",
+    "evidence": "female refers to gender_bio = 'F';",
+    "sql": "SELECT COUNT(gender_bio) FROM current WHERE gender_bio = 'F'"
+  },
+  {
+    "question": "How many current legislators do not have an account on ballotpedia.org ?",
+    "evidence": "do not have an account on ballotpedia.org refers to ballotpedia_id IS NULL OR ballotpedia_id = ''",
+    "sql": "SELECT COUNT(*) FROM current WHERE ballotpedia_id = '' OR ballotpedia_id IS NULL"
+  },
+  {
+    "question": "To which current legislator does twitter ID234128524 belong? Please give his or her full official name.",
+    "evidence": "full official name refers to official_full_name",
+    "sql": "SELECT T1.official_full_name FROM current AS T1 INNER JOIN `social-media` AS T2 ON T2.bioguide = T1.bioguide_id WHERE T2.twitter_id = 234128524"
+  },
+  {
+    "question": "List the full name of all past legislators that chose Pro-Administration as their political party in year 1791.",
+    "evidence": "full name refers to official_full_name; chose Pro-Administration as their political party refers to party = 'Pro-Administration'; 1791 refers to start < = 1791 AND END > = 1791",
+    "sql": "SELECT T1.first_name, T1.last_name FROM historical AS T1 INNER JOIN `historical-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.party = 'Pro-Administration' AND CAST(T2.start AS DATE) <= 1791 AND CAST(T2.END AS DATE) >= 1791"
+  },
+  {
+    "question": "Give the YouTube ID of the channel 'RepWassermanSchultz.'",
+    "evidence": "RepWassermanSchultz refers to youtube",
+    "sql": "SELECT youtube_id FROM `social-media` WHERE youtube = 'RepWassermanSchultz'"
+  },
+  {
+    "question": "Which historical legislators are members of the National Greenbacker party? Write their first and last names.",
+    "evidence": "members of the National Greenbacker party refers to party = 'National Greenbacker'; first and last names refers to first_name, last_name",
+    "sql": "SELECT T2.first_name, T2.last_name FROM `historical-terms` AS T1 INNER JOIN historical AS T2 ON T2.bioguide_id = T1.bioguide WHERE T1.party = 'National Greenbacker'"
+  },
+  {
+    "question": "Provide the start date, end date, and party of Pearl Peden Oldfield.",
+    "evidence": "start date refers to start; end date refers to end date; Pearl Peden Oldfield refers to official_full_name; official_full_name refers to first_name, middle_name, last_name",
+    "sql": "SELECT T2.start, T2.`end`, T2.party FROM historical AS T1 INNER JOIN `historical-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.first_name = 'Pearl' AND T1.middle_name = 'Peden' AND T1.last_name = 'Oldfield'"
+  },
+  {
+    "question": "What is the birthday of Amy Klobuchar?",
+    "evidence": "birthday refers to birthday_bio; Amy Klobuchar refers to full name; full name refers to first_name, last_name",
+    "sql": "SELECT birthday_bio FROM current WHERE first_name = 'Amy' AND last_name = 'Klobuchar'"
+  },
+  {
+    "question": "How many legislators have not been registered in Federal Election Commission data?",
+    "evidence": "have not been registered in Federal Election Commission data refers to fec_id is null OR fec_id = ''",
+    "sql": "SELECT COUNT(*) FROM current WHERE fec_id IS NULL OR fec_id = ''"
+  },
+  {
+    "question": "Among male legislators, state number of the legislators who are not the senator.",
+    "evidence": "male refers to gender_bio = M; not the senator refers to class IS NULL OR class = ''",
+    "sql": "SELECT COUNT(T3.state) FROM ( SELECT T2.state FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.gender_bio = 'M' AND (T2.class IS NULL OR T2.class = '') GROUP BY T2.state ) T3"
+  },
+  {
+    "question": "How many of the legislators are male?",
+    "evidence": "male refers to gender_bio = 'M';",
+    "sql": "SELECT COUNT(*) FROM current WHERE gender_bio = 'M'"
+  },
+  {
+    "question": "List the full name of legislators whose born in 1960.",
+    "evidence": "full name refers to official_full_name; born in 1960 refers to birthday_bio like '1960%';",
+    "sql": "SELECT official_full_name FROM current WHERE birthday_bio LIKE '1960%'"
+  },
+  {
+    "question": "Give the state and type of term of the legislator with the google entity ID of kg:/m/02pyzk.",
+    "evidence": "type of term refers to type; google entity ID refers to google_entity_id_id; google_entity_id_id = 'kg:/m/02pyzk';",
+    "sql": "SELECT T2.state, T2.type FROM historical AS T1 INNER JOIN `historical-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.google_entity_id_id = 'kg:/m/02pyzk'"
+  },
+  {
+    "question": "How many female legislators become representatives for California in 2015?",
+    "evidence": "female legislators refers to gender_bio = 'F'; representatives refers to type = 'rep'; for California refers to state = 'CA'; in 2015 refers to the year of start date is '2015';",
+    "sql": "SELECT COUNT(*) FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE STRFTIME('%Y', T2.start) = '2015' AND T2.state = 'CA' AND T1.gender_bio = 'F'"
+  },
+  {
+    "question": "What is the full name of the oldest legislator?",
+    "evidence": "full name = first_name, last_name; oldest legislator refers to MIN(birthday_bio);",
+    "sql": "SELECT first_name, last_name FROM historical ORDER BY birthday_bio LIMIT 1"
+  },
+  {
+    "question": "What is the official full name of the current legislator whose current official Facebook presence is \"senjoniernst\"?",
+    "evidence": "current official Facebook presence is \"senjoniernst\" refers to facebook = 'senjoniernst';",
+    "sql": "SELECT T1.official_full_name FROM current AS T1 INNER JOIN `social-media` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.facebook = 'senjoniernst'"
+  },
+  {
+    "question": "Give the type and start date of the term of the legislator born on November 26, 1727.",
+    "evidence": "start date of the term refers to start; born on November 26, 1727 refers to birthday_bio = '1727-11-26';",
+    "sql": "SELECT T2.type, T2.start FROM historical AS T1 INNER JOIN `historical-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.birthday_bio = '1727-11-26'"
+  },
+  {
+    "question": "How many female representatives are there in Michigan?",
+    "evidence": "female refers to gender_bio = 'F'; representatives refers to type = 'rep'; Michigan refers to state = 'MI';",
+    "sql": "SELECT COUNT(T.bioguide_id) FROM ( SELECT T1.bioguide_id FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T2.type = 'rep' AND T2.state = 'MI' AND T1.gender_bio = 'F' GROUP BY T1.bioguide_id ) T"
+  },
+  {
+    "question": "List the full name of all the senior senators in year 2013.",
+    "evidence": "full name refers to official_full_name; senior refers to state_rank = 'senior'; senators refers to type = 'sen'; 2013 refers to start LIKE '2013%'",
+    "sql": "SELECT T2.official_full_name FROM `current-terms` AS T1 INNER JOIN current AS T2 ON T2.bioguide_id = T1.bioguide WHERE T1.state_rank = 'senior' AND T1.type = 'sen' AND T1.start LIKE '2013%'"
+  },
+  {
+    "question": "List the full name of all current female senators.",
+    "evidence": "full name refers to official_full_name; female refers to gender_bio = 'F'; senators refers to type = 'sen'",
+    "sql": "SELECT T2.first_name, T2.last_name FROM `current-terms` AS T1 INNER JOIN current AS T2 ON T2.bioguide_id = T1.bioguide WHERE T1.type = 'sen' AND T2.gender_bio = 'F' GROUP BY T2.ballotpedia_id"
+  },
+  {
+    "question": "What is the contact URL of Claire McCaskill?",
+    "evidence": "contact URL refers to contact_form; Claire McCaskill is an official_full_name",
+    "sql": "SELECT T2.contact_form FROM current AS T1 INNER JOIN `current-terms` AS T2 ON T1.bioguide_id = T2.bioguide WHERE T1.official_full_name = 'Claire McCaskill' GROUP BY T2.contact_form"
+  },
+  {
+    "question": "Give the religion of the legislator whose YouTube name is MaxineWaters.",
+    "evidence": "MaxineWaters relates to youtube",
+    "sql": "SELECT T2.religion_bio FROM `social-media` AS T1 INNER JOIN current AS T2 ON T1.bioguide = T2.bioguide_id WHERE T1.youtube = 'MaxineWaters'"
+  },
+  {
+    "question": "Please list the official full names of all the current legislators who have served in the U.S. House.",
+    "evidence": "have served in the U.S. House refers to house_history_id is not null;",
+    "sql": "SELECT official_full_name FROM current WHERE house_history_id IS NOT NULL"
+  },
+  {
+    "question": "What is the religion with the most occurrrence of the current legislators?",
+    "evidence": "religion with the most occurrrence of the current legislators refers to MAX(count(religion_bio));",
+    "sql": "SELECT religion_bio FROM current GROUP BY religion_bio ORDER BY COUNT(religion_bio) DESC LIMIT 1"
+  },
+  {
+    "question": "Provide the address of the legislator with the contact form of http://www.carper.senate.gov/contact/.",
+    "evidence": "",
+    "sql": "SELECT address FROM `current-terms` WHERE contact_form = 'http://www.carper.senate.gov/contact/'"
+  }
+]

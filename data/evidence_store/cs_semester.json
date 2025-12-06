@@ -1,0 +1,422 @@
+[
+  {
+    "question": "Please list the names of the courses that are less important than Machine Learning Theory.",
+    "evidence": "lower credit means less important;",
+    "sql": "SELECT name FROM course WHERE credit < ( SELECT credit FROM course WHERE name = 'Machine Learning Theory' )"
+  },
+  {
+    "question": "Please list the full names of all the students who took the course Machine Learning Theory.",
+    "evidence": "full name refers to f_name and l_name;",
+    "sql": "SELECT T1.f_name, T1.l_name FROM student AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id INNER JOIN course AS T3 ON T2.course_id = T3.course_id WHERE T3.name = 'Machine Learning Theory'"
+  },
+  {
+    "question": "Among the students who took the course Machine Learning Theory, how many of them are undergraduates?",
+    "evidence": "UG is an abbreviated name of undergraduate student in which type = 'UG';",
+    "sql": "SELECT COUNT(T1.student_id) FROM student AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id INNER JOIN course AS T3 ON T2.course_id = T3.course_id WHERE T3.name = 'Machine Learning Theory' AND T1.type = 'UG'"
+  },
+  {
+    "question": "Which professor advised Willie Rechert to work as a research assistant? Please give his or her full name.",
+    "evidence": "research assistant refers to the student who serves for research where the abbreviation is RA; prof_id refers to professor\u2019s ID; full name refers to f_name and l_name;",
+    "sql": "SELECT T1.first_name, T1.last_name FROM prof AS T1 INNER JOIN RA AS T2 ON T1.prof_id = T2.prof_id INNER JOIN student AS T3 ON T2.student_id = T3.student_id WHERE T3.f_name = 'Willie' AND T3.l_name = 'Rechert'"
+  },
+  {
+    "question": "What is the average satisfying degree of the course Machine Learning Theory?",
+    "evidence": "sat refers to student's satisfaction degree with the course;",
+    "sql": "SELECT CAST(SUM(T1.sat) AS REAL) / COUNT(T1.student_id) FROM registration AS T1 INNER JOIN course AS T2 ON T1.course_id = T2.course_id WHERE T2.name = 'Machine Learning Theory'"
+  },
+  {
+    "question": "Which student has the highest gpa? Give the full name.",
+    "evidence": "GPA is an abbreviated name of Grade Point Average where highest GPA = MAX(gpa); full name refers to f_name and l_name;",
+    "sql": "SELECT f_name, l_name FROM student WHERE gpa = ( SELECT MAX(gpa) FROM student )"
+  },
+  {
+    "question": "For the 3-credit course with the easiest difficulty, how many students get an \"A\" in that course?",
+    "evidence": "diff refers to difficulty; diff is higher means the course is more difficult in which easiest difficulty refers to diff = 1; 3-credit course refers to credit = '3'; get an \"A\" refers to grade = 'A' for the course;",
+    "sql": "SELECT COUNT(T1.student_id) FROM registration AS T1 INNER JOIN course AS T2 ON T1.course_id = T2.course_id WHERE T1.grade = 'A' AND T2.credit = '3' AND T2.diff = 1"
+  },
+  {
+    "question": "How many students took the hardest course?",
+    "evidence": "diff refers to difficulty; diff is higher means the course is more difficult in which hardest difficulty is expressed as diff = 5;",
+    "sql": "SELECT COUNT(T1.student_id) FROM registration AS T1 INNER JOIN course AS T2 ON T1.course_id = T2.course_id WHERE T2.diff = 5"
+  },
+  {
+    "question": "For the professor who is working with Harrietta Lydford, how is his popularity?",
+    "evidence": "research assistant refers to the student who serves for research where the abbreviation is RA; higher popularity means more popular; prof_id refers to professor\u2019s ID;",
+    "sql": "SELECT T1.popularity FROM prof AS T1 INNER JOIN RA AS T2 ON T1.prof_id = T2.prof_id INNER JOIN student AS T3 ON T2.student_id = T3.student_id WHERE T3.f_name = 'Harrietta' AND T3.l_name = 'Lydford'"
+  },
+  {
+    "question": "For the professors who advise more than 2 students, which professor has a higher teaching ability? Give the full name.",
+    "evidence": "professor advising more than 2 students refers to COUNT(student_id) > 2; higher teachability refers to MAX(teachingability); full name refers to f_name and l_name;",
+    "sql": "SELECT T.first_name, T.last_name FROM ( SELECT T2.first_name, T2.last_name, T2.teachingability FROM RA AS T1 INNER JOIN prof AS T2 ON T1.prof_id = T2.prof_id GROUP BY T1.prof_id HAVING COUNT(student_id) > 2 ) T ORDER BY T.teachingability DESC LIMIT 1"
+  },
+  {
+    "question": "How many courses does Alvera McQuillin take?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T1.course_id) FROM registration AS T1 INNER JOIN student AS T2 ON T1.student_id = T2.student_id WHERE T2.f_name = 'Alvera' AND T2.l_name = 'McQuillin'"
+  },
+  {
+    "question": "Give the phone number of the only student who obtained \"A\" in the course \"Intro to BlockChain\".",
+    "evidence": "A refers to an excellent grade in which grade = 'A' for the course;",
+    "sql": "SELECT T1.phone_number FROM student AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id INNER JOIN course AS T3 ON T2.course_id = T3.course_id WHERE T3.name = 'Intro to BlockChain' AND T2.grade = 'A'"
+  },
+  {
+    "question": "What is the percentage of Professor Ogdon Zywicki's research assistants are taught postgraduate students?",
+    "evidence": "research assistant refers to the student who serves for research where the abbreviation is RA; taught postgraduate student refers to type = 'TPG'; DIVIDE(COUNT(student_id where type = 'TPG' and first_name = 'Ogdon', last_name = 'Zywicki'), COUNT(first_name = 'Ogdon', last_name = 'Zywicki')) as percentage;",
+    "sql": "SELECT CAST(SUM(CASE WHEN T3.type = 'TPG' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.student_id) FROM RA AS T1 INNER JOIN prof AS T2 ON T1.prof_id = T2.prof_id INNER JOIN student AS T3 ON T1.student_id = T3.student_id WHERE T2.first_name = 'Ogdon' AND T2.last_name = 'Zywicki'"
+  },
+  {
+    "question": "How many courses have the highest difficulty?",
+    "evidence": "diff refers to difficulty; diff is higher means the course is more difficult in which highest difficulty is expessed as diff = 5;",
+    "sql": "SELECT COUNT(course_id) FROM course WHERE diff = 5"
+  },
+  {
+    "question": "Among the most important courses, what is the name of the most difficult course?",
+    "evidence": "Higher credit means more important in which most important refers to MAX(credit); diff refers to difficulty; the most difficult course refers to MAX(diff);",
+    "sql": "SELECT name FROM course WHERE credit = ( SELECT MAX(credit) FROM course ) AND diff = ( SELECT MAX(diff) FROM course )"
+  },
+  {
+    "question": "How many students have the highest intelligence among those taking a bachelor's degree?",
+    "evidence": "bachelor's degree is an undergraduate degree in which type = 'UG'; the highest intelligence refers to MAX(intelligence);",
+    "sql": "SELECT COUNT(student_id) FROM student WHERE type = 'UG' AND intelligence = ( SELECT MAX(intelligence) FROM student )"
+  },
+  {
+    "question": "Among the most popular professors, how many are females?",
+    "evidence": "the most popular professors refers to prof_id where MAX(popularity); female refers to gender;",
+    "sql": "SELECT COUNT(prof_id) FROM prof WHERE gender = 'Female' AND popularity = ( SELECT MAX(popularity) FROM prof )"
+  },
+  {
+    "question": "How many students got an A in Applied Deep Learning?",
+    "evidence": "A refers to an excellent grade in which grade = 'A' for the course;",
+    "sql": "SELECT COUNT(T2.student_id) FROM course AS T1 INNER JOIN registration AS T2 ON T1.course_id = T2.course_id WHERE T2.grade = 'A' AND T1.name = 'Applied Deep Learning '"
+  },
+  {
+    "question": "Among the easiest courses, what is the name of the course where most students got an A?",
+    "evidence": "diff refers to difficulty; the easiest courses refers to diff = 1; A refers to an excellent grade in which grade = 'A' for the course;",
+    "sql": "SELECT T2.name FROM registration AS T1 INNER JOIN course AS T2 ON T1.course_id = T2.course_id WHERE T1.grade = 'A' AND T2.diff = 1 GROUP BY T2.name ORDER BY COUNT(T1.student_id) DESC LIMIT 1"
+  },
+  {
+    "question": "How many courses does the student with the highest GPA this semester take?",
+    "evidence": "student with the highest GPA refers to student_id where MAX(gpa);",
+    "sql": "SELECT COUNT(course_id) FROM registration WHERE student_id IN ( SELECT student_id FROM student WHERE gpa = ( SELECT MAX(gpa) FROM student ) )"
+  },
+  {
+    "question": "What is the name of the course with the highest satisfaction from students?",
+    "evidence": "sat refers to student's satisfaction degree with the course where sat = 5 stands for the highest satisfaction;",
+    "sql": "SELECT DISTINCT T2.name FROM registration AS T1 INNER JOIN course AS T2 ON T1.course_id = T2.course_id WHERE T1.sat = 5"
+  },
+  {
+    "question": "What are the names of the courses that the students with the lowest intelligence are least satisfied with?",
+    "evidence": "lower intelligence refers to intelligence = 1; sat refers to student's satisfaction degree with the course where least satisfaction refers to sat = 1;",
+    "sql": "SELECT T3.name FROM student AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id INNER JOIN course AS T3 ON T2.course_id = T3.course_id WHERE T2.sat = 1 AND T1.intelligence = 1"
+  },
+  {
+    "question": "Which of the two courses, \"Advanced Operating System\" or \"Intro to BlockChain', did most of the students receive an A in?",
+    "evidence": "A refers to an excellent grade in which grade = 'A';",
+    "sql": "SELECT T2.name FROM registration AS T1 INNER JOIN course AS T2 ON T1.course_id = T2.course_id WHERE T1.grade = 'A' AND T2.name IN ('Advanced Operating System', 'Intro to BlockChain') GROUP BY T2.name ORDER BY COUNT(T1.student_id) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the average number of students who registered for the courses with a difficulty of 4?",
+    "evidence": "diff refers to difficulty; DIVIDE(COUNT(student_id where diff = 4), COUNT(course_id where diff = 4));",
+    "sql": "SELECT CAST(COUNT(T1.student_id) AS REAL) / COUNT(DISTINCT T2.course_id) FROM registration AS T1 INNER JOIN course AS T2 ON T1.course_id = T2.course_id WHERE T2.diff = 4"
+  },
+  {
+    "question": "How many students, who have a GPA between 3 to 4, failed a course?",
+    "evidence": "GPA is an abbreviated name of Grade Point Average where GPA between 3 to 4 refers to gpa BETWEEN 3 AND 4; If grade is null or empty, it means that this student fails to pass this course;",
+    "sql": "SELECT COUNT(T2.student_id) FROM student AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id WHERE T2.grade IS NULL AND T1.gpa BETWEEN 3 AND 4"
+  },
+  {
+    "question": "What is the average GPA of the students with the highest research capability and high salary? List the full names of the students.",
+    "evidence": "the highest research capability refers to capability = 5; high salary refers to salary = 'high'; prof_id refers to professor\u2019s ID; GPA is an abbreviated name of Grade Point Average where average GPA refers to AVG(gpa);",
+    "sql": "SELECT AVG(T2.gpa), T2.f_name, T2.l_name FROM RA AS T1 INNER JOIN student AS T2 ON T1.student_id = T2.student_id WHERE T1.salary = 'high' AND T1.capability = 5 GROUP BY T2.student_id"
+  },
+  {
+    "question": "List the professors' IDs and students' IDs with the lowest research ability.",
+    "evidence": "the lowest research ability refers to MIN(capability); professor\u2019s ID refers to prof_id;",
+    "sql": "SELECT prof_id, student_id FROM RA WHERE capability = ( SELECT MIN(capability) FROM RA )"
+  },
+  {
+    "question": "List the courses' IDs and students' IDs who failed to pass the course.",
+    "evidence": "If grade is null or empty, it means that this student fails to pass the course;",
+    "sql": "SELECT course_id, student_id FROM registration WHERE grade IS NULL OR grade = ''"
+  },
+  {
+    "question": "Describe the names and credits of the least difficult courses.",
+    "evidence": "diff refers to difficulty; the least difficult courses refer to MIN(diff);",
+    "sql": "SELECT name, credit FROM course WHERE diff = ( SELECT MIN(diff) FROM course )"
+  },
+  {
+    "question": "Describe the students' full names and grades in Intro to BlockChain course.",
+    "evidence": "student's full names = f_name, l_name;",
+    "sql": "SELECT T1.f_name, T1.l_name, T2.grade FROM student AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id INNER JOIN course AS T3 ON T2.course_id = T3.course_id WHERE T3.name = 'Intro to BlockChain'"
+  },
+  {
+    "question": "Describe the full names and graduated universities of the professors who advised Olia Rabier.",
+    "evidence": "full names of the professors = first_name, last_name; graduated universities of the professors refers to graduate_from;",
+    "sql": "SELECT T1.first_name, T1.last_name, T1.graduate_from FROM prof AS T1 INNER JOIN RA AS T2 ON T1.prof_id = T2.prof_id INNER JOIN student AS T3 ON T2.student_id = T3.student_id WHERE T3.f_name = 'Olia' AND T3.l_name = 'Rabier'"
+  },
+  {
+    "question": "Name the students of the Advanced Database Systems course with the highest satisfaction.",
+    "evidence": "full the students = f_name, l_name; course refers to name; satisfaction refers to sat; highest satisfaction refers to MAX(sat);",
+    "sql": "SELECT T1.f_name, T1.l_name FROM student AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id INNER JOIN course AS T3 ON T2.course_id = T3.course_id WHERE T3.name = 'Advanced Database Systems' ORDER BY T2.sat DESC LIMIT 1"
+  },
+  {
+    "question": "Describe the full names, emails and intelligence of the students with the highest capability and salary.",
+    "evidence": "full names of the students = f_name; l_name; highest capability refers to MAX(capability); highest salary refers to salary = 'high';",
+    "sql": "SELECT f_name, l_name, email, intelligence FROM student WHERE student_id IN ( SELECT student_id FROM RA WHERE salary = 'high' AND capability = ( SELECT MAX(capability) FROM RA ) )"
+  },
+  {
+    "question": "What is the name of the most difficult course?",
+    "evidence": "difficulty of a course refers to diff; most difficult course refers to MAX(diff);",
+    "sql": "SELECT name FROM course WHERE diff = ( SELECT MAX(diff) FROM course )"
+  },
+  {
+    "question": "Among the students with a gpa of 3.1 to 3.7, how many of them are undergraduate students?",
+    "evidence": "gpa of 3.1 to 3.7 refers to gpa BETWEEN 3.1 AND 3.7; undergraduate students refers to type = 'UG';",
+    "sql": "SELECT COUNT(student_id) FROM student WHERE gpa BETWEEN 3.1 AND 3.7 AND type = 'UG'"
+  },
+  {
+    "question": "Give the student's last name that gave the highest student satisfaction for the course \"Intro to Database 2\".",
+    "evidence": "student's last name refers to l_name; satisfaction refers to sat; highest satisfaction refers to MAX(sat);",
+    "sql": "SELECT T1.l_name FROM student AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id INNER JOIN course AS T3 ON T2.course_id = T3.course_id WHERE T3.name = 'Intro to Database 2' ORDER BY T2.sat DESC LIMIT 1"
+  },
+  {
+    "question": "Among undergraduate students, list the name of the course with the highest student satisfaction.",
+    "evidence": "Undergraduate students refers to type = 'UG'; satisfaction refers to sat; highest satisfaction refers to MAX(sat);",
+    "sql": "SELECT T3.name FROM student AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id INNER JOIN course AS T3 ON T2.course_id = T3.course_id WHERE T1.type = 'UG' ORDER BY T2.sat DESC LIMIT 1"
+  },
+  {
+    "question": "List the capability of research postgraduate students with an intellegence level of 4 and above.",
+    "evidence": "research postgraduate students refers to type = 'RPG'; intelligence level of 4 and above refers to intelligence > = 4;",
+    "sql": "SELECT T1.capability FROM RA AS T1 INNER JOIN student AS T2 ON T1.student_id = T2.student_id WHERE T2.type = 'RPG' AND T2.intelligence >= 4"
+  },
+  {
+    "question": "In students with a grade of B, how many of them have an intellegence level of 3?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T1.student_id) FROM registration AS T1 INNER JOIN student AS T2 ON T1.student_id = T2.student_id WHERE T1.grade = 'B' AND T2.intelligence = 3"
+  },
+  {
+    "question": "List the course's name where students acquired a grade of D.",
+    "evidence": "",
+    "sql": "SELECT T1.name FROM course AS T1 INNER JOIN registration AS T2 ON T1.course_id = T2.course_id WHERE T2.grade = 'D'"
+  },
+  {
+    "question": "What is the capability on research of the student named Alvera McQuillin?",
+    "evidence": "capability on research refers to capability;",
+    "sql": "SELECT T2.capability FROM student AS T1 INNER JOIN RA AS T2 ON T1.student_id = T2.student_id WHERE T1.f_name = 'Alvera' AND T1.l_name = 'McQuillin'"
+  },
+  {
+    "question": "Find the most important and most difficult courses.",
+    "evidence": "most important refers to MAX(credit); most difficult refers to MAX(diff);",
+    "sql": "SELECT name FROM course WHERE credit = ( SELECT MAX(credit) FROM course ) AND diff = ( SELECT MAX(diff) FROM course )"
+  },
+  {
+    "question": "What is the average teaching ability of the most popular professors?",
+    "evidence": "average = AVG(teachingability); most popular professor refers to MAX(popularity);",
+    "sql": "SELECT CAST(SUM(teachingability) AS REAL) / COUNT(prof_id) FROM prof WHERE popularity = ( SELECT MAX(popularity) FROM prof )"
+  },
+  {
+    "question": "Name the students with above-average capability.",
+    "evidence": "name of the students = f_name, l_name; above average-capability refers to capability > AVG(capability);",
+    "sql": "SELECT T1.f_name, T1.l_name FROM student AS T1 INNER JOIN RA AS T2 ON T1.student_id = T2.student_id WHERE T2.capability > ( SELECT AVG(capability) FROM RA )"
+  },
+  {
+    "question": "What is the average capability of students with less than a 2.5 GPA?",
+    "evidence": "average capability = AVG(capability); gpa < 2.5;",
+    "sql": "SELECT CAST(SUM(T1.capability) AS REAL) / COUNT(T1.student_id) FROM RA AS T1 INNER JOIN student AS T2 ON T1.student_id = T2.student_id WHERE T2.gpa < 2.5"
+  },
+  {
+    "question": "List the full name of the professors who advised students with intelligence 1.",
+    "evidence": "full name of the professors = first_name, last_name;",
+    "sql": "SELECT T1.first_name, T1.last_name FROM prof AS T1 INNER JOIN RA AS T2 ON T1.prof_id = T2.prof_id INNER JOIN student AS T3 ON T2.student_id = T3.student_id WHERE T3.intelligence = 1"
+  },
+  {
+    "question": "Calculate the difference between the average satisfaction of the students with high salaries and no salary.",
+    "evidence": "average satisfaction difference = SUBTRACT(AVG(sat where salary = 'high')), (AVG(sat where salary = 'free')); satisfaction refers to sat; no salary refers to salary = 'free';",
+    "sql": "SELECT AVG(T2.sat) - ( SELECT AVG(T2.sat) FROM RA AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id WHERE T1.salary = 'free' ) AS diff FROM RA AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id WHERE T1.salary = 'high'"
+  },
+  {
+    "question": "Among the professors with more than average teaching ability, list the full name and email address of the professors who advise two or more students.",
+    "evidence": "more than average teaching ability refers to teachingability > AVG(teachingability); full_name of the professor = first_name, last_name; email address of the professor refers to email; advises two or more students refers to COUNT(student_id) > = 2;\n",
+    "sql": "SELECT T2.first_name, T2.last_name, T2.email FROM RA AS T1 INNER JOIN prof AS T2 ON T1.prof_id = T2.prof_id WHERE T2.teachingability > ( SELECT AVG(teachingability) FROM prof ) GROUP BY T2.prof_id HAVING COUNT(T1.student_id) >= 2"
+  },
+  {
+    "question": "What is the first and last name of students with highest gpa?",
+    "evidence": "first name refers of students refers to f_name; last name of students refers to l_name; highest gpa refers to MAX(gpa);",
+    "sql": "SELECT f_name, l_name FROM student WHERE gpa = ( SELECT MAX(gpa) FROM student )"
+  },
+  {
+    "question": "What is the salary range of the student with an email of grosellg@hku.hk?",
+    "evidence": "salary range refers to salary;",
+    "sql": "SELECT T1.salary FROM RA AS T1 INNER JOIN student AS T2 ON T1.student_id = T2.student_id WHERE T2.email = 'grosellg@hku.hk'"
+  },
+  {
+    "question": "Among research postgraduate students, give the name of the course with the student satisfaction value of 1.",
+    "evidence": "research postgraduate students refers to type = 'RPG'; name of the course refers to name; satisfaction refers to sat; sat = 1;",
+    "sql": "SELECT T3.name FROM student AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id INNER JOIN course AS T3 ON T2.course_id = T3.course_id WHERE T2.sat = 1 AND T1.type = 'RPG'"
+  },
+  {
+    "question": "Among the students with a capability below 3, what is the difference of undergraduate students from research postgraduate students?",
+    "evidence": "capability < 3; difference = subtract(count(type = 'UG')), (count(type = 'RPG')); undergraduate students refers to type = 'UG'; research postgraduate students refers to type = 'RPG';",
+    "sql": "SELECT SUM(CASE WHEN T2.type = 'UG' THEN 1 ELSE 0 END) - SUM(CASE WHEN T2.type = 'RPG' THEN 1 ELSE 0 END) FROM RA AS T1 INNER JOIN student AS T2 ON T1.student_id = T2.student_id WHERE T1.capability < 3"
+  },
+  {
+    "question": "How many professors are more popular than Zhou Zhihua?",
+    "evidence": "higher popularity means the professor is more popular;",
+    "sql": "SELECT COUNT(prof_id) FROM prof WHERE popularity > ( SELECT popularity FROM prof WHERE first_name = 'Zhihua' AND last_name = 'Zhou' )"
+  },
+  {
+    "question": "Please list the full names of all the students who are research assistants with the highest research capability.",
+    "evidence": "research assistant refers to the student who serves for research where the abbreviation is RA; the highest research capability refers to capability = 5; full name refers to f_name and l_name;",
+    "sql": "SELECT T1.f_name, T1.l_name FROM student AS T1 INNER JOIN RA AS T2 ON T1.student_id = T2.student_id WHERE T2.capability = 5"
+  },
+  {
+    "question": "Among the students who got a B in the course Machine Learning Theory, how many of them have a gpa of over 3?",
+    "evidence": "B refers to grade; GPA is an abbreviated name of Grade Point Average where over 3 refers to gpa > 3;",
+    "sql": "SELECT COUNT(student_id) FROM registration WHERE grade = 'B' AND student_id IN ( SELECT student_id FROM student WHERE gpa > 3 AND course_id IN ( SELECT course_id FROM course WHERE name = 'Machine Learning Theory' ) )"
+  },
+  {
+    "question": "Please list the names of the courses taken by Laughton Antonio.",
+    "evidence": "",
+    "sql": "SELECT T3.name FROM student AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id INNER JOIN course AS T3 ON T2.course_id = T3.course_id WHERE T1.f_name = 'Laughton' AND T1.l_name = 'Antonio'"
+  },
+  {
+    "question": "Which student failed the course Intro to Database 2? Please give his or her full name.",
+    "evidence": "If grade is NULL, it means that this student fails to pass the course; full name refers to f_name and l_name;",
+    "sql": "SELECT T1.f_name, T1.l_name FROM student AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id INNER JOIN course AS T3 ON T2.course_id = T3.course_id WHERE T2.grade IS NULL AND T3.name = 'Intro to Database 2'"
+  },
+  {
+    "question": "Which student is more satisfied with the course Machine Learning Theory, Willie Rechert or Laughton Antonio?",
+    "evidence": "sat refers to student's satisfaction degree with the course; more satisfied refers to MAX(sat);",
+    "sql": "SELECT T1.f_name, T1.l_name FROM student AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id INNER JOIN course AS T3 ON T2.course_id = T3.course_id WHERE (T1.f_name = 'Laughton' OR T1.f_name = 'Willie') AND (T1.l_name = 'Antonio' OR T1.l_name = 'Rechert') AND T3.name = 'Machine Learning Theory' ORDER BY T2.sat DESC LIMIT 1"
+  },
+  {
+    "question": "Among the professors who have more than 3 research assistants, how many of them are male?",
+    "evidence": "research assistant refers to the student who serves for research where the abbreviation is RA; more than 3 research assistant refers to COUNT(student_id) > 3;",
+    "sql": "SELECT COUNT(*) FROM ( SELECT T2.prof_id FROM RA AS T1 INNER JOIN prof AS T2 ON T1.prof_id = T2.prof_id WHERE T2.gender = 'Male' GROUP BY T1.prof_id HAVING COUNT(T1.student_id) > 3 )"
+  },
+  {
+    "question": "What is the average gpa of Ogdon Zywicki's research assistants?",
+    "evidence": "research assistant refers to the student who serves for research where the abbreviation is RA; prof_id refers to professor\u2019s ID; GPA is an abbreviated name of Grade Point Average where average = AVG(gpa);",
+    "sql": "SELECT SUM(T3.gpa) / COUNT(T1.student_id) FROM RA AS T1 INNER JOIN prof AS T2 ON T1.prof_id = T2.prof_id INNER JOIN student AS T3 ON T1.student_id = T3.student_id WHERE T2.first_name = 'Ogdon' AND T2.last_name = 'Zywicki'"
+  },
+  {
+    "question": "Give the number of research postgraduate students.",
+    "evidence": "RPG is an abbreviated name of research postgraduate student in which type = 'RPG';",
+    "sql": "SELECT COUNT(student_id) FROM student WHERE type = 'RPG'"
+  },
+  {
+    "question": "Which professor is Oliy Spratling working with? Give the full name.",
+    "evidence": "research assistant refers to the student who serves for research where the abbreviation is RA; full name refers to f_name and l_name;",
+    "sql": "SELECT T1.first_name, T1.last_name FROM prof AS T1 INNER JOIN RA AS T2 ON T1.prof_id = T2.prof_id INNER JOIN student AS T3 ON T2.student_id = T3.student_id WHERE T3.f_name = 'Oliy' AND T3.l_name = 'Spratling'"
+  },
+  {
+    "question": "How many research assistants does the female professor with the lowest teaching ability have?",
+    "evidence": "research assistant refers to the student who serves for research where the abbreviation is RA; professor with the lowest teaching ability refers to prof_id where teachability = '1';",
+    "sql": "SELECT COUNT(T1.student_id) FROM RA AS T1 INNER JOIN prof AS T2 ON T1.prof_id = T2.prof_id WHERE T2.teachingability = '1' AND T2.gender = 'Female'"
+  },
+  {
+    "question": "What is the full name of the professor who graduated from an Ivy League School?",
+    "evidence": "Ivy League school is assembled by 8 universities: Brown University, Columbia University, Cornell University, Dartmouth College, Harvard University, Princeton University, University of Pennsylvania and Yale University;",
+    "sql": "SELECT first_name, last_name FROM prof WHERE graduate_from IN ( 'Brown University',  'Columbia University',  'Cornell University',  'Dartmouth College',  'Harvard University',  'Princeton University',  'University of Pennsylvania',  'Yale University' )"
+  },
+  {
+    "question": "How many research postgraduate students are there?",
+    "evidence": "research postgraduate student refers to type = 'RPG';",
+    "sql": "SELECT COUNT(student_id) FROM student WHERE type = 'RPG'"
+  },
+  {
+    "question": "What are the GPAs of the unpaid Research Assistants?",
+    "evidence": "Unpaid Research Assistants undertake their work without payment in which salary = 'free';",
+    "sql": "SELECT T2.gpa FROM RA AS T1 INNER JOIN student AS T2 ON T1.student_id = T2.student_id WHERE T1.salary = 'free'"
+  },
+  {
+    "question": "How many students does Ogdon Zywicki advise?",
+    "evidence": "Ogdon Zywicki is a professor;",
+    "sql": "SELECT COUNT(T1.student_id) FROM RA AS T1 INNER JOIN prof AS T2 ON T1.prof_id = T2.prof_id WHERE T2.first_name = 'Ogdon' AND T2.last_name = 'Zywicki'"
+  },
+  {
+    "question": "Name the professor who got graduation from the University of Boston.",
+    "evidence": "Name the professor refers to full name which includes f_name and l_name;",
+    "sql": "SELECT first_name, last_name FROM prof WHERE graduate_from = 'University of Boston'"
+  },
+  {
+    "question": "List the research assistants' full names, capabilities and GPAs who were under the supervision of Merwyn Conkay.",
+    "evidence": "research assistant refers to the student who serves for research where the abbreviation is RA; full names = f_name, l_name;",
+    "sql": "SELECT T3.f_name, T3.l_name, T2.capability, T3.gpa FROM prof AS T1 INNER JOIN RA AS T2 ON T1.prof_id = T2.prof_id INNER JOIN student AS T3 ON T2.student_id = T3.student_id WHERE T1.first_name = 'Merwyn' AND T1.last_name = 'Conkay'"
+  },
+  {
+    "question": "How many of the professors are female?",
+    "evidence": "female refers to gender = 'Female';",
+    "sql": "SELECT COUNT(prof_id) FROM prof WHERE gender = 'Female'"
+  },
+  {
+    "question": "What is the credit of the course named \"Computer Vision\"?",
+    "evidence": "",
+    "sql": "SELECT credit FROM course WHERE name = 'Computer Vision'"
+  },
+  {
+    "question": "Among the students with high salary, what is total number of students with a GPA higher than 3?",
+    "evidence": "high salary refers to salary = 'high'; GPA higher than 3 refers to gpa > 3;",
+    "sql": "SELECT COUNT(T1.student_id) FROM RA AS T1 INNER JOIN student AS T2 ON T1.student_id = T2.student_id WHERE T1.salary = 'high' AND T2.gpa > 3"
+  },
+  {
+    "question": "Calculate the average satisfaction of the good students with their courses.",
+    "evidence": "average satisfaction = DIVIDE(SUM(sat), COUNT(course_id)); satisfaction refers to sat; good student refers to grade = 'B';",
+    "sql": "SELECT CAST(SUM(sat) AS REAL) / COUNT(course_id) FROM registration WHERE grade = 'B'"
+  },
+  {
+    "question": "What percentage of students are highly satisfied with the Intro to Database 2 course?",
+    "evidence": "percentage = MULTIPLY(DIVIDE(COUNT(MAX(sat)), (COUNT(student_id))), 1.0); highly satisfied refers to MAX(sat);",
+    "sql": "SELECT CAST(( SELECT COUNT(*) FROM course WHERE name = 'Intro to Database 2' AND course_id IN ( SELECT course_id FROM registration WHERE sat = ( SELECT MAX(sat) FROM registration ) ) ) AS REAL) * 100  / COUNT(T1.student_id) FROM registration AS T1 INNER JOIN course AS T2 ON T1.course_id = T2.course_id WHERE T2.name = 'Intro to Database 2'"
+  },
+  {
+    "question": "List the student's first and last name that got a C in the course named \"Applied Deep Learning\".",
+    "evidence": "student's first name refers to f_name; student's last name refers to l_name; got a C refers to grade = 'C';",
+    "sql": "SELECT T1.f_name, T1.l_name FROM student AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id INNER JOIN course AS T3 ON T2.course_id = T3.course_id WHERE T3.name = 'Applied Deep Learning ' AND T2.grade = 'C'"
+  },
+  {
+    "question": "What is the percentage of students who get a \"B\" in the course \"Computer Network\"?",
+    "evidence": "DIVIDE(COUNT(student_id(grade = 'B' and name = 'Computer Network')), COUNT(student_id where name = ' Computer Network')) as percentage;",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.grade = 'B' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.student_id) FROM registration AS T1 INNER JOIN course AS T2 ON T1.course_id = T2.course_id WHERE T2.name = 'Computer Network'"
+  },
+  {
+    "question": "Provide the full names and emails of unpaid research assistants.",
+    "evidence": "full names = f_name, l_name; research assistant refers to the student who serves for research where the abbreviation is RA; unpaid research assistant refers to salary = 'free';",
+    "sql": "SELECT T2.f_name, T2.l_name, T2.email FROM RA AS T1 INNER JOIN student AS T2 ON T1.student_id = T2.student_id WHERE T1.salary = 'free'"
+  },
+  {
+    "question": "Among students registered for the most difficult course, list the students' full names who got grade A.",
+    "evidence": "difficulty refers to diff; most difficult course refers to MAX(diff); student's full names = f_name, l_name;",
+    "sql": "SELECT T1.f_name, T1.l_name FROM student AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id INNER JOIN course AS T3 ON T2.course_id = T3.course_id WHERE T2.grade = 'A' ORDER BY T3.diff DESC LIMIT 1"
+  },
+  {
+    "question": "What is the difficulty of the course in which a student with level of intellengence of 5 got an A grade?",
+    "evidence": "difficulty of the course refers to diff;",
+    "sql": "SELECT T3.diff FROM student AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id INNER JOIN course AS T3 ON T2.course_id = T3.course_id WHERE T2.grade = 'A' AND T1.intelligence = 5"
+  },
+  {
+    "question": "Of courses with 3 credit, how many students have GPA of 3.2?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T1.student_id) FROM student AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id INNER JOIN course AS T3 ON T2.course_id = T3.course_id WHERE T3.credit = 3 AND T1.gpa = 3.2"
+  },
+  {
+    "question": "Give the full name and capability of students who failed in any courses.",
+    "evidence": "full name of students = f_name, l_name; failed refers to grade IS NULL;",
+    "sql": "SELECT T2.f_name, T2.l_name, T1.capability FROM RA AS T1 INNER JOIN student AS T2 ON T2.student_id = T1.student_id INNER JOIN registration AS T3 ON T2.student_id = T3.student_id WHERE T3.grade IS NULL OR T3.grade = ''"
+  },
+  {
+    "question": "How many research assistants does Sauveur Skyme have?",
+    "evidence": "research assistant refers to the student who serves for research where the abbreviation is RA;",
+    "sql": "SELECT COUNT(T1.student_id) FROM RA AS T1 INNER JOIN prof AS T2 ON T1.prof_id = T2.prof_id WHERE T2.first_name = 'Sauveur' AND T2.last_name = 'Skyme'"
+  },
+  {
+    "question": "Who were the students who failed the course \"Applied Deep Learning\"? Give the full name.",
+    "evidence": "If grade is null or empty, it means that this student fails to pass the course in which grade = NULL;",
+    "sql": "SELECT T1.f_name, T1.l_name FROM student AS T1 INNER JOIN registration AS T2 ON T1.student_id = T2.student_id INNER JOIN course AS T3 ON T2.course_id = T3.course_id WHERE T3.name = 'Applied Deep Learning ' AND T2.grade IS NULL"
+  },
+  {
+    "question": "Among students with low salary, how many of them have a gpa of 3.5?",
+    "evidence": "low salary refers to salary = 'low';",
+    "sql": "SELECT COUNT(T1.student_id) FROM RA AS T1 INNER JOIN student AS T2 ON T1.student_id = T2.student_id WHERE T2.gpa = 3.5 AND T1.salary = 'low'"
+  }
+]

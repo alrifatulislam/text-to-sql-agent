@@ -1,0 +1,202 @@
+[
+  {
+    "question": "List all podcast with its itunes url for all title containing the word 'Dream'.",
+    "evidence": "containing the word 'Dream' refers to title LIKE '%Dream%'",
+    "sql": "SELECT itunes_url FROM podcasts WHERE title LIKE '%Dream%' GROUP BY itunes_url"
+  },
+  {
+    "question": "Name all the categories for podcast titled 'I Heart My Life Show'.",
+    "evidence": "'I Hearty My Life Show' is the title of podcast",
+    "sql": "SELECT T1.category FROM categories AS T1 INNER JOIN podcasts AS T2 ON T2.podcast_id = T1.podcast_id WHERE T2.title = 'I Heart My Life Show'"
+  },
+  {
+    "question": "Which category does the podcast titled 'SciFi Tech Talk' belong to?",
+    "evidence": "podcast titled 'SciFi Tech Talk' refers to title = 'SciFi Tech Talk'",
+    "sql": "SELECT T1.category FROM categories AS T1 INNER JOIN podcasts AS T2 ON T2.podcast_id = T1.podcast_id WHERE T2.title = 'SciFi Tech Talk'"
+  },
+  {
+    "question": "Of the arts-books and arts-design categories, which one has more podcasts and what is the numerical difference between them?",
+    "evidence": "arts-books' and 'arts-design' are category; numerical difference = Subtract(Count(podcast_id(category = 'arts-books')), Count(podcast_id(category = 'arts-design'))); one has much more podcast refers to Max(Count(podcast_id))",
+    "sql": "SELECT ( SELECT category FROM categories WHERE category = 'arts-books' OR category = 'arts-design' GROUP BY category ORDER BY COUNT(podcast_id) DESC LIMIT 1 ) \"has more podcasts\" , ( SELECT SUM(CASE WHEN category = 'arts-books' THEN 1 ELSE 0 END) - SUM(CASE WHEN category = 'arts-design' THEN 1 ELSE 0 END) FROM categories ) \"differenct BETWEEN arts-books and arts-design\""
+  },
+  {
+    "question": "What is the least common category?",
+    "evidence": "least common category refers to Min(Count(category))",
+    "sql": "SELECT category FROM categories GROUP BY category ORDER BY COUNT(podcast_id) ASC LIMIT 1"
+  },
+  {
+    "question": "List all the cagetories for all the podcasts with \"jessica\" in the title.",
+    "evidence": "podcast with 'jessica' in title refers to title like '%jessica%'",
+    "sql": "SELECT category FROM categories WHERE podcast_id IN ( SELECT podcast_id FROM podcasts WHERE title LIKE '%jessica%' )"
+  },
+  {
+    "question": "What is the category for the \"Moist Boys\" podcast?",
+    "evidence": "\"Moist Boys\" refers to title of podcast",
+    "sql": "SELECT category FROM categories WHERE podcast_id IN ( SELECT podcast_id FROM podcasts WHERE title = 'Moist Boys' )"
+  },
+  {
+    "question": "Which category is the podcast \"Scaling Global\" under?",
+    "evidence": "\"Scaling Global\" is the title of podcast",
+    "sql": "SELECT category FROM categories WHERE podcast_id IN ( SELECT podcast_id FROM podcasts WHERE title = 'Scaling Global' )"
+  },
+  {
+    "question": "What is the category and itune url of the title \"Scaling Global\"?",
+    "evidence": "",
+    "sql": "SELECT T1.category, T2.itunes_url FROM categories AS T1 INNER JOIN podcasts AS T2 ON T2.podcast_id = T1.podcast_id WHERE T2.title = 'Scaling Global'"
+  },
+  {
+    "question": "What is the review with the title \"Hosts bring the show down\" for?",
+    "evidence": "\"Hosts bring the show down\" refers to title of review",
+    "sql": "SELECT title FROM podcasts WHERE podcast_id = ( SELECT podcast_id FROM reviews WHERE title = 'Hosts bring the show down' )"
+  },
+  {
+    "question": "Which \"music\" podcast has the longest title?",
+    "evidence": "music podcasts refers to category = 'music'; longest title refers to title = Max(length(title))",
+    "sql": "SELECT T2.title FROM categories AS T1 INNER JOIN podcasts AS T2 ON T2.podcast_id = T1.podcast_id WHERE T1.category = 'music' ORDER BY LENGTH(T2.title) DESC LIMIT 1"
+  },
+  {
+    "question": "List the urls for all the \"fiction-science-fiction\" podcasts.",
+    "evidence": "fiction-science-fiction podcasts refers to category = 'fiction-science-fiction'; urls refers to itunes_url",
+    "sql": "SELECT itunes_url FROM podcasts WHERE podcast_id IN ( SELECT podcast_id FROM categories WHERE category = 'fiction-science-fiction' )"
+  },
+  {
+    "question": "How many podcasts are there in the category which has the most podcasts?",
+    "evidence": "category which has the most podcast refers to the category with Max(count(podcast_id))",
+    "sql": "SELECT COUNT(podcast_id) FROM categories WHERE category = ( SELECT category FROM categories GROUP BY category ORDER BY COUNT(podcast_id) DESC LIMIT 1 )"
+  },
+  {
+    "question": "How many total reviews runned at in June 2022 were added to the podcasts?",
+    "evidence": "run at in June 2022 refers to run_at BETWEEN '2022-06-01 00:00:00' and '2022-06-30 23:59:59'; reviews refers to review_added",
+    "sql": "SELECT SUM(reviews_added) FROM runs WHERE run_at LIKE '2022-06-%'"
+  },
+  {
+    "question": "Indicates the title of all podcasts in the fiction category.",
+    "evidence": "",
+    "sql": "SELECT T2.title FROM categories AS T1 INNER JOIN podcasts AS T2 ON T2.podcast_id = T1.podcast_id WHERE T1.category = 'fiction'"
+  },
+  {
+    "question": "List all the podcast title and its itunes url under the 'society-culture' category.",
+    "evidence": "",
+    "sql": "SELECT T2.title, T2.itunes_url FROM categories AS T1 INNER JOIN podcasts AS T2 ON T2.podcast_id = T1.podcast_id WHERE T1.category = 'society-culture'"
+  },
+  {
+    "question": "List the authors who created review for podcast titled 'Pop Rocket' in 2016 with rating less than 5.",
+    "evidence": "Pop Rocket' is the title of podcast; in 2016 refers to created_at like'2016%'; rating less than 5 refers to rating < 5; author refers to author_id",
+    "sql": "SELECT T2.author_id FROM podcasts AS T1 INNER JOIN reviews AS T2 ON T2.podcast_id = T1.podcast_id WHERE T1.title = 'Pop Rocket' AND T2.created_at LIKE '2016-%' AND T2.rating < 5"
+  },
+  {
+    "question": "Find the author, rating and review creation date of review for podcast title 'In The Thick'.",
+    "evidence": "\"In The Thick\" is the title of podcast; author refers to author_id; creation date refers to created_at",
+    "sql": "SELECT T2.author_id, T2.rating, T2.created_at FROM podcasts AS T1 INNER JOIN reviews AS T2 ON T2.podcast_id = T1.podcast_id WHERE T1.title = 'In The Thick' GROUP BY T2.author_id, T2.rating, T2.created_at"
+  },
+  {
+    "question": "Which podcast was reviewed the latest? State the date of creation, podcast tile and rating.",
+    "evidence": "latest refers to Max(created_at); date of creation refers to created_at",
+    "sql": "SELECT T1.podcast_id, T2.created_at, T2.title, T2.rating FROM podcasts AS T1 INNER JOIN reviews AS T2 ON T2.podcast_id = T1.podcast_id ORDER BY T2.created_at DESC LIMIT 1"
+  },
+  {
+    "question": "Write all the review content belonging to StormCast: The Official Warhammer Age of Sigmar Podcast.",
+    "evidence": "review content refers to content; 'StormCast: The Official Warhammer Age of Sigmar Podcast' is the title of podcast;",
+    "sql": "SELECT content FROM reviews WHERE podcast_id = ( SELECT podcast_id FROM podcasts WHERE title = 'StormCast: The Official Warhammer Age of Sigmar Podcast' )"
+  },
+  {
+    "question": "Write all the review titles and the contents belonging to the podcast 'More Stupider: A 90-Day Fiance Podcast' with a review rating of 1.",
+    "evidence": "podcast 'More Stupider: A 90-Day Fiance Podcast'\u00a0 refers to title = 'More Stupider: A 90-Day Fiance Podcast'; rating of 1 refers to rating = 1",
+    "sql": "SELECT title, content FROM reviews WHERE podcast_id = ( SELECT podcast_id FROM podcasts WHERE title = 'More Stupider: A 90-Day Fiance Podcast' ) AND rating = 1"
+  },
+  {
+    "question": "How many reviews does 'LifeAfter/The Message' have which were rated below 3?",
+    "evidence": "LifeAfter/The Message' is the title of podcast; rated below 3 refers to rating < 3",
+    "sql": "SELECT COUNT(T2.rating) FROM podcasts AS T1 INNER JOIN reviews AS T2 ON T2.podcast_id = T1.podcast_id WHERE T1.title = 'LifeAfter/The Message' AND T2.rating <= 3"
+  },
+  {
+    "question": "How many podcast reviews with a rating of 3 were created during the first quarter of 2015?",
+    "evidence": "rating of 3 refers to rating = 3; created during the first quarter of 2015 refers to created_at BETWEEN'2015-01-01T00:00:00-07:00' and '2015-03-31T23:59:59-07:00'",
+    "sql": "SELECT COUNT(podcast_id) FROM reviews WHERE rating = 3 AND created_at BETWEEN '2015-01-01T00:00:00-07:00' AND '2015-03-31T23:59:59-07:00'"
+  },
+  {
+    "question": "What is the average rating of all the podcasts with reviews created in 2019?",
+    "evidence": "created in 2019 refers to created_at BETWEEN '2019-01-01T00:00:00' and '2019-12-31T23:59:59'; average rating\u00a0 = Divide (Sum(rating), Count(podcast_id))",
+    "sql": "SELECT AVG(rating) FROM reviews WHERE created_at BETWEEN '2019-01-01T00:00:00-07:00' AND '2019-12-31T23:59:59-07:00'"
+  },
+  {
+    "question": "What is the rating and category of the podcast entitled Sitcomadon?",
+    "evidence": "entitled refers to title; 'Sitcomadon' is the title of podcast",
+    "sql": "SELECT DISTINCT T3.rating, T1.category FROM categories AS T1 INNER JOIN podcasts AS T2 ON T2.podcast_id = T1.podcast_id INNER JOIN reviews AS T3 ON T3.podcast_id = T2.podcast_id WHERE T2.title = 'Sitcomadon'"
+  },
+  {
+    "question": "Indicate the id of the reviewer whose itunes id is 1516665400.",
+    "evidence": "\"151665400\" is itunes_id; id of reviewer refers to author_id",
+    "sql": "SELECT T2.author_id FROM podcasts AS T1 INNER JOIN reviews AS T2 ON T2.podcast_id = T1.podcast_id WHERE T1.itunes_id = 1516665400"
+  },
+  {
+    "question": "What are the titles of the podcasts whose reviews were created between 2018-08-22T11:53:16-07:00 and 2018-11-20T11:14:20-07:00?",
+    "evidence": "created between 2018-08-22T11:53:16-07:00 and 2018-11-20T11:14:20-07:00 refers to created at BETWEEN '2018-08-22T11:53:16-07:00' and '2018-11-20T11:14:20-07:00'",
+    "sql": "SELECT DISTINCT T1.title FROM podcasts AS T1 INNER JOIN reviews AS T2 ON T2.podcast_id = T1.podcast_id WHERE T2.created_at BETWEEN '2018-08-22T11:53:16-07:00' AND '2018-11-20T11:14:20-07:00'"
+  },
+  {
+    "question": "To which categories do the podcasts of the reviewer whose id is EFB34EAC8E9397C belong?",
+    "evidence": "reviewer whose id is EFB34EAC8E9397C refers to author_id = 'EFB34EAC8E9397C'",
+    "sql": "SELECT DISTINCT T1.category FROM categories AS T1 INNER JOIN reviews AS T2 ON T2.podcast_id = T1.podcast_id WHERE T2.author_id = 'EFB34EAC8E9397C'"
+  },
+  {
+    "question": "Indicate the slug and the itunes url of the podcast whose review content was written Can't stop listening.",
+    "evidence": "review content was written Can't stop listening refers to content = 'Can't stop listening'",
+    "sql": "SELECT slug, itunes_url FROM podcasts WHERE podcast_id IN ( SELECT podcast_id FROM reviews WHERE content = 'Can''t stop listening' )"
+  },
+  {
+    "question": "What dates were the Don't Lie To Your Life Coach podcast reviews created?",
+    "evidence": "\"Don't Lie To Your Life Coach\" refers to title of podcast; date refers to created_at",
+    "sql": "SELECT created_at FROM reviews WHERE podcast_id = ( SELECT podcast_id FROM podcasts WHERE title = 'Don''t Lie To Your Life Coach' )"
+  },
+  {
+    "question": "In how many categories were podcast reviews created in the last six months of 2016? List them.",
+    "evidence": "created in last six months of 2016 refers to created_at BETWEEN '2016-07-01T00:00:00-07:00' and '2016-12-31T23:59:59-07:00'",
+    "sql": "SELECT COUNT(DISTINCT T1.category) FROM categories AS T1 INNER JOIN reviews AS T2 ON T2.podcast_id = T1.podcast_id WHERE T2.created_at BETWEEN '2016-07-01T00:00:00-07:00' AND '2016-12-31T23:59:59-07:00'"
+  },
+  {
+    "question": "Provide the names of podcasts in the art category in 2018.",
+    "evidence": "art category refers to category = 'arts'; in 2018 refers to created_at like '2018%'; name of podcast refers to title",
+    "sql": "SELECT DISTINCT T2.title FROM categories AS T1 INNER JOIN reviews AS T2 ON T2.podcast_id = T1.podcast_id WHERE T1.category = 'arts' AND T2.created_at LIKE '2018-%'"
+  },
+  {
+    "question": "List all the podcasts reviewed by a reviewer who has a review titled \"Inspired & On Fire!\".",
+    "evidence": "\"Inspired & On Fire\" refers to title of review",
+    "sql": "SELECT T1.title FROM podcasts AS T1 INNER JOIN reviews AS T2 ON T2.podcast_id = T1.podcast_id WHERE T2.title = 'Inspired & On Fire!'"
+  },
+  {
+    "question": "What are the titles and categories of all the podcasts with a review that has \"Absolutely fantastic\" in it?",
+    "evidence": "review refers to content; 'Absolutely fantastic' in it refers to content like '%Absolutely fantastic%'",
+    "sql": "SELECT T2.title, T1.category FROM categories AS T1 INNER JOIN podcasts AS T2 ON T2.podcast_id = T1.podcast_id INNER JOIN reviews AS T3 ON T3.podcast_id = T2.podcast_id WHERE T3.content LIKE '%Absolutely fantastic%'"
+  },
+  {
+    "question": "What is the content of the earliest review for the \"Stuff You Should Know\" podcast?",
+    "evidence": "\"Stuff You Should Know\" is the title of podcast; earliest refers to Min(created_at)",
+    "sql": "SELECT T2.content FROM podcasts AS T1 INNER JOIN reviews AS T2 ON T2.podcast_id = T1.podcast_id WHERE T1.title = 'Stuff You Should Know' ORDER BY T2.created_at ASC LIMIT 1"
+  },
+  {
+    "question": "How many reviews does \"Planet Money\" have?",
+    "evidence": "\"Planet Money\" is the title of podcast",
+    "sql": "SELECT COUNT(T2.podcast_id) FROM podcasts AS T1 INNER JOIN reviews AS T2 ON T2.podcast_id = T1.podcast_id WHERE T1.title = 'Planet Money'"
+  },
+  {
+    "question": "What is the content of the review under the title \"really interesting!\" and is created on 2018-04-24 at 12:05:16?",
+    "evidence": "\"really interesting\" is the title of review;\u00a0 created on 2018-04-24 at 12:05:16 refers to created_at = '2018-04-24T12:05:16-07:00'",
+    "sql": "SELECT content FROM reviews WHERE title = 'really interesting!' AND created_at = '2018-04-24T12:05:16-07:00'"
+  },
+  {
+    "question": "Among the reviews for the podcast \"Please Excuse My Dead Aunt Sally\", how many of them are made in the year 2019?",
+    "evidence": "\"Please Excuse My Dead Aunt Sally\" is the title of podcast; made in the year 2019 refers to created_at like '2019%'",
+    "sql": "SELECT COUNT(T2.created_at) FROM podcasts AS T1 INNER JOIN reviews AS T2 ON T2.podcast_id = T1.podcast_id WHERE T1.title = 'Please Excuse My Dead Aunt Sally' AND T2.created_at LIKE '2019-%'"
+  },
+  {
+    "question": "How many ratings of 5 have been given to the podcast \"Please Excuse My Dead Aunt Sally\"?",
+    "evidence": "rating of 5 refers to rating = 5; 'Please Excuse My Dead Aunt Sally' is the title of podcast",
+    "sql": "SELECT COUNT(T2.rating) FROM podcasts AS T1 INNER JOIN reviews AS T2 ON T2.podcast_id = T1.podcast_id WHERE T1.title = 'Please Excuse My Dead Aunt Sally' AND T2.rating = 5"
+  },
+  {
+    "question": "What is the average rating of the podcast \"Please Excuse My Dead Aunt Sally\"?",
+    "evidence": "\"Please Excuse My Dead Aunty Sally\" is the title of podcast; Average rating = Divide (Sum(rating), Count(rating))",
+    "sql": "SELECT AVG(T2.rating) FROM podcasts AS T1 INNER JOIN reviews AS T2 ON T2.podcast_id = T1.podcast_id WHERE T1.title = 'Please Excuse My Dead Aunt Sally'"
+  }
+]

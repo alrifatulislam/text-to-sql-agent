@@ -1,0 +1,592 @@
+[
+  {
+    "question": "What is the device id of the oldest user?",
+    "evidence": "oldest user refers to MAX(age);",
+    "sql": "SELECT device_id FROM gender_age WHERE age = ( SELECT MAX(age) FROM gender_age )"
+  },
+  {
+    "question": "What is the gender of the youngest user?",
+    "evidence": "youngest user refers to MIN(age);",
+    "sql": "SELECT gender FROM gender_age WHERE age = ( SELECT MIN(age) FROM gender_age )"
+  },
+  {
+    "question": "What is the model of the oldest user's device?",
+    "evidence": "model of the device refers to device_model; oldest user refers to MAX(age);",
+    "sql": "SELECT T1.device_model FROM phone_brand_device_model2 AS T1 INNER JOIN gender_age AS T2 ON T2.device_id = T1.device_id ORDER BY T2.age DESC LIMIT 1"
+  },
+  {
+    "question": "How many users are there in the Home Decoration category?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T1.app_id) FROM app_labels AS T1 INNER JOIN label_categories AS T2 ON T2.label_id = T1.label_id WHERE T2.category = 'Home Decoration'"
+  },
+  {
+    "question": "How many female users use ZenFone 5 devices?",
+    "evidence": "female refers to gender = 'F'; ZenFone 5 refers to device_model = 'ZenFone 5';",
+    "sql": "SELECT COUNT(T1.gender) FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T2.device_id = T1.device_id WHERE T1.gender = 'F' AND T2.device_model = 'ZenFone 5'"
+  },
+  {
+    "question": "What are the categories of the top 2 oldest events?",
+    "evidence": "oldest event refers to MIN(timestamp);",
+    "sql": "SELECT T4.category FROM events_relevant AS T1 INNER JOIN app_events_relevant AS T2 ON T1.event_id = T2.event_id INNER JOIN app_labels AS T3 ON T3.app_id = T2.app_id INNER JOIN label_categories AS T4 ON T3.label_id = T4.label_id ORDER BY T1.timestamp LIMIT 2"
+  },
+  {
+    "question": "How many users belong to the MOBA category?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T2.app_id) FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T2.label_id = T1.label_id WHERE T1.category = 'MOBA'"
+  },
+  {
+    "question": "Describe the device user gender and age of the event ID of 15251.",
+    "evidence": "",
+    "sql": "SELECT T1.gender, T1.age FROM gender_age AS T1 INNER JOIN events AS T2 ON T2.device_id = T1.device_id WHERE T2.event_id = 15251"
+  },
+  {
+    "question": "How many events did the 88-years-old male users participate on 4th May,2016?",
+    "evidence": "88-years-old refers to age = 88; male refers to gender = 'M'; on 4th May, 2016 refers to timestamp LIKE '2016-05-04%';",
+    "sql": "SELECT COUNT(T2.event_id) FROM gender_age AS T1 INNER JOIN events AS T2 ON T2.device_id = T1.device_id WHERE T1.gender = 'M' AND SUBSTR(`timestamp`, 1, 10) = '2016-05-04' AND T1.age = 88"
+  },
+  {
+    "question": "Describe the ages, genders and numbers of events participated by the users at coordinates of (-102,38).",
+    "evidence": "coordinates of (-102,38) refers to longitude = -102, latitude = 38;",
+    "sql": "SELECT DISTINCT T1.age, T1.gender, COUNT(T2.event_id) FROM gender_age AS T1 INNER JOIN `events` AS T2 ON T2.device_id = T1.device_id WHERE T2.longitude = -102 AND T2.latitude = 38 GROUP BY T1.age, T1.gender, T2.longitude, T2.latitude"
+  },
+  {
+    "question": "Provide the phone brands and models of the users who were at the coordinates of (80,44).",
+    "evidence": "models refers to device_model; coordinates of (80,44) refers to longitude = 80 AND latitude = 44;",
+    "sql": "SELECT DISTINCT T1.phone_brand, T1.device_model FROM phone_brand_device_model2 AS T1 INNER JOIN events AS T2 ON T2.device_id = T1.device_id WHERE T2.longitude = 80 AND T2.latitude = 44"
+  },
+  {
+    "question": "List the included categories in the event ID of 155.",
+    "evidence": "",
+    "sql": "SELECT DISTINCT T1.category FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T2.label_id = T1.label_id INNER JOIN app_events AS T3 ON T3.app_id = T2.app_id WHERE T3.event_id = 155"
+  },
+  {
+    "question": "Please list the ages of all the users who use a Galaxy Note 2.",
+    "evidence": "Galaxy Note 2 refers to device_model = 'Galaxy Note 2';",
+    "sql": "SELECT T2.age FROM phone_brand_device_model2 AS T1 INNER JOIN gender_age AS T2 ON T2.device_id = T1.device_id WHERE T1.device_model = 'Galaxy Note 2'"
+  },
+  {
+    "question": "What is the device model of the device used by the oldest user?",
+    "evidence": "oldest user refers to MAX(age);",
+    "sql": "SELECT device_model FROM phone_brand_device_model2 WHERE device_id IN ( SELECT device_id FROM gender_age WHERE age = ( SELECT MAX(age) FROM gender_age ) )"
+  },
+  {
+    "question": "Please list the categories of the app users who are not active when event no.2 happened.",
+    "evidence": "not active refers to is_active = 0; event no. refers to event_id; event_id = 2;",
+    "sql": "SELECT DISTINCT T1.category FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T1.label_id = T2.label_id INNER JOIN app_events AS T3 ON T2.app_id = T3.app_id WHERE T3.event_id = 2 AND T3.is_active = 0"
+  },
+  {
+    "question": "Among all the times event no.2 happened when the app user was not active, when was the earliest time this situation happened?",
+    "evidence": "event no. refers to event_id; event_id = 2; not active refers to is_active = 0; earliest time refers to MIN(timestamp);",
+    "sql": "SELECT T2.timestamp FROM app_events AS T1 INNER JOIN events AS T2 ON T2.event_id = T1.event_id WHERE T1.is_active = 0 AND T2.event_id = 2 ORDER BY T2.timestamp LIMIT 1"
+  },
+  {
+    "question": "Please list the IDs of the events happened on all the vivo devices.",
+    "evidence": "IDs of the events refers to event_id; vivo devices refers to phone_brand = 'vivo';",
+    "sql": "SELECT T2.event_id FROM phone_brand_device_model2 AS T1 INNER JOIN events AS T2 ON T2.device_id = T1.device_id WHERE T1.phone_brand = 'vivo'"
+  },
+  {
+    "question": "Among the users who uses a vivo device, how many of them are female and under 30?",
+    "evidence": "vivo device refers to phone_brand = 'vivo'; female refers to gender = 'F'; under 30 refers to age < 30;",
+    "sql": "SELECT COUNT(T1.device_id) FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T1.gender = 'F' AND T2.phone_brand = 'vivo' AND T1.age < 30"
+  },
+  {
+    "question": "What is the age of the youngest female user of the app?",
+    "evidence": "youngest user refers to MIN(age); female refers to gender = 'F';",
+    "sql": "SELECT MIN(age) FROM gender_age WHERE gender = 'F'"
+  },
+  {
+    "question": "How many models does the VIVO phone brand released?",
+    "evidence": "models refers to device_model;",
+    "sql": "SELECT COUNT(device_id) FROM phone_brand_device_model2 WHERE phone_brand = 'vivo'"
+  },
+  {
+    "question": "List at least 15 phone models released under the OPPO brand.",
+    "evidence": "phone models refers to device_model; OPPO brand refers to phone_brand = 'OPPO';",
+    "sql": "SELECT device_model FROM phone_brand_device_model2 WHERE phone_brand = 'OPPO' LIMIT 15"
+  },
+  {
+    "question": "Provide the total number of the male users that use OPPO as their phone brand.",
+    "evidence": "male refers to gender = 'Male';",
+    "sql": "SELECT COUNT(T1.device_id) FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T2.phone_brand = 'OPPO' AND T1.gender = 'M'"
+  },
+  {
+    "question": "How many male users use the Galaxy Ace Plus model?",
+    "evidence": "male refers to gender = 'M'; Galaxy Ace Plus refers to device_model = 'Galaxy Ace Plus';",
+    "sql": "SELECT COUNT(T1.device_id) FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T2.device_model = 'Galaxy Ace Plus' AND T1.gender = 'M'"
+  },
+  {
+    "question": "List at least 5 device models that are commonly used by female users.",
+    "evidence": "device models that are commonly used refers to MAX(COUNT(device_model)); female refers to gender = 'F';",
+    "sql": "SELECT T.device_model FROM ( SELECT T2.device_model, COUNT(T2.device_model) AS num FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T1.gender = 'F' GROUP BY T2.device_model ) AS T ORDER BY T.num DESC LIMIT 5"
+  },
+  {
+    "question": "Give the number of \"game-Fishing\" apps.",
+    "evidence": "game-Fishing refers to category = 'game-Fishing';",
+    "sql": "SELECT COUNT(T2.app_id) FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T1.label_id = T2.label_id WHERE T1.category = 'game-Fishing'"
+  },
+  {
+    "question": "Give the number of female users of \"E\u6d3e\" brand devices.",
+    "evidence": "female refers to gender = 'F'; E\u6d3e brand refers to phone_brand = 'E\u6d3e';",
+    "sql": "SELECT COUNT(T2.device_id) FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T1.gender = 'F' AND T2.phone_brand = 'E\u6d3e'"
+  },
+  {
+    "question": "What is the ID of the device used by the youngest user?",
+    "evidence": "ID of the device refers to device_id; youngest user refers to MIN(age);",
+    "sql": "SELECT device_id FROM gender_age WHERE age = ( SELECT MIN(age) FROM gender_age )"
+  },
+  {
+    "question": "Please list the app IDs of all the users in the Securities category.",
+    "evidence": "",
+    "sql": "SELECT T2.app_id FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T1.label_id = T2.label_id WHERE T1.category = 'Securities'"
+  },
+  {
+    "question": "Among the app users who were not active when event no.2 happened, how many of them belong to the category Property Industry 1.0?",
+    "evidence": "not active refers to is_active = 0; event no. refers to event_id; event_id = 2;",
+    "sql": "SELECT COUNT(T2.app_id) FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T1.label_id = T2.label_id INNER JOIN app_events AS T3 ON T2.app_id = T3.app_id WHERE T3.is_active = 0 AND T1.category = 'Property Industry 1.0' AND T3.event_id = 2"
+  },
+  {
+    "question": "How many categories in total do the app users who were not active when event no.2 happened belong to?",
+    "evidence": "not active refers to is_active = 0; event no. refers to event_id; event_id = 2;",
+    "sql": "SELECT COUNT(*) FROM ( SELECT COUNT(DISTINCT T1.category) AS result FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T1.label_id = T2.label_id INNER JOIN app_events AS T3 ON T2.app_id = T3.app_id WHERE T3.event_id = 2 AND T3.is_active = 0 GROUP BY T1.category ) T"
+  },
+  {
+    "question": "List down the app IDs under the category of game-Rowing .",
+    "evidence": "",
+    "sql": "SELECT T2.app_id FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T1.label_id = T2.label_id WHERE T1.category = 'game-Rowing'"
+  },
+  {
+    "question": "Which phone brand and model was used for event ID \"6701\"?",
+    "evidence": "model refers to device_model;",
+    "sql": "SELECT T2.phone_brand, T2.device_model FROM events AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T1.event_id = 6701"
+  },
+  {
+    "question": "How many users who are under 30 years old use device model of Galaxy Note 2?",
+    "evidence": "under 30 refers to age < 30;",
+    "sql": "SELECT COUNT(T1.device_id) FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T2.device_model = 'Galaxy Note 2' AND T1.age < 30"
+  },
+  {
+    "question": "How many female users use device model of MI 3?",
+    "evidence": "female refers to gender = 'F';",
+    "sql": "SELECT COUNT(T1.device_id) FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T1.gender = 'F' AND T2.device_model = 'MI 3'"
+  },
+  {
+    "question": "Among the users who are above 20, how many users use device model of ELIFE E7 Mini?",
+    "evidence": "above 20 refers to age > 20;",
+    "sql": "SELECT COUNT(T1.device_id) FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T2.device_model = 'ELIFE E7 Mini' AND T1.age > 20"
+  },
+  {
+    "question": "Give the number of male users who use phone branded HTC.",
+    "evidence": "male refers to gender = 'M';",
+    "sql": "SELECT COUNT(T1.device_id) FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T1.gender = 'M' AND T2.phone_brand = 'HTC'"
+  },
+  {
+    "question": "How many users who are between 20 and 60 use phone brand of TCL?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T1.device_id) FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T1.age BETWEEN 20 AND 60 AND T2.phone_brand = 'TCL'"
+  },
+  {
+    "question": "How many women have apps from the game-Finding fault category installed on their device?",
+    "evidence": "women refers to gender = 'F'; installed refers to is_installed = 1;",
+    "sql": "SELECT COUNT(T1.device_id) FROM gender_age AS T1 INNER JOIN events_relevant AS T2 ON T1.device_id = T2.device_id INNER JOIN app_events_relevant AS T3 ON T2.event_id = T3.event_id WHERE T1.age < 23 AND T1.gender = 'F' AND T3.is_active = 0 AND T3.is_installed = 1"
+  },
+  {
+    "question": "Please list any three devices that are owned by female users.",
+    "evidence": "female refers to gender = 'F';",
+    "sql": "SELECT device_id FROM gender_age WHERE gender = 'F' LIMIT 3"
+  },
+  {
+    "question": "Which gender owned more of the Galaxy Note 2 device model?",
+    "evidence": "gender that owned more = SUBTRACT(IF(SUM(gender = 'M'), SUM(gender = 'F'),'M','F'));",
+    "sql": "SELECT IIF(SUM(IIF(T1.gender = 'M', 1, 0)) - SUM(IIF(T1.gender = 'F', 1, 0)) > 0, 'M', 'F') AS gender FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T2.device_model = 'Galaxy Note 2'"
+  },
+  {
+    "question": "How many of the apps belong in the \"Equity Fund\" category?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T1.app_id) FROM app_labels AS T1 INNER JOIN label_categories AS T2 ON T1.label_id = T2.label_id WHERE T2.category = 'Equity Fund'"
+  },
+  {
+    "question": "How many male users have a Galaxy Note 3?",
+    "evidence": "male refers to gender = 'M'; Galaxy Note 3 refers to device_model = 'Galaxy Note 3';",
+    "sql": "SELECT COUNT(T1.device_id) FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T2.device_model = 'Galaxy Note 3' AND T1.gender = 'M'"
+  },
+  {
+    "question": "Which brand is most common among people in their twenties?",
+    "evidence": "brand refers to phone_brand; brand that is most common refers to MAX(COUNT(phone_brand)); twenties refers to age BETWEEN 20 AND 30;",
+    "sql": "SELECT T.phone_brand FROM ( SELECT T2.phone_brand, COUNT(T2.phone_brand) AS num FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T1.age BETWEEN 20 AND 30 GROUP BY T2.phone_brand ) AS T ORDER BY T.num DESC LIMIT 1"
+  },
+  {
+    "question": "How many active users were there in the event id 2?",
+    "evidence": "active users refers to is_active = 1;",
+    "sql": "SELECT COUNT(is_active) FROM app_events WHERE event_id = 2 AND is_active = 1"
+  },
+  {
+    "question": "List the app users IDs and installed status for the event ID of 844.",
+    "evidence": "app user IDs refers to app_id; is_installed = 1 means the app status is installed; is_installed = 0 means the app status is not installed;",
+    "sql": "SELECT app_id , IIF(is_installed = 1, 'YES', 'NO') AS status FROM app_events WHERE event_id = 844"
+  },
+  {
+    "question": "How many events were there on 30th April, 2016?",
+    "evidence": "on 30th April, 2016 refers to `timestamp` LIKE '2016-04-30%';",
+    "sql": "SELECT COUNT(event_id) FROM events WHERE SUBSTR(`timestamp`, 1, 10) = '2016-04-30'"
+  },
+  {
+    "question": "How many app IDs were included under science fiction category?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T2.app_id) FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T2.label_id = T1.label_id WHERE T1.category = 'science fiction'"
+  },
+  {
+    "question": "How many device users are male?",
+    "evidence": "male refers to gender = 'M';",
+    "sql": "SELECT COUNT(device_id) FROM gender_age WHERE gender = 'M'"
+  },
+  {
+    "question": "Please list the location coordinates of all the devices with an inactive app user when event no.2 happened.",
+    "evidence": "location coordinates = longitude, latitude; inactive refers to is_active = 0; event no. refers to event_id; event_id = 2;",
+    "sql": "SELECT DISTINCT T2.longitude, T2.latitude FROM app_events AS T1 INNER JOIN events AS T2 ON T2.event_id = T1.event_id WHERE T2.event_id = 2 AND T1.is_active = 0"
+  },
+  {
+    "question": "How many events in total have happened on all the vivo devices in the year 2016?",
+    "evidence": "vivo devices refers to phone_brand = 'vivo'; in the year 2016 refers to year(timestamp) = 2016;",
+    "sql": "SELECT COUNT(T1.event_id) FROM events AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.event_id = T2.device_id WHERE STRFTIME('%Y', T1.timestamp) = '2016' AND T2.phone_brand = 'vivo'"
+  },
+  {
+    "question": "What is the category that the most app users belong to?",
+    "evidence": "most app users refers to MAX(COUNT(app_id));",
+    "sql": "SELECT T.category FROM ( SELECT T1.category, COUNT(T2.app_id) AS num FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T1.label_id = T2.label_id GROUP BY T1.label_id ) AS T ORDER BY T.num DESC LIMIT 1"
+  },
+  {
+    "question": "What is the average age of all the vivo device users?",
+    "evidence": "average age = AVG(age); vivo device refers to phone_brand = 'vivo';",
+    "sql": "SELECT AVG(age) FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T2.phone_brand = 'vivo'"
+  },
+  {
+    "question": "List at least 10 device models that male users over the age of 39 usually use.",
+    "evidence": "male refers to gender = 'M'; over the age of 39 refers to group = 'M39+';",
+    "sql": "SELECT T1.device_model FROM phone_brand_device_model2 AS T1 INNER JOIN gender_age AS T2 ON T1.device_id = T2.device_id WHERE T2.`group` = 'M39+' AND T2.gender = 'M' LIMIT 10"
+  },
+  {
+    "question": "How many users belong to \"game-Art Style\" category?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T1.app_id) FROM app_labels AS T1 INNER JOIN label_categories AS T2 ON T1.label_id = T2.label_id WHERE T2.category = 'game-Art Style'"
+  },
+  {
+    "question": "Provide the number of events that happened on 2016/5/6.",
+    "evidence": "on 2016/5/6 refers to timestamp = '2016/5/6 XX:XX:XX';",
+    "sql": "SELECT COUNT(event_id) FROM events WHERE SUBSTR(`timestamp`, 1, 10) = '2016-05-06'"
+  },
+  {
+    "question": "How many devices are of the brand vivo?",
+    "evidence": "brand vivo refers to phone_brand = 'vivo';",
+    "sql": "SELECT COUNT(device_id) FROM phone_brand_device_model2 WHERE phone_brand = 'vivo'"
+  },
+  {
+    "question": "Among the female users of the devices, how many of them are over 30?",
+    "evidence": "female refers to gender = 'F'; over 30 refers to age > 30;",
+    "sql": "SELECT COUNT(device_id) FROM gender_age WHERE age > 30 AND gender = 'F'"
+  },
+  {
+    "question": "Is the oldest device user male or female?",
+    "evidence": "MAX(Age) AND gender = 'M' means that the oldest device user is male; MAX(Age) AND gender = 'F' means that the oldest device user is female;",
+    "sql": "SELECT gender FROM gender_age WHERE age = ( SELECT MAX(age) FROM gender_age )"
+  },
+  {
+    "question": "What is the age of the youngest female device user?",
+    "evidence": "youngest refers to MIN(age); female refers to gender = 'F';",
+    "sql": "SELECT MIN(age) FROM gender_age WHERE gender = 'F'"
+  },
+  {
+    "question": "Please list all the models of the devices used by a female user.",
+    "evidence": "models of the devices refers to device_model; female refers to gender = 'F';",
+    "sql": "SELECT T1.device_model FROM phone_brand_device_model2 AS T1 INNER JOIN gender_age AS T2 ON T1.device_id = T2.device_id WHERE T2.gender = 'F'"
+  },
+  {
+    "question": "What is the device model used by the most female users over 30?",
+    "evidence": "female users refers to gender = 'F'; most female users refers to MAX(COUNT(gender = 'F')); over 30 refers to age > 30;",
+    "sql": "SELECT T.device_model FROM ( SELECT T2.device_model, COUNT(T2.device_model) AS num FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T1.age > 30 AND T1.gender = 'F' GROUP BY T2.device_model ) AS T ORDER BY T.num DESC LIMIT 1"
+  },
+  {
+    "question": "What are the top 3 categories with the most app users?",
+    "evidence": "most app users refers to MAX(COUNT(app_id));",
+    "sql": "SELECT T.category FROM ( SELECT T2.category, COUNT(T1.app_id) AS num FROM app_labels AS T1 INNER JOIN label_categories AS T2 ON T1.label_id = T2.label_id GROUP BY T2.category ) AS T ORDER BY T.num DESC LIMIT 3"
+  },
+  {
+    "question": "What is the ratio of male and female users of vivo X5pro model?",
+    "evidence": "ratio = DIVIDE(SUM(gender = 'M' WHERE device_model = 'X5Pro'), SUM(gender = 'F' WHERE device_model = 'X5Pro')); male refers to gender = 'M'; female refers to gender = 'F'; vivo X5pro model refers to phone_brand = 'vivo' AND device_model = 'X5Pro';",
+    "sql": "SELECT SUM(IIF(T1.gender = 'M', 1, 0)) / SUM(IIF(T1.gender = 'F', 1, 0)) AS per FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T2.phone_brand = 'vivo' AND T2.device_model = 'X5Pro'"
+  },
+  {
+    "question": "List out the time of the event id 12.",
+    "evidence": "time refers to timestamp;",
+    "sql": "SELECT timestamp FROM events WHERE event_id = 12"
+  },
+  {
+    "question": "How many labels belong to the game-card category?",
+    "evidence": "labels refers to label_id;",
+    "sql": "SELECT COUNT(label_id) FROM label_categories WHERE category = 'game-card'"
+  },
+  {
+    "question": "Among the male users, how many users use device model of Desire 820?",
+    "evidence": "male refers to gender = 'M';",
+    "sql": "SELECT COUNT(T1.device_id) FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T2.device_model = 'Desire 820' AND T1.gender = 'M'"
+  },
+  {
+    "question": "State the number of users who are under 50 and above 20 use device model of Galaxy Premier.",
+    "evidence": "under 50 and above 20 refers to age BTWEEEN 20 AND 50;",
+    "sql": "SELECT COUNT(T1.device_id) FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T1.age BETWEEN 20 AND 50 AND T2.device_model = 'Galaxy Premier'"
+  },
+  {
+    "question": "How many apps are labeled 7?",
+    "evidence": "labeled 7 refers to label_id = 7;",
+    "sql": "SELECT COUNT(app_id) FROM app_labels WHERE label_id = 7"
+  },
+  {
+    "question": "Identify by their id all the apps that belong to the game-stress reliever category.",
+    "evidence": "id refers to device_id;",
+    "sql": "SELECT T2.app_id FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T1.label_id = T2.label_id WHERE T1.category = 'game-stress reliever'"
+  },
+  {
+    "question": "How many men under the age of 23 have apps installed but are not active on their devices?",
+    "evidence": "men refers to gender = 'M'; under the age of 23 refers to age < 23; installed refers to is_installed = 1; not active refers to is_active = 0;",
+    "sql": "SELECT COUNT(T1.device_id) FROM gender_age AS T1 INNER JOIN events_relevant AS T2 ON T1.device_id = T2.device_id INNER JOIN app_events_relevant AS T3 ON T2.event_id = T3.event_id WHERE T1.gender = 'M' AND T3.is_active = 0 AND T1.age < 23"
+  },
+  {
+    "question": "How many users belong to the same behavior category as comics?",
+    "evidence": "behavior category refers to category; category = 'comics';",
+    "sql": "SELECT COUNT(T2.app_id) FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T1.label_id = T2.label_id WHERE T1.category = 'comics'"
+  },
+  {
+    "question": "How many male users have the log of events at the same longitude of 114?",
+    "evidence": "male refers to gender = 'M';",
+    "sql": "SELECT COUNT(T1.device_id) FROM gender_age AS T1 INNER JOIN events_relevant AS T2 ON T1.device_id = T2.device_id WHERE T2.longitude = 114 AND T1.gender = 'M'"
+  },
+  {
+    "question": "Please provide the gender of at least one user who owns an HTC Desire 826 device.",
+    "evidence": "HTC Desire 826 refers to phone_brand = 'HTC' AND device_model = 'Desire 826';",
+    "sql": "SELECT T1.gender FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T2.device_model = 'Desire 826' AND T2.phone_brand = 'HTC'"
+  },
+  {
+    "question": "How many OPPO devices are there?",
+    "evidence": "OPPO devices refers to phone_brand = 'OPPO';",
+    "sql": "SELECT COUNT(device_id) FROM phone_brand_device_model2 WHERE phone_brand = 'OPPO'"
+  },
+  {
+    "question": "How many events does the device \"4069764298338760000\" have?",
+    "evidence": "",
+    "sql": "SELECT COUNT(event_id) FROM events WHERE device_id = 4069764298338760000"
+  },
+  {
+    "question": "How many male users are in the age group of M32-38?",
+    "evidence": "male refers to gender = 'M'; age group refers to group; `group` = 'M32-38';",
+    "sql": "SELECT COUNT(gender) FROM gender_age WHERE gender = 'M' AND `group` = 'M32-38'"
+  },
+  {
+    "question": "What are the labels' IDs of online shopping and online malls categories?",
+    "evidence": "",
+    "sql": "SELECT label_id FROM label_categories WHERE category IN ('online shopping', 'online malls')"
+  },
+  {
+    "question": "Provide the app users IDs and time for the event ID of 82.",
+    "evidence": "app user IDs refers to app_id; time refers to timestamp;",
+    "sql": "SELECT T1.app_id, T2.timestamp FROM app_events AS T1 INNER JOIN events AS T2 ON T2.event_id = T1.event_id WHERE T2.event_id = 82"
+  },
+  {
+    "question": "Among the devices with event no.2 happening, how many of them are vivo devices?",
+    "evidence": "event no. refers to event_id; event_id = 2; vivo devices refers to phone_brand = 'vivo';",
+    "sql": "SELECT COUNT(T1.device_id) FROM phone_brand_device_model2 AS T1 INNER JOIN events AS T2 ON T2.device_id = T1.device_id WHERE T1.phone_brand = 'vivo' AND T2.event_id = 2"
+  },
+  {
+    "question": "What is the age of the oldest male user of the app?",
+    "evidence": "oldest user refers to MAX(age); male refers to gender = 'M';",
+    "sql": "SELECT MAX(age) FROM gender_age WHERE gender = 'M'"
+  },
+  {
+    "question": "How many users belong to \"Financial Information\" category?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T1.app_id) FROM app_labels AS T1 INNER JOIN label_categories AS T2 ON T1.label_id = T2.label_id WHERE T2.category = 'Financial Information'"
+  },
+  {
+    "question": "List at least 3 categories with the lowest number of users.",
+    "evidence": "lowest number of users refers to MIN(COUNT(label_id));",
+    "sql": "SELECT T1.category FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T1.label_id = T2.label_id ORDER BY T2.label_id LIMIT 3"
+  },
+  {
+    "question": "Give the number of device models for \"\u4e2d\u5174\" phone brand.",
+    "evidence": "",
+    "sql": "SELECT COUNT(device_id) FROM phone_brand_device_model2 WHERE device_model = '\u4e2d\u5174'"
+  },
+  {
+    "question": "How many app users belong to label ID of \"48\"?",
+    "evidence": "",
+    "sql": "SELECT COUNT(app_id) FROM app_labels WHERE label_id = 48"
+  },
+  {
+    "question": "How many category names start with the word \"game\"?",
+    "evidence": "category names refers to category; start with the word game refers to category like 'game%';",
+    "sql": "SELECT COUNT(label_id) FROM label_categories WHERE category LIKE 'game%'"
+  },
+  {
+    "question": "What are the label IDs and app IDs of the Chinese Classical Mythology category?",
+    "evidence": "",
+    "sql": "SELECT T1.label_id, T2.app_id FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T1.label_id = T2.label_id WHERE T1.category = 'Chinese Classical Mythology'"
+  },
+  {
+    "question": "Describe the number of app IDs and location of the event ID \"79641\".",
+    "evidence": "location = longitude, latitude;",
+    "sql": "SELECT COUNT(T1.app_id), T2.longitude, T2.latitude FROM app_events AS T1 INNER JOIN events AS T2 ON T1.event_id = T2.event_id WHERE T1.event_id = 79641 GROUP BY T2.longitude, T2.latitude"
+  },
+  {
+    "question": "What is the age group of users who use phone brand of vivo?",
+    "evidence": "age group refers to group;",
+    "sql": "SELECT T1.`group` FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T2.phone_brand = 'vivo'"
+  },
+  {
+    "question": "What is the average age of the users who use model device of R7?",
+    "evidence": "average age = AVG(age);",
+    "sql": "SELECT SUM(T1.age) / COUNT(T1.device_id) AS avg FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T2.device_model = 'R7'"
+  },
+  {
+    "question": "Mention the group of age of users who use phone brand of LG.",
+    "evidence": "group of age refers to group;",
+    "sql": "SELECT T1.`group` FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T2.phone_brand = 'LG'"
+  },
+  {
+    "question": "How many different models does the HTC brand have?",
+    "evidence": "models refers to device_model; HTC brand refers to phone_brand = 'HTC';",
+    "sql": "SELECT COUNT(device_model) FROM phone_brand_device_model2 WHERE phone_brand = 'HTC'"
+  },
+  {
+    "question": "Identify by their id all the devices that are used by women who are in the age range of 29 to 31 years.",
+    "evidence": "id refers to device_id; women refers to gender = 'F'; age range of 29 to 31 years refers to age between 29 and 31;",
+    "sql": "SELECT device_id FROM gender_age_train WHERE age BETWEEN 29 AND 31 AND gender = 'F'"
+  },
+  {
+    "question": "Please list any three events that have the longitude and latitude of 0.",
+    "evidence": "",
+    "sql": "SELECT event_id FROM events WHERE longitude = 0 AND latitude = 0 LIMIT 3"
+  },
+  {
+    "question": "Please list any five app categories that are related to games, along with their label ID.",
+    "evidence": "app categories refers to category; related to games refers to category like '%game%';",
+    "sql": "SELECT category, label_id FROM label_categories WHERE category LIKE '%game%' LIMIT 5"
+  },
+  {
+    "question": "How many female users over the age of 50 are there?",
+    "evidence": "female refers to gender = 'F'; over the age of 50 refers to age > 50;",
+    "sql": "SELECT COUNT(gender) FROM gender_age WHERE age > 50 AND gender = 'F'"
+  },
+  {
+    "question": "What were the locations of the events on 8th May, 2016?",
+    "evidence": "location = longitude, latitude; on 8th May, 2016 refers to `timestamp` LIKE '2016-05-08%';",
+    "sql": "SELECT longitude, latitude FROM `events` WHERE SUBSTR(`timestamp`, 1, 10) = '2016-05-08'"
+  },
+  {
+    "question": "What are the ages and genders of the LG L70 users?",
+    "evidence": "LG L70 refers to phone_brand = 'LG' AND device_model = 'L70';",
+    "sql": "SELECT T2.age, T2.gender FROM phone_brand_device_model2 AS T1 INNER JOIN gender_age AS T2 ON T2.device_id = T1.device_id WHERE T1.phone_brand = 'LG' AND T1.device_model = 'L70'"
+  },
+  {
+    "question": "Calculate the percentage of the app user IDs under Industry tag category.",
+    "evidence": "percentage = DIVIDE(MULTIPLY(CONCAT(COUNT(app_id WHERE category = 'Industry tag'), 100), COUNT(app_id)),'%');",
+    "sql": "SELECT SUM(IIF(T1.category = 'Industry tag', 1, 0)) * 100 / COUNT(T2.app_id) AS per FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T2.label_id = T1.label_id"
+  },
+  {
+    "question": "How many events have happened on device no.29182687948017100 in 2016?",
+    "evidence": "device no. refers to device_id; device_id = 29182687948017100; in 2016 refers to `timestamp` LIKE '2016%';",
+    "sql": "SELECT COUNT(event_id) FROM `events` WHERE SUBSTR(`timestamp`, 1, 4) = '2016' AND device_id = 29182687948017100"
+  },
+  {
+    "question": "What is the age of the oldest device user?",
+    "evidence": "oldest device user refers to MAX(age);",
+    "sql": "SELECT MAX(age) FROM gender_age"
+  },
+  {
+    "question": "Among the female users of the devices, how many of them are under 30?",
+    "evidence": "female refers to gender = 'F'; under 30 refers to age < 30;",
+    "sql": "SELECT COUNT(device_id) FROM gender_age WHERE age < 30 AND gender = 'F'"
+  },
+  {
+    "question": "Among the users who use a Galaxy Note 2, how many of them are female?",
+    "evidence": "Galaxy Note 2 refers to device_model = 'Galaxy Note 2'; female refers to gender = 'F';",
+    "sql": "SELECT COUNT(T1.device_id) FROM phone_brand_device_model2 AS T1 INNER JOIN gender_age AS T2 ON T2.device_id = T1.device_id WHERE T2.gender = 'F' AND T1.device_model = 'Galaxy Note 2'"
+  },
+  {
+    "question": "How many app users belong to the category of Securities?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T1.app_id) FROM app_labels AS T1 INNER JOIN label_categories AS T2 ON T2.label_id = T1.label_id WHERE T2.category = 'Securities'"
+  },
+  {
+    "question": "Among all the users who use a vivo device, what is the percentage of the users in the M23-26 user group?",
+    "evidence": "vivo device refers to phone_brand = 'vivo'; percentage = MULTIPLY(DIVIDE(COUNT(phone_brand = 'vivo WHERE group = 'M23-26), COUNT(phone_brand = 'vivo)), 100); M23-26 user group refers to group = 'M23-26';",
+    "sql": "SELECT SUM(IIF(T1.`group` = 'M23-26', 1.0, 0)) / COUNT(T1.device_id) AS per FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T2.phone_brand = 'vivo'"
+  },
+  {
+    "question": "Which group does age 24 belong to?",
+    "evidence": "",
+    "sql": "SELECT `group` FROM gender_age WHERE age = '24'"
+  },
+  {
+    "question": "Give the time stamp for event No.887711.",
+    "evidence": "event no. refers to event_id; event_id = '887711';",
+    "sql": "SELECT timestamp FROM events WHERE event_id = '887711'"
+  },
+  {
+    "question": "How many male users of the \"Galaxy S5\" device model?",
+    "evidence": "male refers to gender = 'M';",
+    "sql": "SELECT COUNT(T1.device_id) FROM phone_brand_device_model2 AS T1 INNER JOIN gender_age AS T2 ON T1.device_id = T2.device_id WHERE T1.device_model = 'Galaxy S5' AND T2.gender = 'M'"
+  },
+  {
+    "question": "Please list the location coordinates of all the Galaxy Note 2 devices when an event happened.",
+    "evidence": "location coordinates = longitude, latitude; Galaxy Note 2 refers to device_model = 'Galaxy Note 2';",
+    "sql": "SELECT T1.longitude, T1.latitude FROM events AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T2.device_model = 'Galaxy Note 2'"
+  },
+  {
+    "question": "Please list the models of all the devices with an event under the location coordinates (121, 31).",
+    "evidence": "models of the devices refers to device_model; location coordinates (121, 31) refers to longitude = 121 AND latitude = 31;",
+    "sql": "SELECT T2.device_model FROM events AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T1.longitude = 121 AND T1.latitude = 31"
+  },
+  {
+    "question": "Which category has more app users, Securities or Finance?",
+    "evidence": "more app users refers to SUBTRACT(IF(SUM(category = 'Securities'), SUM(category = 'Finance')) > 0,'Securities','Finance') as more;",
+    "sql": "SELECT IIF(SUM(IIF(T2.category = 'Securities', 1, 0)) - SUM(IIF(T2.category = 'Finance', 1, 0)) > 0, 'Securities', 'Finance') AS diff FROM app_labels AS T1 INNER JOIN label_categories AS T2 ON T1.label_id = T2.label_id"
+  },
+  {
+    "question": "Please list the device models of all the devices used by a user in the M23-26 user group.",
+    "evidence": "M23-26 user group refers to `group` = 'M23-26';",
+    "sql": "SELECT T2.device_model FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T1.`group` = 'M23-26'"
+  },
+  {
+    "question": "What is the average age of the female users who uses a vivo device?",
+    "evidence": "average age = AVG(age); female refers to gender = 'F'; vivo device refers to phone_brand = 'vivo';",
+    "sql": "SELECT AVG(T1.age) FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T2.phone_brand = 'vivo' AND T1.gender = 'F'"
+  },
+  {
+    "question": "What is the ratio of the number of app users that belong to the Securities category to the number of app users that belong to the Finance category?",
+    "evidence": "ratio = DIVIDE(SUM(category = 'Securities'), SUM(category = 'Finance'));",
+    "sql": "SELECT SUM(IIF(T2.category = 'Securities', 1, 0)) / SUM(IIF(T2.category = 'Finance', 1, 0)) AS per FROM app_labels AS T1 INNER JOIN label_categories AS T2 ON T1.label_id = T2.label_id"
+  },
+  {
+    "question": "What is the label ID of \"Third-party card management\" category?",
+    "evidence": "",
+    "sql": "SELECT label_id FROM label_categories WHERE category = 'Third-party card management'"
+  },
+  {
+    "question": "How many events did the device ID \"3915082290673130000\" join?",
+    "evidence": "",
+    "sql": "SELECT COUNT(event_id) FROM events WHERE device_id = 3915082290673130000"
+  },
+  {
+    "question": "How many events were participated by the users at longitude of \"-156\"?",
+    "evidence": "",
+    "sql": "SELECT COUNT(event_id) FROM events WHERE longitude = -156"
+  },
+  {
+    "question": "How many devices belong to model \"A51\"?",
+    "evidence": "model refers to device_model; device_model = 'A51';",
+    "sql": "SELECT COUNT(device_id) FROM phone_brand_device_model2 WHERE device_model = 'A51'"
+  },
+  {
+    "question": "Please provide the age group of any LG Nexus 4 device users.",
+    "evidence": "age group refers to `group`; LG Nexus 4 refers to phone_brand = 'LG' AND device_model = 'Nexus 4';",
+    "sql": "SELECT T1.`group` FROM gender_age AS T1 INNER JOIN phone_brand_device_model2 AS T2 ON T1.device_id = T2.device_id WHERE T2.phone_brand = 'LG' AND T2.device_model = 'Nexus 4'"
+  }
+]

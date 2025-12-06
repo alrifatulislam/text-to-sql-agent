@@ -1,0 +1,442 @@
+[
+  {
+    "question": "Which city does the school that project \"iMath\" donated to in?",
+    "evidence": "iMath is the title; city refers to school_city;",
+    "sql": "SELECT T1.school_city FROM projects AS T1 INNER JOIN essays AS T2 ON T1.projectid = T2.projectid WHERE T2.title LIKE 'iMath'"
+  },
+  {
+    "question": "For the teacher who wrote the project 'ABC Read', which city was he/she in?",
+    "evidence": "ABC Read' is the title; city refers to school_city",
+    "sql": "SELECT T2.school_city FROM essays AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T1.title = 'ABC Read'"
+  },
+  {
+    "question": "What is the teacher prefix for the teacher who wrote the project 'Creating Memories and Inspiring Dreams'?",
+    "evidence": "Creating Memories and Inspiring Dreams is title;",
+    "sql": "SELECT T2.teacher_prefix FROM essays AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T1.title LIKE 'Creating Memories and Inspiring Dreams%'"
+  },
+  {
+    "question": "Show the school id for the project 'Virtual Aquarium Needs Help!'.",
+    "evidence": "Virtual Aquarium Needs Help!' is the title;",
+    "sql": "SELECT T2.schoolid FROM essays AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T1.title LIKE 'Virtual Aquarium Needs Help!'"
+  },
+  {
+    "question": "What are the coordinates of the school where project 'Look, Look, We Need a Nook!' Was donated to and what resource type is it?",
+    "evidence": "Coordinates of the school refer to school_latitude, school_longitude); Look, Look, We Need a Nook! Refer to title;",
+    "sql": "SELECT T2.school_latitude, T2.school_longitude, T2.resource_type FROM essays AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T1.title LIKE 'Look, Look, We Need a Nook!'"
+  },
+  {
+    "question": "Find out if the project with the title Team More Books! has a New York teaching fellow.",
+    "evidence": "title Team More Books! Refers to title = 'Team More Books!'; as a New York teaching fellow refers to teacher_ny_teaching_fellow = 't'",
+    "sql": "SELECT T2.teacher_ny_teaching_fellow FROM essays AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T1.title LIKE 'Team More Books!'"
+  },
+  {
+    "question": "When did the project \"Photojournalists Want to Exhibit Their Best Works\" go live?",
+    "evidence": "project \"Photojournalists Want to Exhibit Their Best Works\" refers to title = 'Photojournalists Want to Exhibit Their Best Works'; when project go live refers to datePosted",
+    "sql": "SELECT T1.date_posted FROM projects AS T1 INNER JOIN essays AS T2 ON T1.projectid = T2.projectid WHERE T2.title LIKE 'Photojournalists Want to Exhibit Their Best Works'"
+  },
+  {
+    "question": "What are the coordinates of the school with the project \"Wiping Away Bad Grades\"?",
+    "evidence": "project \"Wiping Away Bad Grades\" title = 'Wiping Away Bad Grades'; coordinates refers to school_longitude, school_latitude",
+    "sql": "SELECT T1.school_longitude, T1.school_latitude FROM projects AS T1 INNER JOIN essays AS T2 ON T1.projectid = T2.projectid WHERE T2.title LIKE 'Wiping Away Bad Grades'"
+  },
+  {
+    "question": "For what grade was the project \"Too Close for Comfort\" for?",
+    "evidence": "project \"Too Close for Comfort\" refers to title = 'Too Close for Comfort'; grade refers to grade_level",
+    "sql": "SELECT T1.grade_level FROM projects AS T1 INNER JOIN essays AS T2 ON T1.projectid = T2.projectid WHERE T2.title LIKE 'Too Close for Comfort'"
+  },
+  {
+    "question": "For project titled 'Toot Your Flute!', what is the main subject of the project materials intended for? Name the other projects with the similar focus.",
+    "evidence": "main subject refers to primary_focus_subject",
+    "sql": "SELECT T2.primary_focus_subject FROM essays AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T1.title = 'Toot Your Flute!'"
+  },
+  {
+    "question": "What date did the project with he 'Lets Share Ideas essay' went live?",
+    "evidence": "date refer to date_posted; Lets Share Ideas refer to title",
+    "sql": "SELECT T1.date_posted FROM projects AS T1 INNER JOIN essays AS T2 ON T1.projectid = T2.projectid WHERE T2.title LIKE 'Lets Share Ideas'"
+  },
+  {
+    "question": "Which project have the highest total price including optional support? Indicate the project id.",
+    "evidence": "highest total price including optional support refers to max(total_price_including_optional_support)",
+    "sql": "SELECT projectid FROM projects ORDER BY total_price_including_optional_support DESC LIMIT 1"
+  },
+  {
+    "question": "What is the total price including optional support received by the teacher who posted the essay titled \"Recording Rockin' Readers\"?",
+    "evidence": "",
+    "sql": "SELECT SUM(T1.total_price_including_optional_support) FROM projects AS T1 INNER JOIN essays AS T2 ON T1.projectid = T2.projectid WHERE T2.title = 'Recording Rockin'' Readers'"
+  },
+  {
+    "question": "What is the latitude and longitude of the school where the teacher who wrote \"Smile for the Camera!!!\" teaches?",
+    "evidence": "wrote \"Smile for the Camera!!!\" refers to title = 'Smile for the Camera!!!'; latitude refers to school_latitude; longitude refers to school_longitude",
+    "sql": "SELECT T1.school_latitude, T1.school_longitude FROM projects AS T1 INNER JOIN essays AS T2 ON T1.projectid = T2.projectid WHERE T2.title = 'Smile for the Camera!!!'"
+  },
+  {
+    "question": "When was the highest amount of donated? How much was the amount?",
+    "evidence": "when refers donation_timestamp; the highest amount refers to max(donation_total)",
+    "sql": "SELECT donation_timestamp, donation_total FROM donations WHERE donation_total = ( SELECT donation_total FROM donations ORDER BY donation_total DESC LIMIT 1 )"
+  },
+  {
+    "question": "For each donation not from a teacher, state the donor account id and calculate the percentage of donation given for optional support.",
+    "evidence": "not from a teacher refers to is_teacher_acct = 'f'; donor account id refers to donor_acctid; percentage of donation = divide(donation_optional_support, donation_total)*100%",
+    "sql": "SELECT donor_acctid, donation_optional_support / donation_total FROM donations WHERE is_teacher_acct = 'f'"
+  },
+  {
+    "question": "Name all the project titles whereby project materials are intended mainly for literary.",
+    "evidence": "intended mainly for literary refers to primary_focus_subject = 'Literacy'",
+    "sql": "SELECT T1.title FROM essays AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T2.primary_focus_subject = 'Literacy'"
+  },
+  {
+    "question": "Name the project titles meant for school whereby 65% of the students are on reduced lunch.",
+    "evidence": "65% of the students are on reduced lunch refers to poverty_level = 'highest poverty'",
+    "sql": "SELECT T1.title FROM essays AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T2.poverty_level LIKE 'highest%'"
+  },
+  {
+    "question": "What is the project in which 320 students will be impacted if the project is funded? Name the project and state the project cost.",
+    "evidence": "320 students will be impacted refers to students_reached = 320; name the project refers to title; project cost refers tp total_price_excluding_optional_support",
+    "sql": "SELECT T1.title, T2.total_price_excluding_optional_support FROM essays AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T2.students_reached = 320"
+  },
+  {
+    "question": "For all donors from Texas City, list their donation message and name of the project they donated to.",
+    "evidence": "from Texas City refers to donor_city = 'Texas City'; name of the project refers title",
+    "sql": "SELECT T2.donation_message, T1.title FROM essays AS T1 INNER JOIN donations AS T2 ON T1.projectid = T2.projectid WHERE T2.donor_city = 'Texas City'"
+  },
+  {
+    "question": "Name the vendors who provide resources for project 'Lights, Camera, Action!'. List all the item names and unit price for each.",
+    "evidence": "project 'Lights, Camera, Action!' refers to title = 'Lights, Camera, Action!'",
+    "sql": "SELECT T1.vendor_name, T1.item_name, T1.item_unit_price FROM resources AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid INNER JOIN essays AS T3 ON T2.projectid = T3.projectid WHERE T3.title = 'Lights, Camera, Action!'"
+  },
+  {
+    "question": "How much donations have been collected for project 'Whistle While We Work!'?",
+    "evidence": "donations collected refers to sum(donation_to_project); project 'Whistle While We Work!' refers to title = 'Whistle While We Work!'",
+    "sql": "SELECT SUM(T2.donation_to_project) FROM essays AS T1 INNER JOIN donations AS T2 ON T1.projectid = T2.projectid WHERE T1.title = 'Whistle While We Work!'"
+  },
+  {
+    "question": "Name and describe all projects created by New York teachers.",
+    "evidence": "project name refers to title; describe refers to short_description; New York teachers refers to teacher_ny_teaching_fellow = 't'",
+    "sql": "SELECT T1.title, T1.short_description FROM essays AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T2.teacher_ny_teaching_fellow = 't'"
+  },
+  {
+    "question": "If funded, which are the projects that could impact at least 600 students for a school with moderate level of poverty? Name the projects and state the project cost.",
+    "evidence": "impact at least 600 students refers to students_reached > = 600; moderate level of poverty refers to poverty_level = 'moderate poverty'; project name refers to title; project cost refers to total_price_excluding_optional_support",
+    "sql": "SELECT DISTINCT T2.title, T1.total_price_excluding_optional_support FROM projects AS T1 INNER JOIN essays AS T2 ON T1.projectid = T2.projectid WHERE T1.students_reached >= 600 AND T1.poverty_level LIKE 'moderate poverty'"
+  },
+  {
+    "question": "How many schools in the West New York School District have the highest poverty level?",
+    "evidence": "the highest poverty level refers to poverty_level = 'highest poverty'",
+    "sql": "SELECT COUNT(poverty_level) FROM projects WHERE school_district = 'West New York School District' AND poverty_level = 'highest poverty'"
+  },
+  {
+    "question": "How many donations from teachers were done in the state of Colorado?",
+    "evidence": "from teachers refers to is_teacher_acct = 't'; the state of Colorado refers to donor_state = 'CO-Colorado'",
+    "sql": "SELECT COUNT(donationid) FROM donations WHERE is_teacher_acct = 't' AND donor_state = 'CO'"
+  },
+  {
+    "question": "Which state have the highest number of PayPal donations for an honoree whose portion of a donation included corporate sponsored giftcard?",
+    "evidence": "which state refers to donor_state; highest number refers to max(count(donor_state)); PayPal donations refers to payment_method = 'paypal'; for an honoree refers to for_honoree = 't'; included corporate sponsored giftcard refers to payment_included_campaign_gift_card = 't'",
+    "sql": "SELECT DISTINCT donor_state FROM donations WHERE for_honoree = 't' AND payment_included_campaign_gift_card = 't' AND payment_method = 'paypal' AND donor_state = ( SELECT donor_state FROM donations GROUP BY donor_state ORDER BY SUM(donation_total) DESC LIMIT 1 )"
+  },
+  {
+    "question": "Who is the largest donor by amount? Give the donation id and the total amount of the donation.",
+    "evidence": "largest donor by amount refers to max(donation_total); total amount of the donation refers to donation_total",
+    "sql": "SELECT donationid, donation_total FROM donations ORDER BY donation_total DESC LIMIT 1"
+  },
+  {
+    "question": "What is the id of the project that has the highest optional tip? Indicate the names of the resources that were requested.",
+    "evidence": "highest optional tip refers to subtract(total_price_including_optional_support, total_price_excluding_optional_support); names of the resources refers to item_name",
+    "sql": "SELECT T1.projectid, T1.item_name FROM resources AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid ORDER BY T2.total_price_including_optional_support - T2.total_price_excluding_optional_support DESC LIMIT 1"
+  },
+  {
+    "question": "What is the name of the vendor that supplies resources to the project \"iMath\"?",
+    "evidence": "project \"iMath\" refers to title = 'iMath'",
+    "sql": "SELECT DISTINCT T1.vendor_name FROM resources AS T1 INNER JOIN essays AS T3 ON T1.projectid = T3.projectid WHERE T3.title = 'iMath'"
+  },
+  {
+    "question": "When was the project with the highest quantity went live on the site? Indicate the grade level for which the project materials are intended.",
+    "evidence": "project with the highest quantity refers to max(item_quantity)",
+    "sql": "SELECT T2.date_posted, T2.grade_level FROM resources AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid ORDER BY T1.item_quantity DESC LIMIT 1"
+  },
+  {
+    "question": "What is the average amount of donations by people who donated in the project \"Recording Rockin' Readers\"",
+    "evidence": "average amount of donations = divide(sum(donation_to_project), count(donor_acctid)); project \"Recording Rockin' Readers\" refers to title = 'Recording Rockin' Readers'",
+    "sql": "SELECT AVG(T3.donation_to_project) FROM essays AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid INNER JOIN donations AS T3 ON T2.projectid = T3.projectid WHERE T1.title = 'Recording Rockin'' Readers'"
+  },
+  {
+    "question": "Which school requested the highest amount of resources from Amazon? State the school's ID.",
+    "evidence": "highest amount of resources refers to max(count(schoolid)); Amazon refers to vendor_name = 'Amazon'",
+    "sql": "SELECT T2.schoolid FROM resources AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T1.vendor_name LIKE 'Amazon' GROUP BY T2.schoolid ORDER BY COUNT(T1.vendor_name) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the prefix for the teacher who handled the 'Reading About Other Cultures' project?",
+    "evidence": "Reading About Other Cultures' project refers to title = 'Reading About Other Cultures'; prefix for the teacher refers to teacher_prefix",
+    "sql": "SELECT T2.teacher_prefix FROM essays AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T1.title LIKE 'Reading About Other Cultures'"
+  },
+  {
+    "question": "How many students will be impacted for the Fit Firsties! Project?",
+    "evidence": "how many students refers to students_reached; Fit Firsties! project refers to title = 'Fit Firsties!'",
+    "sql": "SELECT T2.students_reached FROM essays AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T1.title LIKE 'Fit Firsties!'"
+  },
+  {
+    "question": "List the title of all projects located in Chicago along with the ID of the donor.",
+    "evidence": "in Chicago refers to school_city = 'Chicago'; ID of the donor refers to donor_acctid",
+    "sql": "SELECT T1.title, T3.donor_acctid FROM essays AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid INNER JOIN donations AS T3 ON T2.projectid = T3.projectid WHERE T2.school_city LIKE 'Chicago'"
+  },
+  {
+    "question": "State the name of vendor that supplies book resources to all school with literacy subject as their primary focus.",
+    "evidence": "literacy subject as primary focus refers to primary_focus_subject = 'Literacy'",
+    "sql": "SELECT DISTINCT T1.vendor_name FROM resources AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T2.primary_focus_subject LIKE 'Literacy'"
+  },
+  {
+    "question": "Among all the donors from New York, how many of them are teachers?",
+    "evidence": "from New York refers to donor_city = 'New York'; donor is a teacher refers to is_teacher_acct = 't';",
+    "sql": "SELECT COUNT(donationid) FROM donations WHERE is_teacher_acct = 't' AND donor_city = 'New York'"
+  },
+  {
+    "question": "How many donors from New Jersey have made a donation for an honoree?",
+    "evidence": "from New Jersey refers to donor_state = 'NJ'; for an honoree refers to for_honoree = 't';",
+    "sql": "SELECT COUNT(donationid) FROM donations WHERE for_honoree = 't' AND donor_state = 'NJ'"
+  },
+  {
+    "question": "What is the donation message for donation ID a84dace1ff716f6f0c7af8ef9090a5d5?",
+    "evidence": "",
+    "sql": "SELECT donation_message FROM donations WHERE donationid = 'a84dace1ff716f6f0c7af8ef9090a5d5'"
+  },
+  {
+    "question": "Please list the types of resources that the vendor Lakeshore Learning Materials has provided for the projects.",
+    "evidence": "Lakeshore Learning Materials is vendor_name; type of resources refers to project_resource_type;",
+    "sql": "SELECT DISTINCT project_resource_type FROM resources WHERE vendor_name = 'Lakeshore Learning Materials'"
+  },
+  {
+    "question": "Of the projects whose resources are provided by the vendor Lakeshore Learning Materials, the school of which project has the highest cost of labor fulfillment? Please give its school ID.",
+    "evidence": "Lakeshore Learning Materials is vendor_name; highest cost of labor fulfillment refers to Max(fulfillment_labor_materials);",
+    "sql": "SELECT T2.schoolid FROM resources AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T1.vendor_name = 'Lakeshore Learning Materials' ORDER BY T2.fulfillment_labor_materials DESC LIMIT 1"
+  },
+  {
+    "question": "What is the total donation amount made for projects whose main subject area are Literacy & Language?",
+    "evidence": "main subject area refers to primary_focus_area = 'Literacy & Language'; total donation amount refers to Sum(dollar_amount);",
+    "sql": "SELECT SUM(T2.dollar_amount) FROM projects AS T1 INNER JOIN donations AS T2 ON T1.projectid = T2.projectid WHERE T1.primary_focus_area = 'Literacy & Language'"
+  },
+  {
+    "question": "To which city did donor \u201c22cbc920c9b5fa08dfb331422f5926b5\u201d donate?",
+    "evidence": "donor \u201c22cbc920c9b5fa08dfb331422f5926b5\u201d refers to donor_acctid = '22cbc920c9b5fa08dfb331422f5926b5'; city refers to donor_city",
+    "sql": "SELECT DISTINCT donor_city FROM donations WHERE donor_acctid = '22cbc920c9b5fa08dfb331422f5926b5'"
+  },
+  {
+    "question": "Is donor \u201c22cbc920c9b5fa08dfb331422f5926b5\u201d a teacher?",
+    "evidence": "donor \u201c22cbc920c9b5fa08dfb331422f5926b5\u201d refers to donor_acctid = '22cbc920c9b5fa08dfb331422f5926b5'; is a teacher refers to is_teacher_acct;",
+    "sql": "SELECT DISTINCT is_teacher_acct FROM donations WHERE donor_acctid = '22cbc920c9b5fa08dfb331422f5926b5'"
+  },
+  {
+    "question": "Have the teacher \"42d43fa6f37314365d08692e08680973\" acquired P.h.D or doctor degree?",
+    "evidence": "teacher \"42d43fa6f37314365d08692e08680973\" refers to teacher_acctid = '42d43fa6f37314365d08692e08680973';",
+    "sql": "SELECT CASE WHEN teacher_prefix = 'Dr.' THEN 'Yes' ELSE 'NO' END FROM projects WHERE teacher_acctid = '42d43fa6f37314365d08692e08680973'"
+  },
+  {
+    "question": "Is teacher \"42d43fa6f37314365d08692e08680973\" a New York teacher?",
+    "evidence": "teacher \"42d43fa6f37314365d08692e08680973\"refers to teacher_acctid = '42d43fa6f37314365d08692e08680973';",
+    "sql": "SELECT teacher_ny_teaching_fellow end FROM projects WHERE teacher_acctid = '42d43fa6f37314365d08692e08680973'"
+  },
+  {
+    "question": "Please list the titles of projects by which schools in Abington was donated.",
+    "evidence": "Abington is school_city;",
+    "sql": "SELECT T2.title FROM projects AS T1 INNER JOIN essays AS T2 ON T1.projectid = T2.projectid WHERE T1.school_city LIKE 'Abington'"
+  },
+  {
+    "question": "Please list the resource names of project that teacher \"822b7b8768c17456fdce78b65abcc18e\" created.",
+    "evidence": "teacher \"822b7b8768c17456fdce78b65abcc18e\" refers to teacher_acctid = '822b7b8768c17456fdce78b65abcc18e';",
+    "sql": "SELECT T1.item_name FROM resources AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T2.teacher_acctid = '822b7b8768c17456fdce78b65abcc18e'"
+  },
+  {
+    "question": "Please provide the type of resource that donation \"b39547f29dfc25fb13c6e9e8d940dc43\" contain.",
+    "evidence": "donation \"b39547f29dfc25fb13c6e9e8d940dc43\" refers to donationid = 'b39547f29dfc25fb13c6e9e8d940dc43'; type of resource refers to project_resource_type;",
+    "sql": "SELECT DISTINCT T1.project_resource_type FROM resources AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid INNER JOIN donations AS T3 ON T2.projectid = T3.projectid WHERE T3.donationid LIKE 'b39547f29dfc25fb13c6e9e8d940dc43'"
+  },
+  {
+    "question": "Among the schools donated by donor \"000eebf28658900e63b538cf8a73afbd\",how many schools whose poverty level are highest?",
+    "evidence": "donor \"000eebf28658900e63b538cf8a73afbd\" refers to donor_acctid = '000eebf28658900e63b538cf8a73afbd'; highest poverty level refers to poverty_level = 'highest poverty';",
+    "sql": "SELECT COUNT(T1.schoolid) FROM projects AS T1 INNER JOIN donations AS T2 ON T1.projectid = T2.projectid WHERE T1.poverty_level = 'highest poverty' AND T2.donor_acctid = '000eebf28658900e63b538cf8a73afbd'"
+  },
+  {
+    "question": "What is the short description of the project that gives donation to school \u201c301c9bf0a45d159d162b65a93fddd74e\u201d?",
+    "evidence": "school \u201c301c9bf0a45d159d162b65a93fddd74e\" refers to schoolid = '301c9bf0a45d159d162b65a93fddd74e';",
+    "sql": "SELECT T2.short_description FROM projects AS T1 INNER JOIN essays AS T2 ON T1.projectid = T2.projectid WHERE T1.schoolid = '301c9bf0a45d159d162b65a93fddd74e'"
+  },
+  {
+    "question": "Among the projects whose donators are teachers, what is the percentage of projects that affected more than 30 students?",
+    "evidence": "donors are teachers refers to is_teacher_acct = 't'; affect more than 30 students refers to students_reached>30; Percentage = Divide(Count(students_reached>30), Count(students_reached))*100",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.students_reached > 30 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.projectid) FROM projects AS T1 INNER JOIN donations AS T2 ON T1.projectid = T2.projectid WHERE T2.is_teacher_acct = 't'"
+  },
+  {
+    "question": "How many schools which have suburban metro are there in Bethlehem?",
+    "evidence": "Bethlehem is school_city; suburban metro refers to school_metro = 'suburban';",
+    "sql": "SELECT COUNT(schoolid) FROM projects WHERE school_city = 'Bethlehem' AND school_metro = 'suburban'"
+  },
+  {
+    "question": "State the number of public magnet schools in New York Manhattan.",
+    "evidence": "public magnet school refers to school_magnet = 't'; in New York Manhattan refers to school_country = 'New York(Manhattan)';",
+    "sql": "SELECT COUNT(schoolid) FROM projects WHERE school_county = 'New York (Manhattan)' AND school_magnet = 't'"
+  },
+  {
+    "question": "What is the total number of projects that was created by the teachers that teach 3-5 grades in Boston Public School District?",
+    "evidence": "teach 3-5 grades refers to grade_level = 'Grades 3-5'; 'Boston Public School District' is school_district;",
+    "sql": "SELECT COUNT(projectid) FROM projects WHERE school_district = 'Boston Public School District' AND grade_level = 'Grades 3-5'"
+  },
+  {
+    "question": "Is the donor of the project 'Calculate, Financial Security For Tomorrow Starts Today! ' a teacher?",
+    "evidence": "Calculate, Financial Security For Tomorrow Starts Today! ' is title; donor is a teacher refers to is_teacher_acct = 't'",
+    "sql": "SELECT T2.is_teacher_acct FROM essays AS T1 INNER JOIN donations AS T2 ON T1.projectid = T2.projectid WHERE T1.title LIKE 'Calculate, Financial Security For Tomorrow Starts Today! '"
+  },
+  {
+    "question": "How many number of donations did the project 'A Rug For Reaching Readers' get?",
+    "evidence": "A Rug For Reaching Readers'is the title;",
+    "sql": "SELECT SUM(T2.donation_total) FROM essays AS T1 INNER JOIN donations AS T2 ON T1.projectid = T2.projectid WHERE T1.title LIKE 'A Rug For Reaching Readers'"
+  },
+  {
+    "question": "What was the donation optional support amount for the project 'Armenian Genocide'?",
+    "evidence": "Armenian Genocide' is the title;",
+    "sql": "SELECT T2.donation_optional_support FROM essays AS T1 INNER JOIN donations AS T2 ON T1.projectid = T2.projectid WHERE T1.title LIKE 'Armenian Genocide'"
+  },
+  {
+    "question": "Did the project 'I Can't See It...Can You Help Me???' get the tip for the donation?",
+    "evidence": "I Can't See It...Can You Help Me???' is the title;",
+    "sql": "SELECT T2.donation_included_optional_support FROM essays AS T1 INNER JOIN donations AS T2 ON T1.projectid = T2.projectid WHERE T1.title LIKE 'I Can''t See It...Can You Help Me???'"
+  },
+  {
+    "question": "For the donation of the project 'Awesome Audiobooks Make Avid Readers', what was the percentage of the tip in the total amount?",
+    "evidence": "Awesome Audiobooks Make Avid Readers' is the title; percentage = Divie(donation_optional_support, donation_total)*100;",
+    "sql": "SELECT CAST(SUM(T2.donation_optional_support) AS REAL) * 100 / SUM(T2.donation_total) FROM essays AS T1 INNER JOIN donations AS T2 ON T1.projectid = T2.projectid WHERE T1.title LIKE 'Awesome Audiobooks Make Avid Readers'"
+  },
+  {
+    "question": "For the all donations to the project 'Bringing Drama to Life', what is the percentage of the donation is paid by credit card?",
+    "evidence": "Bringing Drama to Life' is the title; Percentage = Divide(Count(payment_method = 'creditcard'), Count(projectid))*100;",
+    "sql": "SELECT CAST(SUM(CASE WHEN T2.payment_method LIKE 'creditcard' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(donationid) FROM essays AS T1 INNER JOIN donations AS T2 ON T1.projectid = T2.projectid WHERE T1.title LIKE 'Bringing Drama to Life'"
+  },
+  {
+    "question": "What is the short description for the title Future Einsteins Of America?",
+    "evidence": "",
+    "sql": "SELECT short_description FROM essays WHERE title = 'Future Einsteins Of America'"
+  },
+  {
+    "question": "Name the vendors that sell the item Classroom Keepers Management Center.",
+    "evidence": "vendor refer to vendor_name; Classroom Keepers Management Center refer to item_name",
+    "sql": "SELECT DISTINCT vendor_name FROM resources WHERE item_name = 'Classroom Keepers Management Center'"
+  },
+  {
+    "question": "List the resource types available at Sax Arts & Crafts.",
+    "evidence": "Sax Arts & Crafts refer to vendor_name; resource type available refer to project_resource_type\n",
+    "sql": "SELECT DISTINCT project_resource_type FROM resources WHERE vendor_name = 'Sax Arts & Crafts'"
+  },
+  {
+    "question": "Which school district was Future Einsteins Of America project located at?",
+    "evidence": "Future Einsteins of America refer to title",
+    "sql": "SELECT T1.school_district FROM projects AS T1 INNER JOIN essays AS T2 ON T1.projectid = T2.projectid WHERE T2.title LIKE 'Future Einsteins Of America'"
+  },
+  {
+    "question": "What payment method was used for Needed Resource Materials For My Students?",
+    "evidence": "Needed Resource Materials For My Students refer to title",
+    "sql": "SELECT T3.payment_method FROM essays AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid INNER JOIN donations AS T3 ON T2.projectid = T3.projectid WHERE T1.title = 'Needed Resource Materials For My Students'"
+  },
+  {
+    "question": "How many donations were paid via credit card to Memphis City School District?",
+    "evidence": "paid via credit card refer to payment method = creditcard; Memphis City School District refer to school_district",
+    "sql": "SELECT COUNT(T1.projectid) FROM donations AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T1.payment_method = 'creditcard' AND T2.school_district = 'Memphis City School District'"
+  },
+  {
+    "question": "Give the coordinates of the buyer of R & A Plant Genetics from Benchmark Education.",
+    "evidence": "coordinates refer to (school_latitude, school_longitude); R & A Plant Genetics refer to item_name; Benchmark Education refer to vendor_name",
+    "sql": "SELECT T2.school_latitude, T2.school_longitude FROM resources AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T1.item_name = 'R & A Plant Genetics' AND T1.vendor_name = 'Benchmark Education'"
+  },
+  {
+    "question": "Write the message of the donor of the project with the title of Lets Share Ideas who paid with a credit card.",
+    "evidence": "message of the donor refer to donation_message; Lets Share Ideas refer to title; paid with a credit card refer to payment_method",
+    "sql": "SELECT T3.donation_message FROM essays AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid INNER JOIN donations AS T3 ON T2.projectid = T3.projectid WHERE T1.title = 'Lets Share Ideas' AND T3.payment_method = 'creditcard'"
+  },
+  {
+    "question": "Which resource type is commonly bought by the Los Angeles Unified School District?",
+    "evidence": "resource type refer to project_resource_type; most commonly bought refer to COUNT(project_resource_type where school_district = \u2019Los Angeles Unif Sch Dist\u2019); Los Angeles Unified School District refer to school_district = \u2019Los Angeles Unif Sch Dist\u2019",
+    "sql": "SELECT T1.project_resource_type FROM resources AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T2.school_district = 'Los Angeles Unif Sch Dist' GROUP BY T2.school_district ORDER BY COUNT(T1.project_resource_type) DESC LIMIT 1"
+  },
+  {
+    "question": "Calculate the sum of all the total amount donated to the essay project titled 'Lets Share Ideas' which were paid through paypal and indicate the city and poverty level.",
+    "evidence": "paypal refer to payment method; Lets Share Ideas refer to title; city refer to school_city; total amount donated refer to SUM(donation_total of paypal where payment_method = \u2019paypal\u2019)",
+    "sql": "SELECT SUM(T3.donation_total), school_city, poverty_level FROM essays AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid INNER JOIN donations AS T3 ON T2.projectid = T3.projectid WHERE T1.title = 'Lets Share Ideas' AND T3.payment_method = 'paypal'"
+  },
+  {
+    "question": "How many schools in Suffolk County have Ph.D. teachers?",
+    "evidence": "Suffolk County refers to School_county = 'Suffolk'; Ph.D. teachers refers to Teacher_prefix = 'Dr.'",
+    "sql": "SELECT COUNT(schoolid) FROM projects WHERE teacher_prefix = 'Dr.' AND school_county = 'Suffolk'"
+  },
+  {
+    "question": "In which cities are Los Angeles County Suburban Metro Schools located?",
+    "evidence": "Los Angeles County refers to school_county = 'Los Angeles'",
+    "sql": "SELECT school_city FROM projects WHERE school_metro = 'suburban' AND school_county = 'Los Angeles'"
+  },
+  {
+    "question": "What are the vendors of the book-type projects? List them with the project ID.",
+    "evidence": "book-type projects refers to project_resource_type = 'Books'",
+    "sql": "SELECT DISTINCT vendorid, projectid FROM resources WHERE project_resource_type = 'Books'"
+  },
+  {
+    "question": "What percentage of projects that have not received a cash donation have received a portion of a donation included corporate sponsored giftcard?",
+    "evidence": "have not received a cash donation refers to payment_method = 'no_cash_received'; received a portion of a donation included corporate sponsored giftcard payment_included_campaign_gift_card = 't'; percentage refers to DIVIDE(payment_included_campaign_gift_card = 't',payment_included_campaign_gift_card)*100",
+    "sql": "SELECT CAST(SUM(CASE WHEN payment_included_campaign_gift_card = 't' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(donationid) FROM donations WHERE payment_method = 'no_cash_received'"
+  },
+  {
+    "question": "What percentage of projects in the City of Santa Barbara are in suburban metro?",
+    "evidence": "City of Santa Barbara refers to school_city = 'Santa Barbara'; percentage refers to DIVIDE(school_metro = 'suburban'; school_metro)*100",
+    "sql": "SELECT CAST(SUM(CASE WHEN school_metro = 'suburban' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(projectid) FROM projects WHERE school_city = 'Santa Barbara'"
+  },
+  {
+    "question": "What is the percentage of payment methods of donations made in March 2013?",
+    "evidence": "made in March 2013 refers to substr(donation_timestamp,1,7) = '2013-03'; percentage refers to DIVIDE(SUM(payment_method made in March 2013), SUM(payment_method))*100",
+    "sql": "SELECT payment_method , CAST(COUNT(donationid) AS REAL) * 100 / 51090 FROM donations WHERE donation_timestamp LIKE '2013-03%' GROUP BY payment_method"
+  },
+  {
+    "question": "How many schools in Brooklyn with urban metro and donations for an honoree have requested TT992 - Refill Pack for Safety Name Tags as a resource?",
+    "evidence": "in Brooklyn refers to school_city = 'Brooklyn'; urban metro refers to school_metro = 'urban'; donations for an honoree refers to for_honoree = 't'; requested TT992 - Refill Pack for Safety Name Tags refers to item_name = 'TT992 - Refill Pack for Safety Name Tags'",
+    "sql": "SELECT COUNT(T2.schoolid) FROM resources AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid INNER JOIN donations AS T3 ON T2.projectid = T3.projectid WHERE T2.school_city = 'Brooklyn' AND T2.school_metro = 'urban' AND T3.for_honoree = 't' AND T1.item_name = 'TT992 - Refill Pack for Safety Name Tags'"
+  },
+  {
+    "question": "What is the name of the vendors serving material for projects for grades 9-12?",
+    "evidence": "for grades 9-12 refers to grade_level = 'Grades 9-12'",
+    "sql": "SELECT DISTINCT T1.vendor_name FROM resources AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T2.grade_level = 'Grades 9-12'"
+  },
+  {
+    "question": "How many teachers have made some type of donation for projects in Chicago?",
+    "evidence": "in Chicago refers to school_city = 'Chicago'; teachers refers to is_teacher_acct = 't'",
+    "sql": "SELECT COUNT(DISTINCT T2.teacher_acctid) FROM donations AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T1.is_teacher_acct = 't' AND T2.school_city = 'Chicago'"
+  },
+  {
+    "question": "How many donations does the project \"Look, Look, We Need a Nook!\" have?",
+    "evidence": "project \"Look, Look, We Need a Nook!\" refers to title = 'Look, Look, We Need a Nook!'",
+    "sql": "SELECT SUM(T3.donation_total) FROM essays AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid INNER JOIN donations AS T3 ON T2.projectid = T3.projectid WHERE T1.title = 'Look, Look, We Need a Nook!'"
+  },
+  {
+    "question": "List the poverty level of all the schools that received donations with the zip code \"7079\".",
+    "evidence": "zip code \"7079\" refers to donor_zip = '7079'",
+    "sql": "SELECT DISTINCT T2.poverty_level FROM donations AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T1.donor_zip = 7079"
+  },
+  {
+    "question": "What is the name of the vendor that the project \"Bloody Times\" uses for their resources?",
+    "evidence": "project \"Bloody Times\" refers to title = 'Bloody Times'",
+    "sql": "SELECT T3.vendor_name FROM essays AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid INNER JOIN resources AS T3 ON T2.projectid = T3.projectid WHERE T1.title = 'Bloody Times'"
+  },
+  {
+    "question": "List all the items from \"Sax Arts & Crafts\" and the zip code of the schools that received them.",
+    "evidence": "from \"Sax Arts & Crafts\" refers to vendor_name = 'Sax Arts & Crafts'; zip code of the schools refers school_zip",
+    "sql": "SELECT T2.school_zip, T1.item_name FROM resources AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T1.vendor_name = 'Sax Arts & Crafts'"
+  },
+  {
+    "question": "List the primary subject of all the donations with a corporate sponsored giftcard.",
+    "evidence": "corporate sponsored giftcard refers to payment_included_campaign_gift_card = 't'; primary subject refers to primary_focus_subject",
+    "sql": "SELECT DISTINCT T2.primary_focus_subject FROM donations AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T1.payment_included_campaign_gift_card = 't'"
+  },
+  {
+    "question": "What is the total number of students impacted by the projects with a donation from a donor with zip code \"22205\"?",
+    "evidence": "zip code \"22205\" refers to donor_zip = '22205'; students impacted refers to students_reached",
+    "sql": "SELECT SUM(T2.students_reached) FROM donations AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T1.donor_zip = 22205"
+  },
+  {
+    "question": "What percentage of donations are given via a giving or campaign page? List the primary area of those donations.",
+    "evidence": "given via a giving or campaign page refers to via_giving_page = 't'; percentage refers to DIVIDE(count(case when via_giving_page = 't' then donationid else null end),count(donationid))*100; primary area of donation refers to primary_focus_area",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.via_giving_page = 't' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(donation_total), ( SELECT T2.primary_focus_area FROM donations AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T1.via_giving_page = 't' GROUP BY T2.primary_focus_area ORDER BY SUM(T1.donation_total) DESC LIMIT 1 ) result FROM donations AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid"
+  }
+]

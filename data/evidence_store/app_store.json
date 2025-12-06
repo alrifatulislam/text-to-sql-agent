@@ -1,0 +1,182 @@
+[
+  {
+    "question": "How many users holds neutral attitude towards the HTC Weather app? Indicate the app's rating on the Google Play Store.",
+    "evidence": "user holds neutral attitude refers to Sentiment = 'Neutral';",
+    "sql": "SELECT COUNT(T1.Rating), T1.Rating FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T1.App = 'HTC Weather' AND T2.Sentiment = 'Neutral'"
+  },
+  {
+    "question": "What are the top 5 installed free apps?",
+    "evidence": "free app refers to price = 0; most installed app refers to MAX(Installs);",
+    "sql": "SELECT App FROM playstore WHERE Price = 0 ORDER BY CAST(REPLACE(REPLACE(Installs, ',', ''), '+', '') AS INTEGER) DESC LIMIT 5"
+  },
+  {
+    "question": "How many of the users hold neutral attitude on \"10 Best Foods for You\" app and what category is this app?",
+    "evidence": "neutral attitude refers to Sentiment = 'Neutral';",
+    "sql": "SELECT COUNT(T2.App), T1.Category FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T1.App = '10 Best Foods for You' AND T2.Sentiment = 'Neutral'"
+  },
+  {
+    "question": "What are the apps that users pretty like this app and how many installs amount of these apps?",
+    "evidence": "users pretty much likes the app refers to Sentiment_Polarity = 'Positive';",
+    "sql": "SELECT DISTINCT T1.App, T1.Installs FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T2.Sentiment_Polarity > 0"
+  },
+  {
+    "question": "What is the rating for \"Draw A Stickman\"?",
+    "evidence": "Draw A Stickman refers to App = 'Draw A Stickman';",
+    "sql": "SELECT Rating FROM playstore WHERE APP = 'Draw A Stickman'"
+  },
+  {
+    "question": "List the top 5 shopping apps with the most reviews.",
+    "evidence": "shopping apps refers to Genre = 'Shopping'; most reviews refers to MAX(Reviews);",
+    "sql": "SELECT DISTINCT App FROM playstore WHERE Genres = 'Shopping' GROUP BY App ORDER BY COUNT(App) DESC LIMIT 5"
+  },
+  {
+    "question": "What are the apps with only 5,000+ installs?",
+    "evidence": "Installs = '5,000+';",
+    "sql": "SELECT DISTINCT App FROM playstore WHERE Installs = '5,000+'"
+  },
+  {
+    "question": "Which free app has the most Negative comments?",
+    "evidence": "paid app refers to Type = 'Paid'; negative comment refers to Sentiment = 'Negative'; paid app with most negative comments refers to MAX(COUNT(Sentiment = 'Negative')) where Type = 'Paid';",
+    "sql": "SELECT T1.App FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T1.Type = 'Free' AND T2.Sentiment = 'Negative' GROUP BY T1.App ORDER BY COUNT(T2.Sentiment) DESC LIMIT 1"
+  },
+  {
+    "question": "How many negative comments are there in all the apps with 100,000,000+ installs?",
+    "evidence": "negative comment refers to Sentiment = 'Negative'; Installs = '100,000,000+';",
+    "sql": "SELECT COUNT(T2.Sentiment) FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T1.Installs = '100,000,000+' AND T2.Sentiment = 'Negative'"
+  },
+  {
+    "question": "What are the content ratings for the apps that have \"gr8\" in their comments?",
+    "evidence": "app with gr8 in their comments refers to Translated_Review LIKE '%gr8%';",
+    "sql": "SELECT DISTINCT T1.`Content Rating` FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T2.Translated_Review LIKE '%gr8%'"
+  },
+  {
+    "question": "What is the total Sentiment polarity score of the most expensive app?",
+    "evidence": "total sentiment polarity score = sum(Sentiment_Polarity); most expensive app refers to MAX(Price);",
+    "sql": "SELECT SUM(T2.Sentiment_Polarity) FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T1.Price = ( SELECT MAX(Price) FROM playstore )"
+  },
+  {
+    "question": "Which Photography app has the highest total Sentiment subjectivity score?",
+    "evidence": "Photography app refers to Genre = 'Photography'; highest total sentiment subjectivity score = MAX(sum(Sentiment_Subjectivity));",
+    "sql": "SELECT T1.App FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T1.Genres = 'Photography' GROUP BY T1.App ORDER BY SUM(T2.Sentiment_Subjectivity) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the number of installments of the app with the highest total Sentiment polarity score?",
+    "evidence": "installments refers to Installs; highest total sentiment polarity score = MAX(SUM(Sentiment_Polarity));",
+    "sql": "SELECT T1.Installs FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App GROUP BY T1.App ORDER BY SUM(T2.Sentiment_Polarity) DESC LIMIT 1"
+  },
+  {
+    "question": "Which apps have been reviewed more than 75 000 000 times and the content is suitable for teenagers?",
+    "evidence": "Reviews>75000000; suitable for teenagers refers to Content Rating = 'Teen';",
+    "sql": "SELECT DISTINCT App FROM playstore WHERE Reviews > 75000000 AND `Content Rating` = 'Teen'"
+  },
+  {
+    "question": "How much is the average sentiment polarity score of Golf GPS Rangefinder: Golf Pad and what is it's rating in the Google Play Store?",
+    "evidence": "average sentiment polarity score = AVG(Sentiment_Polarity); Golf GPS Rangefinder: Golf Pad\u00a0 is the App;",
+    "sql": "SELECT AVG(T2.Sentiment_Polarity), T1.Rating FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T1.App = 'Golf GPS Rangefinder: Golf Pad'"
+  },
+  {
+    "question": "Indicate the number of installs and include the percentage of positive sentiments of FREEDOME VPN Unlimited anonymous Wifi Security.",
+    "evidence": "FREEDOME VPN Unlimited anonymous Wifi Security is the App; percentage = MULTIPLY(DIVIDE((SUM(Sentiment = 'Positive')), (COUNT(*))), 100)",
+    "sql": "SELECT T1.Installs , CAST(SUM(CASE WHEN T2.Sentiment = 'Positive' THEN 1 ELSE 0 END) * 100 / SUM(CASE WHEN T2.Sentiment IS NOT NULL THEN 1.0 ELSE 0 END) AS REAL) FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T1.App = 'FREEDOME VPN Unlimited anonymous Wifi Security'"
+  },
+  {
+    "question": "What is the rating of Dragon Ball Legends and how many users dislike this App?",
+    "evidence": "Dragon Ball Legends is the app; users who dislikes the app refers to Sentiment_Polarity<-0.5;",
+    "sql": "SELECT T1.Rating, COUNT(T2.Sentiment_Polarity) FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T1.App = 'Dragon Ball Legends' AND CAST(Sentiment_Polarity AS INTEGER) < -0.5"
+  },
+  {
+    "question": "Which education App has the worst rating and state the translated review if available.",
+    "evidence": "education App refers to Category = 'EDUCATION'; worst rated app refers to Rating = 1;",
+    "sql": "SELECT T1.App, T2.Translated_Review FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T1.Category = 'EDUCATION' GROUP BY T1.App, T2.Translated_Review ORDER BY T1.Rating ASC LIMIT 1"
+  },
+  {
+    "question": "What is the lowest sentiment polarity score of the Basketball Stars app for people who dislikes the app pretty much and how many downloads does it have?",
+    "evidence": "lowest sentiment polarity score refers to MIN(Sentiment_Polarity); user dislike the app pretty much refers to Sentiment_Polarity<-0.5; number of downloads it has refers to installs;",
+    "sql": "SELECT MIN(T2.Sentiment_Polarity), T1.Installs FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T1.App = 'Basketball Stars'"
+  },
+  {
+    "question": "How many apps have rating of 5?",
+    "evidence": "FALSE;",
+    "sql": "SELECT COUNT(App) FROM playstore WHERE Rating = 5"
+  },
+  {
+    "question": "Which apps have not been updated since year 2015 and what kind of sentiment users hold on it?",
+    "evidence": "since year 2015 refers to \"Last Updated\"<'January 1, 2015';",
+    "sql": "SELECT DISTINCT App, Sentiment FROM user_reviews WHERE App IN ( SELECT App FROM playstore WHERE CAST(SUBSTR('Last Updated', -4, 4) AS INTEGER) < 2015 )"
+  },
+  {
+    "question": "What is the number of neutral comments from all the weather apps?",
+    "evidence": "neutral comments refers to Sentiment = 'Neutral'; weather app refers to Genre = 'Weather';",
+    "sql": "SELECT COUNT(T2.Sentiment) FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T1.Genres = 'Weather' AND T2.Sentiment = 'Neutral'"
+  },
+  {
+    "question": "Which apps have 5 rating? List out then application name.",
+    "evidence": "application name refers to App;",
+    "sql": "SELECT DISTINCT App FROM playstore WHERE Rating = 5"
+  },
+  {
+    "question": "List out genre that have downloads more than 1000000000.",
+    "evidence": "downloads and installs are synonyms; Installs = '1,000,000,000+';",
+    "sql": "SELECT Genres FROM playstore WHERE Installs = '1,000,000,000+' GROUP BY Genres"
+  },
+  {
+    "question": "What is the average review number for application with 5 rating?",
+    "evidence": "average review = AVG(Review); application refers to app; Rating = 5;",
+    "sql": "SELECT AVG(Reviews) FROM playstore WHERE Rating = 5"
+  },
+  {
+    "question": "How much is the size of Browser 4G and how many users have a pretty positive favorability on it?",
+    "evidence": "Browser 4G is the App; pretty positive favorability refers to Sentiment_Polarity score = 0.5",
+    "sql": "SELECT T1.Size, COUNT(T1.App) FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T1.App = 'Browser 4G' AND T2.Sentiment_Polarity >= 0.5"
+  },
+  {
+    "question": "List all free sports Apps and their translated review.",
+    "evidence": "paid sports Apps refers to type = 'Paid' and Category = 'SPORTS';",
+    "sql": "SELECT T1.App, T2.Translated_Review FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T1.Type = 'Free' AND T1.Category = 'SPORTS'"
+  },
+  {
+    "question": "What is the rating for \"Garden Coloring Book\"? List all of its reviews.",
+    "evidence": "Golfshot Plus: Golf GPS refers to App = 'Golfshot Plus: Golf GPS'; review refers to Translated_Review;",
+    "sql": "SELECT T1.Rating, T2.Translated_Review FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T1.App = 'Garden Coloring Book'"
+  },
+  {
+    "question": "What genre does Honkai Impact 3rd belong to?",
+    "evidence": "Honkai Impact 3rd is the App;",
+    "sql": "SELECT DISTINCT Genres FROM playstore WHERE App = 'Honkai Impact 3rd'"
+  },
+  {
+    "question": "Among the role playing game genre, how many are targeted to teens and what is their average sentiment polarity score?",
+    "evidence": "targeted to teen refers to Content Rating = 'Teen'; average = AVG(Sentiment_Polarity);",
+    "sql": "SELECT COUNT(T1.App), AVG(T2.Sentiment_Polarity) FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T1.\"Content Rating\" = 'Teen' AND T1.Genres = 'Role Playing'"
+  },
+  {
+    "question": "What is the average rating of Apps falling under the racing genre and what is the percentage ratio of positive sentiment reviews?",
+    "evidence": "average rating = AVG(Rating); percentage = MULTIPLY(DIVIDE((SUM(Sentiment = 'Positive')), (COUNT(*)), 100));",
+    "sql": "SELECT AVG(T1.Rating), CAST(COUNT(CASE WHEN T2.Sentiment = 'Positive' THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(T2.Sentiment) FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T1.Genres = 'Racing'"
+  },
+  {
+    "question": "What is the name and category of the app with the highest amount of -1 sentiment polarity score?",
+    "evidence": "highest amount of -1 sentiment polarity score refers to MAX(Count(Sentiment_Polarity = 1.0))",
+    "sql": "SELECT DISTINCT T1.App, T1.Category FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T2.Sentiment_Polarity = '-1.0'"
+  },
+  {
+    "question": "What percentage of no comment reviews are from \"Teen\" content rating apps?",
+    "evidence": "no comment refers to Translated_Review = 'nan'; percentage = DIVIDE((SUM(Content Rating = 'Teen')), COUNT(*));",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T1.`Content Rating` = 'Teen' THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(T1.App) FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T2.Translated_Review = 'nan'"
+  },
+  {
+    "question": "List down app that does not have negative sentiment and give their average rating?",
+    "evidence": "doest not have negative sentiment refers to Sentiment! = 'Negative'; average = AVG(Sentiment_Polarity);",
+    "sql": "SELECT T1.App, AVG(T2.Sentiment_Polarity) FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T2.Sentiment != 'Negative' GROUP BY T1.App"
+  },
+  {
+    "question": "What is the percentage for free application with a rating 4.5 and above have not been updated since 2018?",
+    "evidence": "paid refers to Type = 'Paid'; application refers to App; Rating>4.5; Last Updated>'2018; percentage = DIVIDE(SUM(Genres = 'Mature 17+' and Rating>4.5 and\u00a0substr(\"Last Updated\",-4,4)>'2018' )), (COUNT(App)) as percent;",
+    "sql": "SELECT CAST(SUM(CASE WHEN SUBSTR('Last Updated', -4) > '2018' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(App) PER FROM playstore WHERE Type = 'Free' AND Rating >= 4.5"
+  },
+  {
+    "question": "For the Honkai Impact 3rd App, what is the highest sentiment polarity score and what genre does it belong to?",
+    "evidence": "highest sentiment polarity score refers to MAX(Sentiment_Polarity);",
+    "sql": "SELECT MAX(T2.Sentiment_Polarity), T1.Genres FROM playstore AS T1 INNER JOIN user_reviews AS T2 ON T1.App = T2.App WHERE T1.App = 'Honkai Impact 3rd' AND T2.Sentiment_Polarity > 0.5 GROUP BY T1.Genres"
+  }
+]

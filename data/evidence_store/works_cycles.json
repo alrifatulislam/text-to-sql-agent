@@ -1,0 +1,1917 @@
+[
+  {
+    "question": "What is the average standard cost of product number CA-1098?",
+    "evidence": "Average cost = AVG(StandardCost)",
+    "sql": "SELECT AVG(T2.StandardCost) FROM Product AS T1 INNER JOIN ProductCostHistory AS T2 ON T1.ProductID = T2.ProductID WHERE T1.ProductNumber = 'CA-1098'"
+  },
+  {
+    "question": "List the products whereby the standard cost is $80 more than previous standard cost in history.",
+    "evidence": "SUBTRACT(product.StandardCost, CostHistory.StandardCost)>80",
+    "sql": "SELECT T1.Name FROM Product AS T1 INNER JOIN ProductCostHistory AS T2 ON T1.ProductID = T2.ProductID WHERE T1.StandardCost - T2.StandardCost > 80 GROUP BY T1.Name"
+  },
+  {
+    "question": "Name all products and total quantity for each item for shopping cart ID 14951.",
+    "evidence": "",
+    "sql": "SELECT T1.Name, T2.Quantity FROM Product AS T1 INNER JOIN ShoppingCartItem AS T2 ON T1.ProductID = T2.ProductID WHERE T2.ShoppingCartID = 14951"
+  },
+  {
+    "question": "List the product name with more than 5 quantity in the shopping cart.",
+    "evidence": "Product with more than 5 quantity refers to Quantity>5",
+    "sql": "SELECT T1.Name FROM Product AS T1 INNER JOIN ShoppingCartItem AS T2 ON T1.ProductID = T2.ProductID WHERE T2.Quantity > 5"
+  },
+  {
+    "question": "For all the purchase order transactions, name all the products with low quality.",
+    "evidence": "Low quality refers to the product's quality class, therefore Class = 'L'",
+    "sql": "SELECT DISTINCT T1.Name FROM Product AS T1 INNER JOIN TransactionHistory AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Class = 'L' AND T2.TransactionType = 'P' ORDER BY T1.Name"
+  },
+  {
+    "question": "Provide all the transactions whereby the quantiy is more than 10,000 pieces. State the product name and the selling price.",
+    "evidence": "Quantity more than 10,000 pieces refers to Quantity>10000; selling price refers to ListPrice",
+    "sql": "SELECT DISTINCT T1.Name, T1.ListPrice FROM Product AS T1 INNER JOIN TransactionHistory AS T2 ON T1.ProductID = T2.ProductID WHERE T2.Quantity > 10000"
+  },
+  {
+    "question": "How much would be the total sales profit for shopping cart ID 20621 ?",
+    "evidence": "Sales profit = MULTIPLY(SUBTRACT(ListPrice, StandardCost; Quantity)), where ShoppingCartID = '20621'",
+    "sql": "SELECT SUM((T1.ListPrice - T1.StandardCost) * T2.Quantity) FROM Product AS T1 INNER JOIN ShoppingCartItem AS T2 ON T1.ProductID = T2.ProductID WHERE T2.ShoppingCartID = 20621"
+  },
+  {
+    "question": "Which product line has the most products that are salable?",
+    "evidence": "Saleable product refers to FinishedGoodsFlag = 1",
+    "sql": "SELECT ProductLine FROM Product WHERE FinishedGoodsFlag = 1 GROUP BY ProductLine ORDER BY COUNT(FinishedGoodsFlag) DESC LIMIT 1"
+  },
+  {
+    "question": "Provide details of review from reviewer whose name begin with letter 'J'. State the product ID, rating and comments.",
+    "evidence": "reviewer whose name begin with letter 'J' = ReviewerName LIKE 'J%'",
+    "sql": "SELECT ProductID, Rating, Comments FROM ProductReview WHERE ReviewerName LIKE 'J%'"
+  },
+  {
+    "question": "State the product name, product line, rating and the selling price of product with the lowest rating.",
+    "evidence": "Product with the lowest rating refers to the rating\ngiven by the\nreviewer where Rating = 1",
+    "sql": "SELECT T1.Name, T1.ProductLine, T2.Rating, T1.ListPrice FROM Product AS T1 INNER JOIN ProductReview AS T2 ON T1.ProductID = T2.ProductID ORDER BY T2.Rating ASC LIMIT 1"
+  },
+  {
+    "question": "List down the product name, reviewer name, rating and comments for product under the road line.",
+    "evidence": "The Road line refers to the product line, therefore ProductLine = 'R'",
+    "sql": "SELECT T1.Name, T2.ReviewerName, T2.Rating, T2.Comments FROM Product AS T1 INNER JOIN ProductReview AS T2 USING (productID) WHERE T1.ProductLine = 'R'"
+  },
+  {
+    "question": "How many people reviewed for product named HL Mountain Pedal? What is the average rating?",
+    "evidence": "AVG(Rating) = DIVIDE(SUM(rating), COUNT(ReviewerName))",
+    "sql": "SELECT COUNT(T1.ProductID), AVG(T2.Rating) FROM Product AS T1 INNER JOIN ProductReview AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Name = 'HL Mountain Pedal'"
+  },
+  {
+    "question": "List the purchase order whereby all received quantity were rejected? Name those product.",
+    "evidence": "Rejected refers rejected product in which to RejectedQty = 1",
+    "sql": "SELECT T1.Name FROM Product AS T1 INNER JOIN PurchaseOrderDetail AS T2 ON T1.ProductID = T2.ProductID WHERE T2.RejectedQty = T2.ReceivedQty AND T2.RejectedQty <> 0"
+  },
+  {
+    "question": "List all product names and its product line for all purchase order with order quantity of 5000 or more.",
+    "evidence": "Purchase order with order quantity of 5000 or more refers to OrderQty> = 5000",
+    "sql": "SELECT T1.Name, T1.ProductLine FROM Product AS T1 INNER JOIN PurchaseOrderDetail AS T2 ON T1.ProductID = T2.ProductID WHERE T2.OrderQty > 4999"
+  },
+  {
+    "question": "What is the total ordered quantity for products under the 'Touring' line?",
+    "evidence": "The Touring line refers to the product line, therefore ProductLine = 'T'",
+    "sql": "SELECT SUM(T2.OrderQty) FROM Product AS T1 INNER JOIN PurchaseOrderDetail AS T2 ON T1.ProductID = T2.ProductID WHERE T1.ProductLine = 'T'"
+  },
+  {
+    "question": "Among the low quality product, which product has the highest line total? List the product name and its line total?",
+    "evidence": "Low quality refers to the product's quality class, therefore Class = 'L'",
+    "sql": "SELECT T1.Name, T2.LineTotal FROM Product AS T1 INNER JOIN PurchaseOrderDetail AS T2 ON T1.ProductID = T2.ProductID WHERE Class = 'L' ORDER BY OrderQty * UnitPrice DESC LIMIT 1"
+  },
+  {
+    "question": "Which product has the highest profit on net? State the product name.",
+    "evidence": "Profit on net = SUBTRACT(LastReceiptCost, StandardPrice)",
+    "sql": "SELECT T1.Name FROM Product AS T1 INNER JOIN ProductVendor AS T2 ON T1.ProductID = T2.ProductID ORDER BY T2.LastReceiptCost - T2.StandardPrice DESC LIMIT 1"
+  },
+  {
+    "question": "List the name and calculate its profit for product with the highest rating in review.",
+    "evidence": "Profit = SUBTRACT(ListPrice, StandardCost); the highest rating in review refers to Rating = 5",
+    "sql": "SELECT T1.Name, T1.ListPrice - T1.StandardCost FROM Product AS T1 INNER JOIN ProductReview AS T2 ON T1.ProductID = T2.ProductID ORDER BY T2.Rating DESC LIMIT 1"
+  },
+  {
+    "question": "What is the total profit all transactions with product ID 827?",
+    "evidence": "Profit = MULTIPLY(SUBTRACT(ListPrice, StandardCost) Quantity))",
+    "sql": "SELECT SUM((T1.ListPrice - T1.StandardCost) * T2.Quantity) FROM Product AS T1 INNER JOIN TransactionHistory AS T2 ON T1.ProductID = T2.ProductID WHERE T1.ProductID = 827"
+  },
+  {
+    "question": "How many products with the highest unit price were ordered?",
+    "evidence": "number of products refers to OrderQty",
+    "sql": "SELECT OrderQty FROM PurchaseOrderDetail ORDER BY UnitPrice DESC LIMIT 1"
+  },
+  {
+    "question": "Between Northwest and Southeast of the United States, which territory one recorded the highest amount of sales last year?",
+    "evidence": "United States refers to CountryRegionCode = 'US';",
+    "sql": "SELECT Name FROM SalesTerritory WHERE CountryRegionCode = 'US' AND (Name = 'Northwest' OR Name = 'Southeast') ORDER BY SalesLastYear DESC LIMIT 1"
+  },
+  {
+    "question": "Which customer has the highest subtotal amount of sales orders whose assigned to the salesperson with the highest bonus?",
+    "evidence": "highest subtotal amount of sales order refers to max(SubTotal);",
+    "sql": "SELECT T1.CustomerID FROM SalesOrderHeader AS T1 INNER JOIN SalesPerson AS T2 ON T1.SalesPersonID = T2.BusinessEntityID ORDER BY T1.SubTotal DESC LIMIT 1"
+  },
+  {
+    "question": "What is the total price of Sales Order ID 46625 with Volume Discount 11 to 14 and Product ID 716?",
+    "evidence": "total price = multiply(UnitPrice, OrderQty);",
+    "sql": "SELECT T2.UnitPrice * T2.OrderQty FROM SpecialOffer AS T1 INNER JOIN SalesOrderDetail AS T2 ON T1.SpecialOfferID = T2.SpecialOfferID WHERE T1.Description = 'Volume Discount 11 to 14' AND T1.SpecialOfferID = 2 AND T2.ProductID = 716 AND T2.SalesOrderID = 46625"
+  },
+  {
+    "question": "Of the products that has a reorder inventory point of no more than 600, how many manufactured in-house products that takes 1 day to manufacture with BOM Level 4 are there?",
+    "evidence": "ReorderPoint<600; product is manufactured in-house refers to Makeflag = 1;",
+    "sql": "SELECT COUNT(T1.ProductID) FROM Product AS T1 INNER JOIN BillOfMaterials AS T2 ON T1.ProductID = T2.ProductAssemblyID WHERE T1.MakeFlag = 1 AND T1.DaysToManufacture = 1 AND T2.BOMLevel = 4 AND T1.ReorderPoint <= 600"
+  },
+  {
+    "question": "What are the names of the product that has the lowest rating?",
+    "evidence": "lowest rating refers to Rating = 1;",
+    "sql": "SELECT T2.Name FROM ProductReview AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Rating = ( SELECT Rating FROM ProductReview ORDER BY Rating ASC LIMIT 1 )"
+  },
+  {
+    "question": "How many of the workers who started working in 2009 are from the Production Department?",
+    "evidence": "StartDate BETWEEN '2009-01-01' AND '2009-12-31';",
+    "sql": "SELECT COUNT(T2.BusinessEntityID) FROM Department AS T1 INNER JOIN EmployeeDepartmentHistory AS T2 ON T1.DepartmentID = T2.DepartmentID WHERE T2.StartDate >= '2009-01-01' AND T2.StartDate < '2010-01-01' AND T1.Name = 'Production'"
+  },
+  {
+    "question": "How many active employees whose payrate is equal or below 30 per hour.",
+    "evidence": "active employee refers to CurrentFlag = 1; Rate< = 30;",
+    "sql": "SELECT COUNT(T1.BusinessEntityID) FROM Employee AS T1 INNER JOIN EmployeePayHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.CurrentFlag = 1 AND T2.Rate <= 30"
+  },
+  {
+    "question": "Which department has a worker who just recently started working?",
+    "evidence": "recently started working refers to latest StartDate;",
+    "sql": "SELECT T1.Name FROM Department AS T1 INNER JOIN EmployeeDepartmentHistory AS T2 ON T1.DepartmentID = T2.DepartmentID ORDER BY T2.StartDate DESC LIMIT 1"
+  },
+  {
+    "question": "How frequently do the employee with the least number of sick leave hours get paid?",
+    "evidence": "least number of sick leave refers to min(SickLeaveHours); PayFrequency = 1 means \u2018Salary received monthly\u2019; PayFrequency = 2 means \u2018Salary received biweekly';",
+    "sql": "SELECT T2.PayFrequency FROM Employee AS T1 INNER JOIN EmployeePayHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID ORDER BY T1.SickLeaveHours ASC LIMIT 1"
+  },
+  {
+    "question": "Which job title has the lowest pay?",
+    "evidence": "lowest pay refers to min(Rate);",
+    "sql": "SELECT T1.JobTitle FROM Employee AS T1 INNER JOIN EmployeePayHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID ORDER BY T2.Rate ASC LIMIT 1"
+  },
+  {
+    "question": "What is the total number of employees that worked in the Finance department?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T2.BusinessEntityID) FROM Department AS T1 INNER JOIN EmployeeDepartmentHistory AS T2 USING (DepartmentID) WHERE T1.Name = 'Finance'"
+  },
+  {
+    "question": "What is the profit of the product with the highest list price and of the product with the lowest list price other than 0? Indicates the depth the component is from its parent.",
+    "evidence": "profit = subtract(ListPrice, StandardCost); the depth the component from its parent refers to BOMLevel;",
+    "sql": "SELECT ( SELECT ListPrice - StandardCost FROM Product WHERE ListPrice != 0 ORDER BY ListPrice DESC LIMIT 1 ) , ( SELECT ListPrice - StandardCost FROM Product WHERE ListPrice != 0 ORDER BY ListPrice LIMIT 1 )"
+  },
+  {
+    "question": "What is the postal code of the street address of the account that is latest updated?",
+    "evidence": "account latest updated refers to year(ModifiedDate) = 2022 and month(ModifiedDate) = 10",
+    "sql": "SELECT PostalCode FROM Address ORDER BY ModifiedDate DESC LIMIT 1"
+  },
+  {
+    "question": "Please list the unit measure code of the component that is of the greatest need in quantity to create the assembly.",
+    "evidence": "greatest need in quantity refers to max(PerAssemblyQty)",
+    "sql": "SELECT UnitMeasureCode FROM BillOfMaterials ORDER BY PerAssemblyQty DESC LIMIT 1"
+  },
+  {
+    "question": "How many product maintenance documents are private?",
+    "evidence": "product maintenance documents are private refers to DocumentSummary = null",
+    "sql": "SELECT COUNT(DocumentNode) FROM Document WHERE DocumentSummary IS NULL"
+  },
+  {
+    "question": "Please list the job titles of the employees who has a document that has been approved.",
+    "evidence": "document has been approved refers to Status = 2",
+    "sql": "SELECT DISTINCT T2.BusinessEntityID, T2.JobTitle FROM Document AS T1 INNER JOIN Employee AS T2 ON T1.Owner = T2.BusinessEntityID WHERE T1.Status = 2"
+  },
+  {
+    "question": "What is the pay frequency of the oldest employee?",
+    "evidence": "oldest employee refers to min(BirthDate); PayFrequency = 1 refers to \u2018Salary received monthly\u2019; PayFrequency = 2 refers to \u2018Salary received biweekly'",
+    "sql": "SELECT T1.PayFrequency FROM EmployeePayHistory AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID ORDER BY T2.BirthDate ASC LIMIT 1"
+  },
+  {
+    "question": "Among the employees whose pay frequencies are the highest, how many of them are married?",
+    "evidence": "married refers to MaritalStatus = M; highest pay frequency refers to PayFrequency = 2",
+    "sql": "SELECT COUNT(T1.BusinessEntityID) FROM EmployeePayHistory AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.MaritalStatus = 'M' AND T1.PayFrequency = ( SELECT PayFrequency FROM EmployeePayHistory ORDER BY PayFrequency DESC LIMIT 1 )"
+  },
+  {
+    "question": "For the employee who has been hired the latest, what is his or her pay rate?",
+    "evidence": "hired the latest refers to max(HireDate)",
+    "sql": "SELECT T1.Rate FROM EmployeePayHistory AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID ORDER BY T2.HireDate DESC LIMIT 1"
+  },
+  {
+    "question": "Among the employees who have a pay rate of above 40, how many of them are male?",
+    "evidence": "pay rate above 40 refers to Rate>40; male employee refers to Gender = M",
+    "sql": "SELECT SUM(CASE WHEN T2.Gender = 'M' THEN 1 ELSE 0 END) FROM EmployeePayHistory AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.Rate > 40"
+  },
+  {
+    "question": "What is the highest pay rate of the employees who are exempt from collective bargaining?",
+    "evidence": "employee exempt from collective bargaining refers to SalariedFlag = 1; highest pay rate refers to max(Rate)",
+    "sql": "SELECT T1.Rate FROM EmployeePayHistory AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.SalariedFlag = 1 ORDER BY T1.Rate DESC LIMIT 1"
+  },
+  {
+    "question": "For the employees who have the highest pay frequency, please list their vacation hours.",
+    "evidence": "highest pay frequency refers to PayFrequency = 2",
+    "sql": "SELECT T2.VacationHours FROM EmployeePayHistory AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.BusinessEntityID = ( SELECT BusinessEntityID FROM EmployeePayHistory ORDER BY Rate DESC LIMIT 1 )"
+  },
+  {
+    "question": "What is the pay rate of the employee who has the longest vacation hours?",
+    "evidence": "longest vacation hour refers to max(VacationHours)",
+    "sql": "SELECT T1.Rate FROM EmployeePayHistory AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID ORDER BY T2.VacationHours DESC LIMIT 1"
+  },
+  {
+    "question": "How many employees with a pay rate of over 35 have more than 10 sick leave hours?",
+    "evidence": "more than 10 sick leave hours refers to SickLeaveHours>10; pay rate over 35 refers to Rate>35;",
+    "sql": "SELECT COUNT(T1.BusinessEntityID) FROM EmployeePayHistory AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.SickLeaveHours > 10 AND T1.Rate > 35"
+  },
+  {
+    "question": "Among the active male employees, how many of them are paid with the highest frequency?",
+    "evidence": "active status of employees refers to CurrentFlag = 1; Male refers to Gender = 'M'; highest frequency refers to PayFrequency = 2;",
+    "sql": "SELECT COUNT(T1.BusinessEntityID) FROM EmployeePayHistory AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.CurrentFlag = 1 AND T2.Gender = 'M' AND T1.PayFrequency = 2"
+  },
+  {
+    "question": "What is the job position of the oldest employee?",
+    "evidence": "Oldest employee refers to Max ( Subtract((now())-BirthDate));",
+    "sql": "SELECT T2.PersonType FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID ORDER BY T1.BirthDate ASC LIMIT 1"
+  },
+  {
+    "question": "What is the name style of the employee with the lowest pay rate?",
+    "evidence": "lowest pay rate refers to Min(Rate);",
+    "sql": "SELECT T2.NameStyle FROM EmployeePayHistory AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.Rate IS NOT NULL ORDER BY T1.Rate ASC LIMIT 1"
+  },
+  {
+    "question": "Among the employees who are married, how many of them have a western name style?",
+    "evidence": "married refers to MaritalStatus = 'M'; western name style refers to NameStyle = '0';",
+    "sql": "SELECT COUNT(T1.BusinessEntityID) FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.NameStyle = 0 AND T1.MaritalStatus = 'M'"
+  },
+  {
+    "question": "Among the employees who have more than 10 hours of sick leave, how many of them wish to receive e-mail promotions?",
+    "evidence": "Contact does wish to receive e-mail promotions refers to EmailPromotion = (1,2); more than 10 hours of sick leave refer to SickLeaveHours >10;",
+    "sql": "SELECT COUNT(T1.BusinessEntityID) FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.EmailPromotion = 1 AND T1.SickLeaveHours > 10"
+  },
+  {
+    "question": "What is the first name of the male employee who has a western name style?",
+    "evidence": "western name style refers to NameStyle = 0; Male refers to Gender = 'M';",
+    "sql": "SELECT T2.FirstName FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.NameStyle = 0 AND T1.Gender = 'M'"
+  },
+  {
+    "question": "Among the active employees, how many of them have a courtesy title of \"Mr\"?",
+    "evidence": "active status of employees refers to CurrentFlag = 1;",
+    "sql": "SELECT COUNT(T1.BusinessEntityID) FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.CurrentFlag = 1 AND T2.Title = 'Mr.'"
+  },
+  {
+    "question": "Please give the personal information of the married employee who has the highest pay rate.",
+    "evidence": "married refers to MaritalStatus = 'M'; Highest pay rate refers to Max(Rate)",
+    "sql": "SELECT T2.Demographics FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN EmployeePayHistory AS T3 ON T2.BusinessEntityID = T3.BusinessEntityID WHERE T1.MaritalStatus = 'M' ORDER BY T3.Rate DESC LIMIT 1"
+  },
+  {
+    "question": "Among the married employees with the highest pay frequency, how many of them have an eastern name style?",
+    "evidence": "married refers to MaritalStatus = 'M'; Eastern name style refers to NameStyle = 1;",
+    "sql": "SELECT COUNT(T1.BusinessEntityID) FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN EmployeePayHistory AS T3 ON T2.BusinessEntityID = T3.BusinessEntityID WHERE T1.MaritalStatus = 'M' AND T2.NameStyle = 1 AND T3.Rate = ( SELECT Rate FROM EmployeePayHistory ORDER BY Rate DESC LIMIT 1 )"
+  },
+  {
+    "question": "How many active employees do not wish to receive e-mail promotions?",
+    "evidence": "active status of employees refers to CurrentFlag = 1; the employee does not wish to receive an e-mail promotion refers to EmailPromotion = 0;",
+    "sql": "SELECT COUNT(T1.BusinessEntityID) FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.CurrentFlag = 1 AND T2.EmailPromotion = 1"
+  },
+  {
+    "question": "Average cost of purchase orders made during the first six months of 2012.",
+    "evidence": "purchase orders refers to TransactionType = 'P'; first six months of 2012 refers to TransactionDate bewteen '2012-01-01'and '2012-06-30'; average = DIVIDE(ActualCost where TransactionType = 'P', count(TransactionID))\n",
+    "sql": "SELECT CAST(SUM(ActualCost) AS REAL) / COUNT(TransactionID) FROM TransactionHistoryArchive WHERE TransactionType = 'P' AND TransactionDate >= '2012-01-01' AND TransactionDate < '2012-07-01'"
+  },
+  {
+    "question": "What percentage of male employees hired throughout the years 2009 are married?",
+    "evidence": "male refers to Gender = 'M'; hired throughout the years 2009 refers to Year(HireDate) = 2009; married refers to MaritalStatus = 'M'; percentage = DIVIDE(count(BusinessEntityID(Gender = 'M'& Year(HireDate) = '2009& MaritalStatus = 'M')), count(BusinessEntityID(Gender = 'M'& Year(HireDate) = 2009)))\n\n",
+    "sql": "SELECT CAST(SUM(CASE WHEN MaritalStatus = 'M' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(BusinessEntityID) FROM Employee WHERE SUBSTR(HireDate, 1, 4) = '2009' AND Gender = 'M'"
+  },
+  {
+    "question": "List, by ProductID, all products whose profit, relative to the standard price, is negative.",
+    "evidence": "Profit = SUBTRACT(StandardPrice, LastRecipeCost)\n",
+    "sql": "SELECT DISTINCT ProductID FROM ProductVendor WHERE StandardPrice - LastReceiptCost < 0"
+  },
+  {
+    "question": "What is the percentage, by number of sales order units, for orders with quantities not greater than 3 and a discount of 0.2?",
+    "evidence": "quantities not greater than 3 refers to OrderQty<3; discount of 0.2 refers to UnitPriceDiscount = 0.2; percentage = DIVIDE(count(SalesOrderID(OrderQty<3 & UnitPriceDiscount = 0.2)), count(SalesOrderID))*100%",
+    "sql": "SELECT CAST(SUM(CASE WHEN OrderQty < 3 AND UnitPriceDiscount = 0.2 THEN 1 ELSE 0 END) AS REAL) / COUNT(SalesOrderID) FROM SalesOrderDetail"
+  },
+  {
+    "question": "Lists all companies by BusinessEntityID that increased their current year sales by more than 60% over last year's sales and have a bonus greater than 3,000.",
+    "evidence": "increased their current year sales by more than 60% refers to\nDIVIDE(SUBTRACT(SalesYTD, SalesLastYear),SalesLastYear)>0.6",
+    "sql": "SELECT BusinessEntityID FROM SalesPerson WHERE SalesYTD > SalesLastYear + SalesLastyear * 0.6 AND Bonus > 3000"
+  },
+  {
+    "question": "Add the number of businesses that indicate their home address as their address and those whose address corresponds to the shipping address.",
+    "evidence": "their home address as their address refers to AddressTypeID = 2; address corresponds to the shipping address refers to AddressTypeID = 5",
+    "sql": "SELECT SUM(CASE WHEN T2.Name = 'Home' THEN 1 ELSE 0 END) , SUM(CASE WHEN T2.Name = 'Shipping' THEN 1 ELSE 0 END) FROM BusinessEntityAddress AS T1 INNER JOIN AddressType AS T2 ON T1.AddressTypeID = T2.AddressTypeID"
+  },
+  {
+    "question": "What company has a Colonial Voice card that expired in March 2005?",
+    "evidence": "Colonial Voice card refers to CardType = 'ColonialVoice' ; expired in March 2005 refers to ExpMonth = 3, ExpYear = 2005",
+    "sql": "SELECT T2.BusinessEntityID FROM CreditCard AS T1 INNER JOIN PersonCreditCard AS T2 ON T1.CreditCardID = T2.CreditCardID WHERE T1.CardType = 'ColonialVoice' AND T1.ExpMonth = 3 AND T1.ExpYear = 2005"
+  },
+  {
+    "question": "Sum the total number of products rejected for having a trim length that is too long.",
+    "evidence": "number of product rejected refers to ScrapedQty; trim length that is too long refers to scrap reason where Name = 'Trim length too long'",
+    "sql": "SELECT SUM(T2.ScrappedQty) FROM ScrapReason AS T1 INNER JOIN WorkOrder AS T2 ON T1.ScrapReasonID = T2.ScrapReasonID WHERE T1.Name = 'Trim length too long'"
+  },
+  {
+    "question": "If we discount the products that do not have any type of offer, how many different products have been sold in an amount greater than 2 units per order?",
+    "evidence": "do not have any type of offer refers to Description = 'No Discount'; sold in an amount greater than 2 refers to OrderQty>2",
+    "sql": "SELECT COUNT(DISTINCT T1.ProductID) FROM SalesOrderDetail AS T1 INNER JOIN SpecialOfferProduct AS T2 ON T1.SpecialOfferID = T2.SpecialOfferID INNER JOIN SpecialOffer AS T3 ON T2.SpecialOfferID = T3.SpecialOfferID WHERE T1.OrderQty > 2 AND T1.UnitPriceDiscount = 0"
+  },
+  {
+    "question": "What is the name of the subcategory to which the gray product with the lowest safety stock level belongs?",
+    "evidence": "gray is color of product",
+    "sql": "SELECT T1.Name FROM ProductSubcategory AS T1 INNER JOIN Product AS T2 USING (ProductSubcategoryID) WHERE T2.Color = 'Grey' GROUP BY T1.Name"
+  },
+  {
+    "question": "What is the product cost end date with the highest weight in grams?",
+    "evidence": "in grams refers to WeightUnitMeasureCode = 'G'",
+    "sql": "SELECT T2.EndDate FROM Product AS T1 INNER JOIN ProductCostHistory AS T2 ON T1.ProductID = T2.ProductID WHERE T1.WeightUnitMeasureCode = 'G' ORDER BY T1.Weight DESC LIMIT 1"
+  },
+  {
+    "question": "What is the employee of company number 1's full name?",
+    "evidence": "company number 1 refers to BusinessEntityId = 1; employee refers to PersonType = 'EM'; full name refers to FirstName + MiddleName + LastName",
+    "sql": "SELECT FirstName, MiddleName, LastName FROM Person WHERE BusinessEntityID = 1 AND PersonType = 'EM'"
+  },
+  {
+    "question": "What is the name of the supplier number 1492?",
+    "evidence": "supplier number 1492 refers to BusinessEntityId = 1492; name of the supplier = name from vendor",
+    "sql": "SELECT NAME FROM Vendor WHERE BusinessEntityID = 1492"
+  },
+  {
+    "question": "Please list any 3 product numbers with the lowest standard cost.",
+    "evidence": "product number = productID",
+    "sql": "SELECT ProductID FROM ProductCostHistory ORDER BY StandardCost ASC LIMIT 3"
+  },
+  {
+    "question": "How many black-colored products are there that cannot be sold?",
+    "evidence": "cannot be sold means product is not a salable item which refers to FinishedGoodsFlag = 0",
+    "sql": "SELECT COUNT(ProductID) FROM Product WHERE FinishedGoodsFlag = 0 AND Color = 'Black'"
+  },
+  {
+    "question": "What is the full address of address number 11906?",
+    "evidence": "address number refers to AddressID; full address refers to AddressLine1 + AddressLine2",
+    "sql": "SELECT AddressLine1, AddressLine2 FROM Address WHERE AddressID = 11906"
+  },
+  {
+    "question": "How many customers gave a product the best possible rating? Please list their names.",
+    "evidence": "customers' name refers to ReviewerName; best possible ratings means the highest rating = 5",
+    "sql": "SELECT ReviewerName FROM ProductReview WHERE Rating = 5"
+  },
+  {
+    "question": "What are the company that Adventure Works deal with that have poor credit rating? Please provide their business number.",
+    "evidence": "poor credit rating means bad credit; CreditRating = 5; Business number refers to BusinessEntityID",
+    "sql": "SELECT BusinessEntityID FROM Vendor WHERE CreditRating = ( SELECT CreditRating FROM Vendor ORDER BY CreditRating DESC LIMIT 1 )"
+  },
+  {
+    "question": "What is the currency of Brazil?",
+    "evidence": "",
+    "sql": "SELECT T1.Name FROM Currency AS T1 INNER JOIN CountryRegionCurrency AS T2 ON T1.CurrencyCode = T2.CurrencyCode INNER JOIN CountryRegion AS T3 ON T2.CountryRegionCode = T3.CountryRegionCode WHERE T3.Name = 'Brazil'"
+  },
+  {
+    "question": "How many people work in the finance department?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T2.BusinessEntityID) FROM Department AS T1 INNER JOIN EmployeeDepartmentHistory AS T2 ON T1.DepartmentID = T2.DepartmentID WHERE T1.Name = 'Finance'"
+  },
+  {
+    "question": "How long does it take for the business to receive the item it has purchased? Who is the vendor for business number 1496?",
+    "evidence": "business number refers to BusinessEntityID where BusinessEntityID = 1496; how long does it take refers to AverageLeadTime",
+    "sql": "SELECT T1.AverageLeadTime, T2.Name FROM ProductVendor AS T1 INNER JOIN Vendor AS T2 USING (businessentityid) WHERE T2.BusinessEntityID = 1496 GROUP BY T1.AverageLeadTime, T2.Name"
+  },
+  {
+    "question": "Which role has the most common contact among businesses?",
+    "evidence": "Most common contact among businesses refers to BusinessEntityContact with the most name",
+    "sql": "SELECT T1.Name FROM ContactType AS T1 INNER JOIN BusinessEntityContact AS T2 ON T1.ContactTypeID = T2.ContactTypeID GROUP BY T1.Name ORDER BY COUNT(T1.Name) DESC LIMIT 1"
+  },
+  {
+    "question": "What are the salespeople's email addresses?",
+    "evidence": "Salespeople refers to PersonType = 'SP'",
+    "sql": "SELECT T2.EmailAddress FROM Person AS T1 INNER JOIN EmailAddress AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.PersonType = 'SP'"
+  },
+  {
+    "question": "Which position does Suchitra hold?",
+    "evidence": "position refers to JobTitle",
+    "sql": "SELECT T2.JobTitle FROM Person AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.FirstName = 'Suchitra'"
+  },
+  {
+    "question": "How many employees work for AdvertureWorks that is single?",
+    "evidence": "Employees refer to PersonType = 'EM'; Single refers to MaritalStatus = 's'",
+    "sql": "SELECT COUNT(T1.BusinessentityID) FROM Person AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.PersonType = 'EM' AND T2.MaritalStatus = 'S'"
+  },
+  {
+    "question": "How much do the works data saved in English and Arabic differ from one another?",
+    "evidence": "Data saved in English refers to the name of the language where Culture.Name = 'English'; data saved in Arabic refers to the name of the language where Culture.Name = 'Arabic';\u00a0\u00a0 SUBTRACT(count(Name = 'English'), count(Name = 'Bothell'))",
+    "sql": "SELECT SUM(CASE WHEN T1.Name = 'English' THEN 1 ELSE 0 END) - SUM(CASE WHEN T1.Name = 'Arabic' THEN 1 ELSE 0 END) FROM Culture AS T1 INNER JOIN ProductModelProductDescriptionCulture AS T2 ON T1.CultureID = T2.CultureID WHERE T1.Name = 'English' OR T1.Name = 'Arabic'"
+  },
+  {
+    "question": "What is the location of business number 1?",
+    "evidence": "Location refers to AddressLine1; business number refers to the BusinessEntityID where BusinessEntityID = 1",
+    "sql": "SELECT T1.AddressLine1 FROM Address AS T1 INNER JOIN BusinessEntityAddress AS T2 USING (AddressID) WHERE T2.BusinessEntityID = 1"
+  },
+  {
+    "question": "Please list the businesses along with their numbers that have their accounts located in Duvall.",
+    "evidence": "Business along with their numbers refers to the BusinessEntityID; located in Duvall refers to City = 'Duvall'",
+    "sql": "SELECT T2.BusinessEntityID FROM Address AS T1 INNER JOIN BusinessEntityAddress AS T2 ON T1.AddressID = T2.AddressID WHERE T1.City = 'Duvall'"
+  },
+  {
+    "question": "Where is the address 15873 located, in what city and state? Does that city belong to a province where the code exists?",
+    "evidence": "Address number 15873 refers to AddressID = '15873'; IsOnlyStateProvinceCode = '0' refers to StateProvinceCode exists; IsOnlyStateProvinceCode = '1' refers to StateProvinceCode unavailable;",
+    "sql": "SELECT T2.City, T1.Name, T1.IsOnlyStateProvinceFlag FROM StateProvince AS T1 INNER JOIN Address AS T2 ON T1.StateProvinceID = T2.StateProvinceID WHERE T2.AddressID = 15873"
+  },
+  {
+    "question": "Which year is credit card No.9648's Expiration Year?",
+    "evidence": "Expiration year refers to ExpYear",
+    "sql": "SELECT ExpYear FROM CreditCard WHERE CreditCardID = 9648"
+  },
+  {
+    "question": "What is the location id for Debur and Polish?",
+    "evidence": "Debur and Polish is name of manufacturing location",
+    "sql": "SELECT LocationID FROM Location WHERE Name = 'Debur and Polish'"
+  },
+  {
+    "question": "What are the Department ids under the Sales and Marketing Group?",
+    "evidence": "Sales and Marketing is group name of a department",
+    "sql": "SELECT DepartmentID FROM Department WHERE GroupName = 'Sales and Marketing'"
+  },
+  {
+    "question": "Which sales person made the sale of 1635823.3967 last year? Give the Business Entity ID.",
+    "evidence": "",
+    "sql": "SELECT BusinessEntityID FROM SalesPerson WHERE SalesLastYear = '1635823.3967'"
+  },
+  {
+    "question": "What is the Shift start time for Shift ID No.2?",
+    "evidence": "",
+    "sql": "SELECT StartTime FROM Shift WHERE ShiftID = '2'"
+  },
+  {
+    "question": "What is contact Type ID No.16 represent for?",
+    "evidence": "",
+    "sql": "SELECT Name FROM ContactType WHERE ContactTypeID = '16'"
+  },
+  {
+    "question": "What is the minimum shipping charge for \"OVERSEAS - DELUXE\"?",
+    "evidence": "Minimum shipping charge refers to ShipBase; OVERSEAS - DELUXE is name of shipping company",
+    "sql": "SELECT ShipBase FROM ShipMethod WHERE Name = 'OVERSEAS - DELUXE'"
+  },
+  {
+    "question": "Give the Mauritius Rupee's currency code.",
+    "evidence": "Mauritius Rupee is name of currency",
+    "sql": "SELECT CurrencyCode FROM Currency WHERE Name = 'Mauritius Rupee'"
+  },
+  {
+    "question": "Name cellphone number's Type ID?",
+    "evidence": "Cellphone refers to Name = 'Cell'",
+    "sql": "SELECT PhoneNumberTypeID FROM PhoneNumberType WHERE Name = 'Cell'"
+  },
+  {
+    "question": "Where is Business Entity ID No.4 located at? Give the address down to street.",
+    "evidence": "Located refers to the total address of the entity that comprises city, addressline1, addressline2",
+    "sql": "SELECT AddressLine1, AddressLine2 FROM Address WHERE AddressID IN ( SELECT AddressID FROM BusinessEntityAddress WHERE BusinessEntityID = 4 )"
+  },
+  {
+    "question": "For the document Control Assistant who was born on 1975/12/25, how many private documents did he/she have?",
+    "evidence": "Document Control Assistant refers\u00a0to the\u00a0JobTitle = 'Document Control Assistant'; born on 1975/12/25 refers to BirthDate = '1975-12-25'; private documents indicate that DocumentSummary is null",
+    "sql": "SELECT COUNT(T2.BusinessEntityID) FROM Document AS T1 INNER JOIN Employee AS T2 ON T1.Owner = T2.BusinessEntityID WHERE T2.JobTitle = 'Document Control Assistant' AND T2.BirthDate = '1975-12-25' AND T1.DocumentSummary IS NULL"
+  },
+  {
+    "question": "How many letters are there in Catherine Ward's e-mail account passwords?",
+    "evidence": "Catherine Ward refers to the name of BusinessEntityID; how many letters in password for the e-mail account refers to LENGTH(PasswordHash)",
+    "sql": "SELECT LENGTH(T2.PasswordHash) FROM Person AS T1 INNER JOIN Password AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.FirstName = 'Catherine' AND T1.LastName = 'Ward'"
+  },
+  {
+    "question": "What rating did Jill give for HL Mountain Pedal?",
+    "evidence": "Jill refers to the name of reviewer; HL Mountain Pedal refers to the name of the product",
+    "sql": "SELECT T1.Rating FROM ProductReview AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T1.ReviewerName = 'Jill' AND T2.Name = 'HL Mountain Pedal'"
+  },
+  {
+    "question": "Did Rachel Valdez complete her sales task?",
+    "evidence": "Complete sales task refers to meeting sales quota; if Bonus = 0, it means this salesperson doesn't meet quota and vice versa",
+    "sql": "SELECT T1.Bonus FROM SalesPerson AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.FirstName = 'Rachel' AND T2.LastName = 'Valdez'"
+  },
+  {
+    "question": "How many types of tax did the sales happen in Quebec have?",
+    "evidence": "If Name = \"+\" in the value from SalesTaxRate, it means this sales are charged by multiple types of tax; Quebec refers to the name of State Province",
+    "sql": "SELECT COUNT(DISTINCT T1.Name) FROM SalesTaxRate AS T1 INNER JOIN StateProvince AS T2 ON T1.StateProvinceID = T2.StateProvinceID WHERE T2.Name = 'Quebec'"
+  },
+  {
+    "question": "What's Kevin A Wright's email address?",
+    "evidence": "",
+    "sql": "SELECT T2.EmailAddress FROM Person AS T1 INNER JOIN EmailAddress AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.FirstName = 'Kevin' AND T1.MiddleName = 'A' AND T1.LastName = 'Wright'"
+  },
+  {
+    "question": "How is the Credit Rating for company whose rowguid is \"33671A4E-DF2B-4879-807B-E3F930DD5C0C\"?",
+    "evidence": "CreditRating = 1 means 'Superior'; CreditRating = 2 means 'Excellent'; CreditRating = 3 means 'Above average'; CreditRating = 4 means 'Superior'; CreditRating = 5 means 'Below average'",
+    "sql": "SELECT T1.CreditRating FROM Vendor AS T1 INNER JOIN BusinessEntity AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.rowguid = '33671A4E-DF2B-4879-807B-E3F930DD5C0C'"
+  },
+  {
+    "question": "What is the PreferredVendorStatus for the company which has the rowguid of \"684F328D-C185-43B9-AF9A-37ACC680D2AF\"?",
+    "evidence": "PreferredVendorStatus = 1 means 'Do not use if another vendor is available'; CreditRating = 2 means 'Preferred over other vendors supplying the same product'",
+    "sql": "SELECT T1.PreferredVendorStatus FROM Vendor AS T1 INNER JOIN BusinessEntity AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.rowguid = '684F328D-C185-43B9-AF9A-37ACC680D2AF'"
+  },
+  {
+    "question": "For person id No.2054, is his/her vendor still active?",
+    "evidence": "ActiveFlag = 1 means 'Vendor no longer used'; ActiveFlag = 2 means 'Vendor is actively used",
+    "sql": "SELECT T1.ActiveFlag FROM Vendor AS T1 INNER JOIN BusinessEntityContact AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.PersonID = 2054"
+  },
+  {
+    "question": "What's Lynn N Tsoflias's job title?",
+    "evidence": "",
+    "sql": "SELECT T2.JobTitle FROM Person AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.FirstName = 'Lynn' AND T1.MiddleName = 'N' AND T1.LastName = 'Tsoflias'"
+  },
+  {
+    "question": "What is the number of the sub categories for bikes?",
+    "evidence": "Bike refers to the name of the product category, therefore ProductCategoryID = 1",
+    "sql": "SELECT COUNT(*) FROM ProductCategory AS T1 INNER JOIN ProductSubcategory AS T2 ON T1.ProductCategoryID = T2.ProductCategoryID WHERE T1.Name = 'Bikes'"
+  },
+  {
+    "question": "What are the product assembly ID that come with unit measure code EA and BOM level of 2, at the same time have per assembly quantity of more than 10?",
+    "evidence": "Per assembly quantity of more than 10 is expresses as PerAssemblyQty>10",
+    "sql": "SELECT ProductAssemblyID FROM BillOfMaterials WHERE UnitMeasureCode = 'EA' AND BOMLevel = 2 AND PerAssemblyQty > 10"
+  },
+  {
+    "question": "What are the total per assembly quantity for unit measure code EA, IN and OZ respectively? What are the name of these 3 code?",
+    "evidence": "Pre assembly quantity refers to PerAssemblyQty",
+    "sql": "SELECT SUM(T1.PerAssemblyQty), T2.Name FROM BillOfMaterials AS T1 INNER JOIN UnitMeasure AS T2 ON T1.UnitMeasureCode = T2.UnitMeasureCode WHERE T1.UnitMeasureCode IN ('EA', 'IN', 'OZ') GROUP BY T2.Name"
+  },
+  {
+    "question": "Which product ID do not have any work order ID?",
+    "evidence": "Do not have any work order ID means WorkOrderID is null",
+    "sql": "SELECT ProductID FROM Product WHERE ProductID NOT IN ( SELECT T1.ProductID FROM Product AS T1 INNER JOIN WorkOrder AS T2 ON T1.ProductID = T2.ProductID )"
+  },
+  {
+    "question": "State the full name of accountants in the company.",
+    "evidence": "Accountants refers to JobTitle = 'Accountant'; full name includes FirstName, LastName, and MiddleName",
+    "sql": "SELECT T2.FirstName, T2.MiddleName, T2.LastName FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.JobTitle = 'Accountant'"
+  },
+  {
+    "question": "What is the job position currently occupied by Ken J S\u00c3\u00a1nchez?",
+    "evidence": "Job position refers to JobTitle",
+    "sql": "SELECT T1.JobTitle FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.FirstName = 'Ken' AND T2.MiddleName = 'J' AND T2.LastName = 'S\u00e1nchez'"
+  },
+  {
+    "question": "How many male employees do not wish to receive e-mail promotion?",
+    "evidence": "Male refers to Gender = 'M'; employees do not wish to receive any e-mail promotions are marked as EmailPromotion = 0",
+    "sql": "SELECT COUNT(T1.BusinessEntityID) FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.EmailPromotion = 0 AND T1.Gender = 'M'"
+  },
+  {
+    "question": "How many of the non-sales employees are married?",
+    "evidence": "Married refers to MaritalStatus = 'M';\u00a0 non-sales employees refer to PersonType = 'EM'",
+    "sql": "SELECT COUNT(T1.BusinessEntityID) FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.PersonType = 'EM' AND T1.MaritalStatus = 'M'"
+  },
+  {
+    "question": "Among the Production Technicians who are single, how many of them are vendor contact?",
+    "evidence": "Production Technicians refer to the\u00a0 JobTitle = 'Production Technician%'; single refers to MaritalStatus = 'S'; Vendor contact refers to PersonType = 'VC'",
+    "sql": "SELECT COUNT(T1.BusinessEntityID) FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.JobTitle LIKE 'Production Technician%' AND T1.MaritalStatus = 'S' AND T2.PersonType = 'VC'"
+  },
+  {
+    "question": "What is the total sick leave hours of employees who do not wish to receive any e-mail promotion?",
+    "evidence": "Employees who do not wish to receive any e-mail promotions are marked as EmailPromotion = 0",
+    "sql": "SELECT SUM(T1.SickLeaveHours) FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.EmailPromotion = 0"
+  },
+  {
+    "question": "Among the sales people, who are hired prior to 2010?",
+    "evidence": "Sales people refer to PersonType = 'SP'; hired prior to 2010 means the person's hiring date was before 2010, therefore year(HireDate)<2010",
+    "sql": "SELECT COUNT(T1.BusinessEntityID) FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.PersonType = 'SP' AND SUBSTR(T1.HireDate, 0, 4) < 2010"
+  },
+  {
+    "question": "How many people with the name Alex are single and occupying organization level of 1?",
+    "evidence": "Alex refers to FirstName = 'Alex'; single refers to MaritalStatus = 'S'",
+    "sql": "SELECT COUNT(T1.BusinessEntityID) FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.FirstName = 'Alex' AND T1.MaritalStatus = 'S' AND T1.OrganizationLevel = 1"
+  },
+  {
+    "question": "State the last name and job title of owner for document \"Crank Arm and Tire Maintenance\".",
+    "evidence": "The owner refers to BusinessEntityID",
+    "sql": "SELECT T1.LastName, T3.JobTitle FROM Person AS T1 INNER JOIN Document AS T2 ON T1.BusinessEntityID = T2.Owner INNER JOIN Employee AS T3 ON T1.BusinessEntityID = T3.BusinessEntityID WHERE T2.Title = 'Crank Arm and Tire Maintenance'"
+  },
+  {
+    "question": "Among the sales people who achieved projected sales quota 2013, is there any person from territory ID 1? If yes, state the business entity ID.",
+    "evidence": "projected sales quota refers to SalesQuota; projected sales quota in 2013 refers to year(QuotaDate) = 2013;",
+    "sql": "SELECT DISTINCT T1.BusinessEntityID FROM SalesPerson AS T1 INNER JOIN SalesPersonQuotaHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.TerritoryID = 1 AND STRFTIME('%Y', QuotaDate) = '2013'"
+  },
+  {
+    "question": "List down the email address of female single employees.",
+    "evidence": "female refers to Gender = 'F'; single refers to MaritalStatus = 'S';",
+    "sql": "SELECT T3.EmailAddress FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN EmailAddress AS T3 ON T2.BusinessEntityID = T3.BusinessEntityID WHERE T1.Gender = 'F' AND T1.MaritalStatus = 'S'"
+  },
+  {
+    "question": "What are the color of products that were reviewed?",
+    "evidence": "",
+    "sql": "SELECT T1.Color FROM Product AS T1 INNER JOIN ProductReview AS T2 ON T1.ProductID = T2.ProductID WHERE T1.ProductID = 709 OR 937 OR 798"
+  },
+  {
+    "question": "Provide the business entity ID who did not achieved projected yearly sales quota in 2013.",
+    "evidence": "projected yearly sales quota refers to SalesQuota; sales quota in 2013 refers to year(QuotaDate) = 2013; person who did not achieve projected yearly sales quota refers to SalesQuota>SalesYTD;",
+    "sql": "SELECT DISTINCT T1.BusinessEntityID FROM SalesPerson AS T1 INNER JOIN SalesPersonQuotaHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE STRFTIME('%Y', T2.QuotaDate) = '2013' AND T1.SalesQuota < T1.SalesLastYear"
+  },
+  {
+    "question": "Among the employees who wish to receive e-mail promotion from AdventureWorks, how many percent of them are female?",
+    "evidence": "female refers to Gender = 'F'; employee who wish to receive email promotion refers to EmailPromotion = 1; percentage = DIVIDE(SUM(Gender = 'F')), (sum(Gender = 'F' or Gender = 'M'))) as percentage;",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.Gender = 'F' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.BusinessEntityID) FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.EmailPromotion = 1"
+  },
+  {
+    "question": "How many types of credit cards are there and how many are vista?",
+    "evidence": "type of credit card refers to CardType; CardType = 'Vista';",
+    "sql": "SELECT COUNT(CardNumber) FROM CreditCard WHERE CardType = 'vista'"
+  },
+  {
+    "question": "What is the name of the product with the id \"475\"?",
+    "evidence": "",
+    "sql": "SELECT Name FROM Product WHERE ProductID = 475"
+  },
+  {
+    "question": "What is the name of the territory assigned to the sales person with business id \"277\"?",
+    "evidence": "business id refers to BusinessEntityID",
+    "sql": "SELECT T2.Name FROM SalesPerson AS T1 INNER JOIN SalesTerritory AS T2 ON T1.TerritoryID = T2.TerritoryID WHERE T1.BusinessEntityID = 277"
+  },
+  {
+    "question": "What is the full name of the Vice President of Production?",
+    "evidence": "full name = FirstName+MiddleName+LastName; Vice President of Production is a JobTitle;",
+    "sql": "SELECT T2.FirstName, T2.MiddleName, T2.LastName FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.JobTitle = 'Vice President of Production'"
+  },
+  {
+    "question": "What is the email address of the Facilities Manager?",
+    "evidence": "Facilities Manager is a job title",
+    "sql": "SELECT T3.EmailAddress FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN EmailAddress AS T3 ON T2.BusinessEntityID = T3.BusinessEntityID WHERE T1.JobTitle = 'Facilities Manager'"
+  },
+  {
+    "question": "How many customers are there in Canada?",
+    "evidence": "Canada is name of sales territory",
+    "sql": "SELECT COUNT(T2.CustomerID) FROM SalesTerritory AS T1 INNER JOIN Customer AS T2 ON T1.TerritoryID = T2.TerritoryID WHERE T1.Name = 'Canada'"
+  },
+  {
+    "question": "List the first names of the people with more than 65 sick leave hours.",
+    "evidence": "SickLeaveHours>65;",
+    "sql": "SELECT T2.FirstName FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.SickLeaveHours > 65"
+  },
+  {
+    "question": "Among all the production technicians, how many have a below average pay rate for a production technician?",
+    "evidence": "production technician is a job title; below average rate refers to Rate<AVG(Rate);",
+    "sql": "SELECT COUNT(T1.BusinessEntityID) FROM Employee AS T1 INNER JOIN EmployeePayHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.JobTitle LIKE 'Production Technician%' AND T2.Rate < ( SELECT AVG(T2.Rate) FROM Employee AS T1 INNER JOIN EmployeePayHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.JobTitle LIKE 'Production Technician%' )"
+  },
+  {
+    "question": "What is the total cost for all the orders placed on 5/29/2013?",
+    "evidence": "total cost = SUM(TotalDue); OrderDate = '2013-05-29';",
+    "sql": "SELECT SUM(TotalDue) FROM PurchaseOrderHeader WHERE OrderDate LIKE '2013-05-29%'"
+  },
+  {
+    "question": "What is the most common first name among the vendor contact?",
+    "evidence": "vendor contact refers to PersonType = 'VC';",
+    "sql": "SELECT FirstName FROM Person WHERE PersonType = 'VC' GROUP BY FirstName ORDER BY COUNT(*) DESC LIMIT 1"
+  },
+  {
+    "question": "List the full name of all the 'Production Technician - WC50'",
+    "evidence": "full name = FirstName+MiddleName+LastName; Production Technician - WC50 is a job title;",
+    "sql": "SELECT T2.FirstName, T2.MiddleName, T2.LastName FROM Employee AS T1 INNER JOIN Person AS T2 USING (BusinessEntityID) WHERE T1.JobTitle = 'Production Technician - WC50' GROUP BY T2.FirstName, T2.MiddleName, T2.LastName"
+  },
+  {
+    "question": "How many Minipumps have been sold?",
+    "evidence": "Minipump is name of a product",
+    "sql": "SELECT COUNT(OrderQty) FROM SalesOrderDetail WHERE ProductID IN ( SELECT ProductID FROM Product WHERE Name = 'Minipump' )"
+  },
+  {
+    "question": "What is the person's business ID with a vista credit card number \"11113366963373\"?",
+    "evidence": "business id refers to BusinessEntityID",
+    "sql": "SELECT T2.BusinessEntityID FROM CreditCard AS T1 INNER JOIN PersonCreditCard AS T2 ON T1.CreditCardID = T2.CreditCardID WHERE T1.CardNumber = 11113366963373"
+  },
+  {
+    "question": "List all the names of products with the special offer \"15\".",
+    "evidence": "",
+    "sql": "SELECT T2.Name FROM SpecialOfferProduct AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T1.SpecialOfferID = 15"
+  },
+  {
+    "question": "What is the credit card number for Michelle E Cox?",
+    "evidence": "credit card number refers to CreditCardID",
+    "sql": "SELECT T3.CreditCardID FROM Person AS T1 INNER JOIN PersonCreditCard AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN CreditCard AS T3 ON T2.CreditCardID = T3.CreditCardID WHERE T1.FirstName = 'Michelle' AND T1.MiddleName = 'E' AND T1.LastName = 'Cox'"
+  },
+  {
+    "question": "What is the reason for sales order \"51883\"?",
+    "evidence": "reason means the category of sales reason which refers to ReasonType",
+    "sql": "SELECT T2.Name FROM SalesOrderHeaderSalesReason AS T1 INNER JOIN SalesReason AS T2 ON T1.SalesReasonID = T2.SalesReasonID WHERE T1.SalesOrderID = 51883"
+  },
+  {
+    "question": "What is the credit card number for the sales order \"45793\"?",
+    "evidence": "",
+    "sql": "SELECT T2.CardNumber FROM SalesOrderHeader AS T1 INNER JOIN CreditCard AS T2 ON T1.CreditCardID = T2.CreditCardID WHERE T1.SalesOrderID = 45793"
+  },
+  {
+    "question": "List all the sales people in the Northwest US.",
+    "evidence": "Northwest is name of SalesTerritory; US is the CountryRegionCode;",
+    "sql": "SELECT T2.BusinessEntityID FROM SalesTerritory AS T1 INNER JOIN SalesPerson AS T2 ON T1.TerritoryID = T2.TerritoryID WHERE T1.Name = 'Northwest' AND T1.CountryRegionCode = 'US'"
+  },
+  {
+    "question": "Which Production Technician has the highest pay rate?",
+    "evidence": "highest pay rate refers to MAX(Rate);",
+    "sql": "SELECT T1.BusinessEntityID FROM Employee AS T1 INNER JOIN EmployeePayHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.JobTitle LIKE 'Production Technician%' ORDER BY T2.Rate DESC LIMIT 1"
+  },
+  {
+    "question": "Who is the sales person in charge of the territory with the id \"9\"? Provide their full name.",
+    "evidence": "full name = FirstName+MiddleName+LastName;",
+    "sql": "SELECT T2.FirstName, T2.MiddleName, T2.LastName FROM SalesPerson AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.TerritoryID = 9"
+  },
+  {
+    "question": "What is the description of the discount for the product with the id \"762\"?",
+    "evidence": "",
+    "sql": "SELECT T2.Description FROM SpecialOfferProduct AS T1 INNER JOIN SpecialOffer AS T2 ON T1.SpecialOfferID = T2.SpecialOfferID WHERE T1.ProductID = 762"
+  },
+  {
+    "question": "When did the company hired its first Accountant?",
+    "evidence": "Accountant is a job title; first hired = MIN(HireDate)",
+    "sql": "SELECT MIN(HireDate) FROM Employee WHERE JobTitle = 'Accountant'"
+  },
+  {
+    "question": "What is the profit on net of the vendor with the highest standard price? If there are two vendors of the same amount, calculate only for one vendor.",
+    "evidence": "profit on net = SUBTRACT(LastReceiptCost, StandardPrice);",
+    "sql": "SELECT LastReceiptCost - StandardPrice FROM ProductVendor ORDER BY StandardPrice DESC LIMIT 1"
+  },
+  {
+    "question": "How many departments did Sheela Ward work in between 1/1/2011 to 12/31/2012",
+    "evidence": "number of departments an employee works for between 2011 and 2012 refers to year(StartDate) BETWEEN 2011 AND 2012 and year(EndDate) BETWEEN 2011 and 2012;",
+    "sql": "SELECT COUNT(T3.Name) FROM Person AS T1 INNER JOIN EmployeeDepartmentHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN Department AS T3 ON T2.DepartmentID = T3.DepartmentID WHERE T1.FirstName = 'Sheela' AND T1.LastName = 'Word' AND STRFTIME('%Y', T3.ModifiedDate) BETWEEN '2011' AND '2012'"
+  },
+  {
+    "question": "What is the age of the oldest Marketing Specialist by 12/31/2015 and what is his/her hourly rate?",
+    "evidence": "age as of 12/31/2015 = SUBTRACT(2015, year(BirthDate)); hourly rate refers to Rate;",
+    "sql": "SELECT 2015 - STRFTIME('%Y', T1.BirthDate), T2.Rate FROM Employee AS T1 INNER JOIN EmployeePayHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.JobTitle = 'Marketing Specialist' ORDER BY 2015 - STRFTIME('%Y', T1.BirthDate) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the position of the employee with the 10th highest salary? Indicate his/her salary amount and his/her full name.",
+    "evidence": "salary and Rate are synonyms; full name = FirstName+MiddleName+LastName;",
+    "sql": "SELECT T2.JobTitle, T1.Rate, T3.FirstName, T3.MiddleName, T3.LastName FROM EmployeePayHistory AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN Person AS T3 ON T2.BusinessEntityID = T3.BusinessEntityID ORDER BY T1.Rate DESC LIMIT 9, 1"
+  },
+  {
+    "question": "What is the profit of a single product that received the highest rating from John Smith? List the product/s' names.",
+    "evidence": "highest rating refers to Rating = 5; profit = SUBTRACT(ListPrice, StandardCost);",
+    "sql": "SELECT T1.ListPrice - T1.StandardCost, T1.Name FROM Product AS T1 INNER JOIN ProductReview AS T2 ON T1.ProductID = T2.ProductID WHERE T2.ReviewerName = 'John Smith' ORDER BY T2.Rating DESC LIMIT 1"
+  },
+  {
+    "question": "What is the salary rate per hour that the company paid to the first 5 employees that they hired?",
+    "evidence": "salary rate per hour refers to Rate; first 5 employees that were hired refers to 5 oldest HireDate;",
+    "sql": "SELECT T1.Rate FROM EmployeePayHistory AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN Person AS T3 ON T2.BusinessEntityID = T3.BusinessEntityID ORDER BY T2.HireDate ASC LIMIT 0, 5"
+  },
+  {
+    "question": "Among the vendors with maximum orders betweeen 500 to 750, which vendor has the 10th highest profit on net?",
+    "evidence": "maximum orders refers to MaxOrderQty; MaxOrderQty BETWEEN '500' AND '750'; profit on net = SUBTRACT(LastReceiptCost, StandardPrice);",
+    "sql": "SELECT T2.Name FROM ProductVendor AS T1 INNER JOIN Vendor AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.MaxOrderQty BETWEEN 500 AND 750 ORDER BY T1.LastReceiptCost - T1.StandardPrice DESC LIMIT 9, 1"
+  },
+  {
+    "question": "Jill ranked which medium-quality class product as the highest, and how long will it take the company to manufacture such a product?",
+    "evidence": "second-lowest rating refers to Rating = 2; high-quality class product refers to Class = 'H'; length of time it takes the company to manufacture a product refers to DaysToManufacture;",
+    "sql": "SELECT T1.DaysToManufacture FROM Product AS T1 INNER JOIN ProductReview AS T2 ON T1.ProductID = T2.ProductID WHERE T2.Rating = 5 AND T1.Class = 'M' ORDER BY T2.Rating LIMIT 1"
+  },
+  {
+    "question": "What was the first job position that the company needed, and who was hired? Indicate his/her full name.",
+    "evidence": "job position and job title are synonyms; full name = FirstName+MiddleName+LastName;",
+    "sql": "SELECT T1.JobTitle, T2.FirstName, T2.MiddleName, T2.LastName FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID ORDER BY T1.HireDate LIMIT 1"
+  },
+  {
+    "question": "How many work orders with quantities ranging from 100 to 250 have a reorder point of no more than 375?",
+    "evidence": "work order refers to TransactionType = 'W'; Quantity BETWEEN 100 AND 250; ReorderPoint< = 375;",
+    "sql": "SELECT COUNT(T1.TransactionID) FROM TransactionHistory AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Quantity BETWEEN 100 AND 250 AND T2.ReorderPoint <= 375"
+  },
+  {
+    "question": "How frequently does the first-ever Scheduling Assistant get paid?",
+    "evidence": "PayFrequency = 1 refers to \u2018Salary received monthly\u2019; PayFrequency = 2 refers to \u2018Salary received biweekly';",
+    "sql": "SELECT T2.PayFrequency FROM Employee AS T1 INNER JOIN EmployeePayHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.JobTitle = 'Scheduling Assistant' ORDER BY T1.HireDate LIMIT 1"
+  },
+  {
+    "question": "What product has the fewest online orders from one customer? List the product's class, line of business, and list price.",
+    "evidence": "fewest online orders refer to MIN(Quantity);",
+    "sql": "SELECT T2.Class, T2.ProductLine, T2.ListPrice FROM ShoppingCartItem AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID GROUP BY T1.ProductID ORDER BY SUM(Quantity) LIMIT 1"
+  },
+  {
+    "question": "What is the full name of the sales person who has the the highest commission percent received per sale?",
+    "evidence": "commision percent received per sale refers to CommissionPct; highest commision percent received per sale refers to MAX(CommissionPcT); full name = FirstName+MiddleName+LastName;",
+    "sql": "SELECT T2.FirstName, T2.MiddleName, T2.LastName FROM SalesPerson AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID ORDER BY T1.CommissionPct DESC LIMIT 1"
+  },
+  {
+    "question": "What is the full name of the second oldest person in the company at the time he was hired?",
+    "evidence": "age at the time of being hired = SUBTRACT(HireDate, BirthDate); full name = FirstName+MiddleName+LastName;",
+    "sql": "SELECT T2.FirstName, T2.MiddleName, T2.LastName FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID ORDER BY STRFTIME('%Y', T1.HireDate) - STRFTIME('%Y', T1.BirthDate) DESC LIMIT 1, 1"
+  },
+  {
+    "question": "What is the total profit gained by the company from the product that has the highest amount of quantity ordered from online customers? Indicate the name of the product.",
+    "evidence": "profit = MULTIPLY(SUBTRACT(ListPrice, Standardcost)), (Quantity)));",
+    "sql": "SELECT (T2.ListPrice - T2.StandardCost) * SUM(T1.Quantity), T2.Name FROM ShoppingCartItem AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID GROUP BY T1.ProductID, T2.Name, T2.ListPrice, T2.StandardCost, T1.Quantity ORDER BY SUM(T1.Quantity) DESC LIMIT 1"
+  },
+  {
+    "question": "Among the sales with a tax applied to retail transaction, how many of them are charged by multiple types of taxes?",
+    "evidence": "tax applied to retail transaction refers to Taxtype = 1; sales that are charged with multiple types of tax refers to NAME LIKE '%+%';",
+    "sql": "SELECT COUNT(SalesTaxRateID) FROM SalesTaxRate WHERE Name LIKE '%+%'"
+  },
+  {
+    "question": "Please give the highest product cost of a purchase order.",
+    "evidence": "product cost refers to ActualCost; purchase order refers to TransactionType = 'P';",
+    "sql": "SELECT ActualCost FROM TransactionHistory WHERE TransactionType = 'P' ORDER BY ActualCost DESC LIMIT 1"
+  },
+  {
+    "question": "What is the highest profit on net for a product?",
+    "evidence": "profit on net = subtract(LastReceiptCost, StandardPrice)",
+    "sql": "SELECT LastReceiptCost - StandardPrice FROM ProductVendor ORDER BY LastReceiptCost - StandardPrice DESC LIMIT 1"
+  },
+  {
+    "question": "Which reviewer gives the biggest number of the highest rating?",
+    "evidence": "highest rating refers to MAX(Rating)",
+    "sql": "SELECT ReviewerName FROM ProductReview WHERE Rating = ( SELECT Rating FROM ProductReview ORDER BY Rating DESC LIMIT 1 )"
+  },
+  {
+    "question": "Which product gets the most reviews?",
+    "evidence": "most reviews refers to MAX(count(ProductID))\n\n",
+    "sql": "SELECT T2.Name FROM ProductReview AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID GROUP BY T1.ProductID ORDER BY COUNT(T1.ProductReviewID) DESC LIMIT 1"
+  },
+  {
+    "question": "Please list the reviewers who have given the highest rating for a medium class, women's product.",
+    "evidence": "highest rating refers to Rating = 5; high class refers to Class = 'H'; men's product refers to Style = 'M'",
+    "sql": "SELECT T1.ReviewerName FROM ProductReview AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T2.Class = 'M' AND T2.Style = 'W' AND T1.Rating = 5"
+  },
+  {
+    "question": "What is the class of the product with the most reviews?",
+    "evidence": "most review refers to MAX(count(comments)); high class refers to Class = 'H'; medium class refers to Class = 'M'; low class refers to Class = 'L'",
+    "sql": "SELECT T2.Class FROM ProductReview AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID GROUP BY T2.Class ORDER BY COUNT(T1.ProductReviewID) DESC LIMIT 1"
+  },
+  {
+    "question": "Please list the e-mails of the reviewers who have reviewed high class.",
+    "evidence": "high class refers to Class = 'H'; men's product refers to Style = 'M'",
+    "sql": "SELECT T1.EmailAddress FROM ProductReview AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T2.Class = 'H'"
+  },
+  {
+    "question": "What is the highest vendor's selling price for Hex Nut 5?",
+    "evidence": "vendor's selling price refers to StandardPrice",
+    "sql": "SELECT T1.StandardPrice FROM ProductVendor AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T2.Name = 'Hex Nut 5' ORDER BY T1.StandardPrice DESC LIMIT 1"
+  },
+  {
+    "question": "Among the vendors that sell the product Hex Nut 5, how many of them have a good credit rating?",
+    "evidence": "good credit rating refers to CreditRating between 1 and 3",
+    "sql": "SELECT COUNT(DISTINCT T3.Name) FROM ProductVendor AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID INNER JOIN Vendor AS T3 ON T1.BusinessEntityID = T3.BusinessEntityID WHERE T2.Name = 'Hex Nut 5' AND T3.CreditRating = 1 AND 3"
+  },
+  {
+    "question": "Which vendor's selling price for Hex Nut 5 is the lowest, please give the vendor's name.",
+    "evidence": "vendor's selling price refers to StandardPrice; lowest selling price = MIN(StandardPrice)",
+    "sql": "SELECT T3.Name FROM ProductVendor AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID INNER JOIN Vendor AS T3 ON T1.BusinessEntityID = T3.BusinessEntityID WHERE T2.Name = 'Hex Nut 5' ORDER BY T1.StandardPrice LIMIT 1"
+  },
+  {
+    "question": "Please give all the list prices of the product LL Fork.",
+    "evidence": "Hex Nut 5 is name of a product",
+    "sql": "SELECT T2.ListPrice FROM Product AS T1 INNER JOIN ProductListPriceHistory AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Name = 'LL Fork'"
+  },
+  {
+    "question": "Among the products from the mountain product line, how many of them are sold by over 2 vendors?",
+    "evidence": "mountain product line refers to ProductLine = 'M'; sold by over 5 vendors refers to count(Name)>5",
+    "sql": "SELECT SUM(CASE WHEN T1.ProductLine = 'M' THEN 1 ELSE 0 END) FROM Product AS T1 INNER JOIN ProductVendor AS T2 ON T1.ProductID = T2.ProductID INNER JOIN Vendor AS T3 ON T2.BusinessEntityID = T3.BusinessEntityID GROUP BY T1.ProductID HAVING COUNT(T1.Name) > 2"
+  },
+  {
+    "question": "Please list the email adresses of the reviewers who have given the lowest rating to the product HL Mountain Pedal.",
+    "evidence": "lowest rating refers to Rating = 1",
+    "sql": "SELECT T1.EmailAddress FROM ProductReview AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T2.Name = 'HL Mountain Pedal' ORDER BY T1.Rating LIMIT 1"
+  },
+  {
+    "question": "Please list the products that are out of stock and purchased in house.",
+    "evidence": "take more than 2 days to make refers to DaysToManufacture>2; out of stock refers to OnOrderQty = 0 or OnOrderQty is null; manufactured in house refers to MakeFlag = 1",
+    "sql": "SELECT T2.Name FROM ProductVendor AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T2.MakeFlag = 0 AND (T1.OnOrderQty IS NULL OR T1.OnOrderQty = 0)"
+  },
+  {
+    "question": "What is the average selling price of different vendors of the product Hex Nut 5?",
+    "evidence": "average selling price = divide(sum(StandardPrice), count(BusinessEntityID))",
+    "sql": "SELECT SUM(T1.StandardPrice) / COUNT(T1.BusinessEntityID) FROM ProductVendor AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T2.Name = 'Hex Nut 5'"
+  },
+  {
+    "question": "What is the product that has the highest average rating from the mountain product line?",
+    "evidence": "mountain product line refers to ProductLine = 'M'; highest average rating = max(divide(sum(Rating), count(ProductReview)))",
+    "sql": "SELECT T2.Name FROM ProductReview AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T2.ProductLine = 'M' GROUP BY T2.Name ORDER BY CAST(SUM(T1.Rating) AS REAL) / COUNT(T1.ProductID) DESC LIMIT 1"
+  },
+  {
+    "question": "Please list the top 3 house-manufactured products with the highest average rating.",
+    "evidence": "home manufactured refers to MakeFlag = 1; average rating = divide(sum(Rating), count(ProductReview))",
+    "sql": "SELECT T2.Name FROM ProductReview AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T2.MakeFlag = 1 GROUP BY T2.Name ORDER BY SUM(T1.Rating) DESC LIMIT 1"
+  },
+  {
+    "question": "List all the non-sales employees in ascending order of its business entitty ID.",
+    "evidence": "non-sales employee refers to PersonType = 'EM'",
+    "sql": "SELECT FirstName, LastName FROM Person WHERE PersonType = 'EM' ORDER BY BusinessEntityID"
+  },
+  {
+    "question": "Name all person in the individual retail whose last name is 'Anderson'.",
+    "evidence": "person in the individual retail refers to PersonType = 'IN'",
+    "sql": "SELECT FirstName, MiddleName, LastName FROM Person WHERE LastName = 'Anderson' AND PersonType = 'IN'"
+  },
+  {
+    "question": "List the name of employees who had left the company? When were they hired?",
+    "evidence": "employee that has left the company refers to EndDate is not null",
+    "sql": "SELECT T1.FirstName, T1.LastName, T2.HireDate FROM Person AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN EmployeeDepartmentHistory AS T3 ON T2.BusinessEntityID = T3.BusinessEntityID WHERE T3.EndDate IS NOT NULL"
+  },
+  {
+    "question": "Name all salaried employee who are hired in 2007 and later.",
+    "evidence": "salaried employee refers to SalariedFlag = 1; hired in 2007 and later refers to year(HireDate)> = 2007",
+    "sql": "SELECT T1.FirstName, T1.LastName FROM Person AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE STRFTIME('%Y', T2.HireDate) >= '2007' AND T2.SalariedFlag = 1"
+  },
+  {
+    "question": "List the name of married employees with less than 20 vacation hours.",
+    "evidence": "married employee refers to MaritalStatus = 'M'; less than 20 vacation hours refers to VacationHours<20",
+    "sql": "SELECT T1.FirstName, T1.LastName FROM Person AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.MaritalStatus = 'M' AND T2.VacationHours < 20"
+  },
+  {
+    "question": "List all staff in the Shipping and Receiving department who are hired in 2009.",
+    "evidence": "hired in 2009 refers to year(HireDate) = 2009",
+    "sql": "SELECT T1.FirstName, T1.LastName FROM Person AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN EmployeeDepartmentHistory AS T3 ON T2.BusinessEntityID = T3.BusinessEntityID INNER JOIN Department AS T4 ON T3.DepartmentID = T4.DepartmentID WHERE STRFTIME('%Y', T2.HireDate) = '2009' AND T4.Name = 'Shipping and Receiving'"
+  },
+  {
+    "question": "What is the job title of the oldest employee in the company? In which department is he in?",
+    "evidence": "oldest employee refers to min(BirthDate)",
+    "sql": "SELECT T2.JobTitle, T4.Name FROM Person AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN EmployeeDepartmentHistory AS T3 ON T2.BusinessEntityID = T3.BusinessEntityID INNER JOIN Department AS T4 ON T3.DepartmentID = T4.DepartmentID ORDER BY T2.HireDate LIMIT 1"
+  },
+  {
+    "question": "Name the vendor who has the shortest average lead time for Product ID 319.",
+    "evidence": "",
+    "sql": "SELECT T1.Name FROM Vendor AS T1 INNER JOIN ProductVendor AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.ProductID = 319 ORDER BY T2.AverageLeadTime LIMIT 1"
+  },
+  {
+    "question": "Which vendor gives the best profit on net for product ID 342?",
+    "evidence": "profit on net = subtract(LastReceiptCost, StandardPrice); best profit on net refers to max(subtract(LastReceiptCost, StandardPrice))",
+    "sql": "SELECT T1.Name FROM Vendor AS T1 INNER JOIN ProductVendor AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.ProductID = 342 ORDER BY T2.LastReceiptCost - T2.StandardPrice DESC LIMIT 1"
+  },
+  {
+    "question": "Among the employees in Adventure Works, calculate the percentage of them working as sales representatives.",
+    "evidence": "percentage of sales representatives = divide(count(JobTitle = 'Sales Representative'), count(JobTitle))*100%",
+    "sql": "SELECT CAST(SUM(CASE WHEN JobTitle = 'Sales Representative' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(BusinessEntityID) FROM Employee"
+  },
+  {
+    "question": "List the person who owns a distinguish credt card.",
+    "evidence": "distinguish credt card refers to cardType = 'Distinguish'",
+    "sql": "SELECT T3.FirstName, T3.LastName FROM CreditCard AS T1 INNER JOIN PersonCreditCard AS T2 ON T1.CreditCardID = T2.CreditCardID INNER JOIN Person AS T3 ON T2.BusinessEntityID = T3.BusinessEntityID WHERE T1.CardType = 'Distinguish'"
+  },
+  {
+    "question": "Name all products that started selling in 2013. State its respective vendor's name.",
+    "evidence": "Started selling in 2013 refers to year(SellStartDate) = 2013;",
+    "sql": "SELECT T1.Name, T3.Name FROM Product AS T1 INNER JOIN ProductVendor AS T2 ON T1.ProductID = T2.ProductID INNER JOIN Vendor AS T3 ON T2.BusinessEntityID = T3.BusinessEntityID WHERE STRFTIME('%Y', T1.SellStartDate) = '2013'"
+  },
+  {
+    "question": "Names the Sales Representative with the highest year to date sales.",
+    "evidence": "Highest year to date sales refers to Max(SalesYTD);",
+    "sql": "SELECT T2.FirstName, T2.MiddleName, T2.LastName FROM SalesPerson AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID ORDER BY T1.SalesYTD DESC LIMIT 1"
+  },
+  {
+    "question": "Who is the oldest married male? State his job title.",
+    "evidence": "Male refers to Gender = 'M'; married refers to MaritalStatus = 'M'; oldest refers to Min(BirthDate);",
+    "sql": "SELECT T2.FirstName, T2.LastName, T1.JobTitle FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.Gender = 'M' AND T1.MaritalStatus = 'M' ORDER BY T1.BirthDate LIMIT 1"
+  },
+  {
+    "question": "State the vendor for product number WB-H098.",
+    "evidence": "",
+    "sql": "SELECT T3.Name FROM Product AS T1 INNER JOIN ProductVendor AS T2 ON T1.ProductID = T2.ProductID INNER JOIN Vendor AS T3 ON T2.BusinessEntityID = T3.BusinessEntityID WHERE T1.ProductNumber = 'WB-H098'"
+  },
+  {
+    "question": "Find the vendor with the least average lead time for Product ID 348.",
+    "evidence": "",
+    "sql": "SELECT T2.Name FROM ProductVendor AS T1 INNER JOIN Vendor AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.ProductID = 348 ORDER BY T1.AverageLeadTime ASC LIMIT 1"
+  },
+  {
+    "question": "State the employee who are born in or after 1970 and with the least sick leave hour.",
+    "evidence": "born in or after 1970 refers to year(BirthDate) > = 1970;",
+    "sql": "SELECT T2.FirstName, T2.LastName FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE STRFTIME('%Y', T1.BirthDate) > '1970' ORDER BY T1.SickLeaveHours LIMIT 1"
+  },
+  {
+    "question": "Please provide the IDs of any three AdventureWorks product subcategories.",
+    "evidence": "",
+    "sql": "SELECT DISTINCT ProductCategoryID FROM ProductSubcategory LIMIT 3"
+  },
+  {
+    "question": "Please list three businesses with the lowest total sales from last year.",
+    "evidence": "lowest total sales in last year refers to Min(SalesLastYear);",
+    "sql": "SELECT BusinessEntityID FROM SalesPerson ORDER BY SalesLastYear LIMIT 3"
+  },
+  {
+    "question": "Which three sales regions have generated the most revenue thus far?",
+    "evidence": "revenue refers to SalesYTD; the most revenue refers to Max(SalesYTD);",
+    "sql": "SELECT TerritoryID FROM SalesTerritory ORDER BY SalesYTD DESC LIMIT 3"
+  },
+  {
+    "question": "What is the highest possible discount rate for 'Excess Inventory'?",
+    "evidence": "excess inventory refers to Type = 'Excess Inventory'; highest possible discount refers to Max(DiscountPct);",
+    "sql": "SELECT DiscountPct FROM SpecialOffer WHERE Type = 'Excess Inventory' ORDER BY DiscountPct DESC LIMIT 1"
+  },
+  {
+    "question": "How many of the approved documents are confidential?",
+    "evidence": "approved refers to Status = 2; confidential document refers to DocumentSummary is null;",
+    "sql": "SELECT COUNT(DocumentNode) FROM Document WHERE Status = 2 AND DocumentSummary IS NULL"
+  },
+  {
+    "question": "What are the sales tax records charged by multiple types of tax?",
+    "evidence": "multiple types of tax refers to Name like '%+%';\n",
+    "sql": "SELECT SalesTaxRateID FROM SalesTaxRate WHERE Name LIKE '%+%'"
+  },
+  {
+    "question": "Which work order transaction number has the highest product quantity?",
+    "evidence": "work order transaction refers to TransactionType = 'W';",
+    "sql": "SELECT TransactionID FROM TransactionHistory WHERE TransactionType = 'W' ORDER BY Quantity DESC LIMIT 1"
+  },
+  {
+    "question": "Please list any 3 vendors that are not recommended by Adventure Works.",
+    "evidence": "not recommended refers to PreferredVendorStatus = 0;",
+    "sql": "SELECT Name FROM Vendor WHERE PreferredVendorStatus = 0 LIMIT 3"
+  },
+  {
+    "question": "What are the sales reasons for order 43718?",
+    "evidence": "order refers to SalesOrderID",
+    "sql": "SELECT T2.Name FROM SalesOrderHeaderSalesReason AS T1 INNER JOIN SalesReason AS T2 ON T1.SalesReasonID = T2.SalesReasonID WHERE T1.SalesOrderID = 43718"
+  },
+  {
+    "question": "What bike subcategories are there?",
+    "evidence": "bikes is product category",
+    "sql": "SELECT T1.Name FROM ProductSubcategory AS T1 INNER JOIN ProductCategory AS T2 ON T1.ProductCategoryID = T2.ProductCategoryID WHERE T2.name = 'Bikes'"
+  },
+  {
+    "question": "What goods were sold to customers in accordance with sales order number 43660?",
+    "evidence": "goods refers to products",
+    "sql": "SELECT T1.Name FROM Product AS T1 INNER JOIN SalesOrderDetail AS T2 ON T1.ProductID = T2.ProductID WHERE T2.SalesOrderID = 43660"
+  },
+  {
+    "question": "Please list the top 5 products with the most orders.",
+    "evidence": "most order refers to Max(OrderQty);",
+    "sql": "SELECT T1.Name FROM Product AS T1 INNER JOIN SalesOrderDetail AS T2 ON T1.ProductID = T2.ProductID GROUP BY T1.Name ORDER BY SUM(T2.OrderQty) DESC LIMIT 0, 5"
+  },
+  {
+    "question": "Where are the shelves where the down tube product was stored?",
+    "evidence": "shelves refer to shelf; down tube is a product",
+    "sql": "SELECT T2.Shelf FROM Product AS T1 INNER JOIN ProductInventory AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Name = 'Down Tube'"
+  },
+  {
+    "question": "Which address type does \"Fun Toys and Bikes\" fall under?",
+    "evidence": "Fun Toys and Bikes is name of a store",
+    "sql": "SELECT T2.Name FROM BusinessEntityAddress AS T1 INNER JOIN AddressType AS T2 ON T1.AddressTypeID = T2.AddressTypeID INNER JOIN Store AS T3 ON T1.BusinessEntityID = T3.BusinessEntityID WHERE T3.Name = 'Fun Toys and Bikes'"
+  },
+  {
+    "question": "Who is the \"Next-Door Bike Store\" point of contact?",
+    "evidence": "Next-Door Bike Store is name of a store",
+    "sql": "SELECT T1.Name FROM ContactType AS T1 INNER JOIN BusinessEntityContact AS T2 ON T1.ContactTypeID = T2.ContactTypeID INNER JOIN Store AS T3 ON T2.BusinessEntityID = T3.BusinessEntityID WHERE T3.Name = 'Next-Door Bike Store'"
+  },
+  {
+    "question": "What is the order reference number for the \"Mountain End Caps\" product?",
+    "evidence": "Order Reference Number refers to ReferenceOrderID",
+    "sql": "SELECT T2.ReferenceOrderID FROM Product AS T1 INNER JOIN TransactionHistory AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Name = 'Mountain End Caps'"
+  },
+  {
+    "question": "What is the 12th business's first line address?",
+    "evidence": "12th business refers to BusinessEntityID = 12;",
+    "sql": "SELECT T1.AddressLine1 FROM Address AS T1 INNER JOIN BusinessEntityAddress AS T2 ON T1.AddressID = T2.AddressID WHERE T2.BusinessEntityID = 12"
+  },
+  {
+    "question": "Please list any three businesses with their IDs that are located in Dallas City.",
+    "evidence": "business with ther ID refers to BusinessEntityID",
+    "sql": "SELECT T2.BusinessEntityID FROM Address AS T1 INNER JOIN BusinessEntityAddress AS T2 ON T1.AddressID = T2.AddressID WHERE T1.City = 'Dallas' LIMIT 3"
+  },
+  {
+    "question": "What is the name of the state that Racine belongs to?",
+    "evidence": "Racine is a city",
+    "sql": "SELECT T2.Name FROM Address AS T1 INNER JOIN StateProvince AS T2 ON T1.StateProvinceID = T2.StateProvinceID WHERE T1.City = 'Racine'"
+  },
+  {
+    "question": "How many Vista cards expired before the year 2007?",
+    "evidence": "Vista Card refers to CardType = 'Vista'; expire before the year 2007 refers to ExpYear< = 2006;\n\n",
+    "sql": "SELECT COUNT(CreditCardID) FROM CreditCard WHERE CardType = 'Vista' AND ExpYear < 2007"
+  },
+  {
+    "question": "What are the names of the top 6 products that has the biggest size in centimeter and what are its reorder point?",
+    "evidence": "in centimeter refers to SizeUnitMeasureCode = 'CM';",
+    "sql": "SELECT Name, ReorderPoint FROM Product WHERE SizeUnitMeasureCode = 'CM' ORDER BY Size DESC LIMIT 6"
+  },
+  {
+    "question": "How much is the amount to be paid by the company for the purchase order with the third highest freight amount?",
+    "evidence": "amount to be paid refers to TotalDue;",
+    "sql": "SELECT TotalDue FROM PurchaseOrderHeader ORDER BY Freight DESC LIMIT 2, 1"
+  },
+  {
+    "question": "Among the employees who were born before 1969, what is the work shift of the 6th oldest employee?",
+    "evidence": "oldest employee born before 1969 refers to year(BirthDate)<'1969';",
+    "sql": "SELECT T3.StartTime, T3.EndTime FROM Employee AS T1 INNER JOIN EmployeeDepartmentHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN Shift AS T3 ON T2.ShiftId = T3.ShiftId WHERE STRFTIME('%Y', T1.BirthDate) < '1969' ORDER BY T1.BirthDate LIMIT 5, 1"
+  },
+  {
+    "question": "What are the full names of the sales person whose bonuses are less than 1,000?",
+    "evidence": "full name = FirstName+MiddleName+LastName; Bonus<1000;",
+    "sql": "SELECT T2.FirstName, T2.MiddleName, T2.LastName FROM SalesPerson AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.Bonus < 1000"
+  },
+  {
+    "question": "Among the vendors with an average credit rating, what is the overall total due amount of purchases made by the company to the vendor that isn't preferrerd if another vendor is available?",
+    "evidence": "average credit rating refers to CreditRating = 4;\u00a0 vendor that isn't preferrerd if another vendor is available refers to PreferredVendorStatus = 0; SUM(TotalDue);",
+    "sql": "SELECT SUM(T2.TotalDue) FROM Vendor AS T1 INNER JOIN PurchaseOrderHeader AS T2 ON T1.BusinessEntityID = T2.VendorID WHERE T1.CreditRating = 4 AND T1.PreferredVendorStatus = 0"
+  },
+  {
+    "question": "How much profit can the company gained from selling two high class black Road Bikes with a size of 58?",
+    "evidence": "high class refers to Class = 'H\"; road bikes is a name of product subcategory; profit = (MULTIPLY(SUBTRACT(ListPrice, StandardCost)), (2)));",
+    "sql": "SELECT 2 * (T1.ListPrice - T1.StandardCost) FROM Product AS T1 INNER JOIN ProductSubcategory AS T2 ON T1.ProductSubcategoryID = T2.ProductSubcategoryID WHERE T1.Class = 'H' AND T1.Color = 'Black' AND T1.Size = 58 AND T2.Name = 'Road Bikes'"
+  },
+  {
+    "question": "What are the full names of the 10 youngest married male production technicians?",
+    "evidence": "youngest refers to latest BirthDate; married refers to MaritalStatus = 'M'; production technician is a JobTitle; full name = FirstName+MiddleName+LastName;",
+    "sql": "SELECT T2.FirstName, T2.MiddleName, T2.LastName FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.JobTitle LIKE 'Production Technician%' AND T1.Gender = 'M' AND T1.MaritalStatus = 'M' ORDER BY T1.BirthDate DESC LIMIT 10"
+  },
+  {
+    "question": "What is the full name of the non-sales employee who made the most number of rejected purchase orders?",
+    "evidence": "non-sales employee refers to PersonType = 'EM'; rejected purchase order refers to Status = 3;",
+    "sql": "SELECT T2.FirstName, T2.LastName FROM PurchaseOrderHeader AS T1 INNER JOIN Person AS T2 ON T1.EmployeeID = T2.BusinessEntityID WHERE T2.PersonType = 'EM' AND T1.Status = 3 GROUP BY T2.FirstName, T2.LastName ORDER BY COUNT(T1.PurchaseOrderID) DESC LIMIT 1"
+  },
+  {
+    "question": "What are the names of the vendor with the second lowest minimum order quantity?",
+    "evidence": "minimum order quantity refers to MinOrderQty;",
+    "sql": "SELECT T2.Name FROM ProductVendor AS T1 INNER JOIN Vendor AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID ORDER BY T1.MaxOrderQty ASC LIMIT 1, 1"
+  },
+  {
+    "question": "How much are the minimum orders of the vendors that are no longer used by the company?",
+    "evidence": "vendors that are no longer used by the company refers to ActiveFlag = 0;",
+    "sql": "SELECT T2.MinOrderQty FROM Vendor AS T1 INNER JOIN ProductVendor AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.ActiveFlag = 0 ORDER BY T2.MinOrderQty LIMIT 1"
+  },
+  {
+    "question": "What is the primary type of all single female employees hired between 1/1/2008 to 12/31/2008?",
+    "evidence": "primary type refers to PersonType; single refers to MaritalStatus = 'S\"; female refers to Gender = 'F'; HireDate BETWEEN '2010-1-1'AND '2010-12-31';",
+    "sql": "SELECT T2.PersonType FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.Gender = 'F' AND T1.MaritalStatus = 'S' AND STRFTIME('%Y-%m-%d', T1.HireDate) BETWEEN '2008-1-1' AND '2008-12-31' GROUP BY T2.PersonType ORDER BY COUNT(T2.PersonType) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the discount percentage of \"LL Road Frame Sale\"?",
+    "evidence": "discount percentage refers to DiscountPct; LL Road Frame Sale is a description of special offer;",
+    "sql": "SELECT DiscountPct FROM SpecialOffer WHERE Description = 'LL Road Frame Sale'"
+  },
+  {
+    "question": "How many discount are of the type \"Excess Inventory\"?",
+    "evidence": "discount refers to DiscountPct; Excess Inventory is a type of special offer;",
+    "sql": "SELECT COUNT(SpecialOfferID) FROM SpecialOffer WHERE Type = 'Excess Inventory'"
+  },
+  {
+    "question": "Which seasonal discount had the highest discount percentage?",
+    "evidence": "seasonal discount is a type of special offer; discount percentage refers to DiscountPct; highest discount percentage refers to MAX(DiscountPct);",
+    "sql": "SELECT Description FROM SpecialOffer WHERE Type = 'Seasonal Discount' ORDER BY DiscountPct DESC LIMIT 1"
+  },
+  {
+    "question": "Please list the top 3 discounts with the highest discount percentage and fall under the reseller category.",
+    "evidence": "discount percentage refers to DiscountPct; highest discount percentage refers to MAX(DiscountPct);",
+    "sql": "SELECT Description, DiscountPct FROM SpecialOffer WHERE Category = 'Reseller' ORDER BY DiscountPct DESC LIMIT 0, 3"
+  },
+  {
+    "question": "What is the minimum inventory quantity of Chainring Bolts?",
+    "evidence": "minimum inventory quantity refers to SafetyStockLevel; chainring bolts is a name of product;",
+    "sql": "SELECT SafetyStockLevel FROM Product WHERE Name = 'Chainring Bolts'"
+  },
+  {
+    "question": "Which product has the highest standard cost?",
+    "evidence": "",
+    "sql": "SELECT Name FROM Product ORDER BY StandardCost DESC LIMIT 1"
+  },
+  {
+    "question": "What type of employee is David Bradley?",
+    "evidence": "type of employee refers to PersonType;",
+    "sql": "SELECT PersonType FROM Person WHERE FirstName = 'David' AND LastName = 'Bradley'"
+  },
+  {
+    "question": "Where can I find the Valley Bicycle Specialists store?",
+    "evidence": "Valley Bicycle Specialists is a name of store; full address = AddressLine1+AddressLine2;",
+    "sql": "SELECT T2.AddressLine1, T2.AddressLine2 FROM BusinessEntityAddress AS T1 INNER JOIN Address AS T2 ON T1.AddressID = T2.AddressID INNER JOIN Store AS T3 ON T1.BusinessEntityID = T3.BusinessEntityID WHERE T3.Name = 'Valley Bicycle Specialists'"
+  },
+  {
+    "question": "Please list the e-mail addresses of all the employees who wish to receive e-mail promotions from Adventureworks and selected partners.",
+    "evidence": "employees who wish to receive e-mail promotions from AdventureWorks and selected partners refers to EmailPromotion = 2;",
+    "sql": "SELECT T2.EmailAddress FROM Person AS T1 INNER JOIN EmailAddress AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.EmailPromotion = 2"
+  },
+  {
+    "question": "Please show the credit card number of David Bradley.",
+    "evidence": "credit card number refers to CardNumber;",
+    "sql": "SELECT T3.CardNumber FROM Person AS T1 INNER JOIN PersonCreditCard AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN CreditCard AS T3 ON T2.CreditCardID = T3.CreditCardID WHERE T1.FirstName = 'David' AND T1.LastName = 'Bradley'"
+  },
+  {
+    "question": "How many departments have David Bradley been in?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T3.DepartmentID) FROM Person AS T1 INNER JOIN EmployeeDepartmentHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN Department AS T3 ON T2.DepartmentID = T3.DepartmentID WHERE T1.FirstName = 'David' AND T1.LastName = 'Bradley'"
+  },
+  {
+    "question": "Please list the departments that David Bradley used to belong to.",
+    "evidence": "",
+    "sql": "SELECT T2.DepartmentID FROM Person AS T1 INNER JOIN EmployeeDepartmentHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN Department AS T3 ON T2.DepartmentID = T3.DepartmentID WHERE T1.FirstName = 'David' AND T1.LastName = 'Bradley'"
+  },
+  {
+    "question": "How many employees working in the Engineering Department in 2007 would have their credit cards expired in the same year?",
+    "evidence": "year(StartDate) 2007; year of credit card expiration refers to ExpYear; ExpYear = 2007;",
+    "sql": "SELECT COUNT(T1.BusinessEntityID) FROM EmployeeDepartmentHistory AS T1 INNER JOIN Department AS T2 ON T1.DepartmentID = T2.DepartmentID INNER JOIN PersonCreditCard AS T3 ON T1.BusinessEntityID = T3.BusinessEntityID INNER JOIN CreditCard AS T4 ON T3.CreditCardID = T4.CreditCardID WHERE T4.ExpYear = 2007 AND T2.Name = 'Engineering'"
+  },
+  {
+    "question": "Please list the product names of all the products on the LL Road Frame Sale.",
+    "evidence": "LL Road Frame Sale is a description of special offer",
+    "sql": "SELECT T3.Name FROM SpecialOffer AS T1 INNER JOIN SpecialOfferProduct AS T2 ON T1.SpecialOfferID = T2.SpecialOfferID INNER JOIN Product AS T3 ON T2.ProductID = T3.ProductID WHERE T1.Description = 'LL Road Frame Sale'"
+  },
+  {
+    "question": "How many products were on the LL Road Frame Sale?",
+    "evidence": "LL Road Frame Sale is a description of special offer",
+    "sql": "SELECT COUNT(DISTINCT ProductID) FROM SpecialOffer AS T1 INNER JOIN SpecialOfferProduct AS T2 ON T1.SpecialOfferID = T2.SpecialOfferID WHERE T1.Description = 'LL Road Frame Sale'"
+  },
+  {
+    "question": "How many products from the Clothing category were on the LL Road Frame Sale?",
+    "evidence": "LL Road Frame Sale is a description of special offer",
+    "sql": "SELECT COUNT(T2.ProductID) FROM SpecialOffer AS T1 INNER JOIN SpecialOfferProduct AS T2 ON T1.SpecialOfferID = T2.SpecialOfferID INNER JOIN Product AS T3 ON T2.ProductID = T3.ProductID INNER JOIN ProductSubcategory AS T4 ON T3.ProductSubcategoryID = T4.ProductSubcategoryID INNER JOIN ProductCategory AS T5 ON T4.ProductCategoryID = T5.ProductCategoryID WHERE T1.Description = 'LL Road Frame Sale' AND T4.Name = 'Clothing'"
+  },
+  {
+    "question": "Please list the products that are under the Clothing category that are manufactured in-house and salable.",
+    "evidence": "product is manufactured in-house refers to MakeFlag = 1; salable product refers to FinishedGoodsFlag = 1;",
+    "sql": "SELECT CASE WHEN T1.MakeFlag = 1 THEN T1.Name END FROM Product AS T1 INNER JOIN ProductSubcategory AS T2 ON T1.ProductSubcategoryID = T2.ProductSubcategoryID INNER JOIN ProductCategory AS T3 ON T2.ProductCategoryID = T3.ProductCategoryID WHERE T2.ProductSubcategoryID = 3"
+  },
+  {
+    "question": "How much more expensive in percentage is the product with the highest selling price from the product with the lowest selling price in the Clothing category?",
+    "evidence": "selling price refers to ListPrice; highest selling price refers to MAX(ListPrice); lowest selling price refers to MIN(ListPrice);",
+    "sql": "SELECT (MAX(T1.ListPrice) - MIN(T1.ListPrice)) * 100 / MIN(T1.ListPrice) FROM Product AS T1 INNER JOIN ProductSubcategory AS T2 ON T1.ProductSubcategoryID = T2.ProductSubcategoryID INNER JOIN ProductCategory AS T3 ON T2.ProductCategoryID = T3.ProductCategoryID WHERE T3.Name = 'Clothing'"
+  },
+  {
+    "question": "What is the average profit of all the products from the Clothing category?",
+    "evidence": "average profit = DIVIDE(SUM(SUBTRACT(ListPrice, StandardCost))), (COUNT(ProductSubcategoryID))));",
+    "sql": "SELECT SUM(T1.ListPrice - T1.StandardCost) / COUNT(T1.ProductID) FROM Product AS T1 INNER JOIN ProductSubcategory AS T2 ON T1.ProductSubcategoryID = T2.ProductSubcategoryID INNER JOIN ProductCategory AS T3 ON T2.ProductCategoryID = T3.ProductCategoryID WHERE T3.Name = 'Clothing'"
+  },
+  {
+    "question": "Which product cost the least in 2013?",
+    "evidence": "cost refers to StandardCost; cost the least refers to MIN(StandardCost);",
+    "sql": "SELECT ProductID FROM ProductCostHistory WHERE StartDate LIKE '2013%' ORDER BY StandardCost LIMIT 1"
+  },
+  {
+    "question": "List all products with the color yellow.",
+    "evidence": "",
+    "sql": "SELECT ProductID FROM Product WHERE Color = 'Yellow'"
+  },
+  {
+    "question": "What is the bussiness id for Mr. Hung-Fu Ting?",
+    "evidence": "business id refers to BusinessEntityID;",
+    "sql": "SELECT BusinessEntityID FROM Person WHERE Title = 'Mr.' AND FirstName = 'Hung-Fu' AND LastName = 'Ting'"
+  },
+  {
+    "question": "What is the thumbnail photo file for the product with the id \"979\"?",
+    "evidence": "thumbnail photo file refers to ThumbnailPhotoFileName;",
+    "sql": "SELECT T2.ThumbnailPhotoFileName FROM ProductProductPhoto AS T1 INNER JOIN ProductPhoto AS T2 ON T1.ProductPhotoID = T2.ProductPhotoID WHERE T1.ProductID = 979"
+  },
+  {
+    "question": "List all the names of the products with the price of more than 1000$.",
+    "evidence": "ListPrice>1000;",
+    "sql": "SELECT DISTINCT T2.Name FROM ProductListPriceHistory AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T1.ListPrice > 1000"
+  },
+  {
+    "question": "What is the name of the product stored in location 1 compartment L container 6?",
+    "evidence": "compartment refers to Shelf;",
+    "sql": "SELECT T2.Name FROM ProductInventory AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T1.LocationID = 1 AND T1.Shelf = 'L' AND T1.Bin = 6"
+  },
+  {
+    "question": "What are locations of the work order \"35493\"?",
+    "evidence": "",
+    "sql": "SELECT T2.Name FROM WorkOrderRouting AS T1 INNER JOIN Location AS T2 ON T1.LocationID = T2.LocationID WHERE T1.WorkOrderID = 35493"
+  },
+  {
+    "question": "What are the products with a large photo?",
+    "evidence": "product with large photo refers to LargePhoto NOT null;",
+    "sql": "SELECT T2.ProductID FROM ProductPhoto AS T1 INNER JOIN ProductProductPhoto AS T2 ON T1.ProductPhotoID = T2.ProductPhotoID WHERE T1.LargePhotoFileName LIKE '%large.gif'"
+  },
+  {
+    "question": "List all the socks products.",
+    "evidence": "Socks is a name of product subcategory",
+    "sql": "SELECT T2.ProductID FROM ProductSubcategory AS T1 INNER JOIN Product AS T2 ON T1.ProductSubcategoryID = T2.ProductSubcategoryID WHERE T1.Name = 'Socks'"
+  },
+  {
+    "question": "With 100$, how many Cable Lock can you buy?",
+    "evidence": "number of products a $100 can buy = DIVIDE(100, ListPrice);",
+    "sql": "SELECT 100 / T2.ListPrice FROM Product AS T1 INNER JOIN ProductListPriceHistory AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Name = 'Cable Lock'"
+  },
+  {
+    "question": "What is the scrap reason for work order \"57788\"?",
+    "evidence": "",
+    "sql": "SELECT T2.Name FROM WorkOrder AS T1 INNER JOIN ScrapReason AS T2 ON T1.ScrapReasonID = T2.ScrapReasonID WHERE T1.WorkOrderID = 57788"
+  },
+  {
+    "question": "What is the cost for the sports?",
+    "evidence": "cost refers to StandardCost;",
+    "sql": "SELECT T2.StandardCost FROM Product AS T1 INNER JOIN ProductCostHistory AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Name LIKE '%Sport%'"
+  },
+  {
+    "question": "How many products with the id \"476\" are stored in Metal Storage?",
+    "evidence": "Metal Storage is name of location",
+    "sql": "SELECT T2.Quantity FROM Location AS T1 INNER JOIN ProductInventory AS T2 ON T1.LocationID = T2.LocationID WHERE T2.ProductID = 476 AND T1.Name = 'Metal Storage'"
+  },
+  {
+    "question": "How many days did it take to end the work order \"425\"?",
+    "evidence": "days to end a work order = SUBTRACT(ActualEndDate, ActualStartDate);",
+    "sql": "SELECT 365 * (STRFTIME('%Y', ActualEndDate) - STRFTIME('%Y', ActualStartDate)) + 30 * (STRFTIME('%m', ActualEndDate) - STRFTIME('%m', ActualStartDate)) + STRFTIME('%d', ActualEndDate) - STRFTIME('%d', ActualStartDate) FROM WorkOrderRouting WHERE WorkOrderID = 425"
+  },
+  {
+    "question": "What is the cost for the product \"847\"?",
+    "evidence": "cost refers to StandardCost;",
+    "sql": "SELECT StandardCost FROM ProductCostHistory WHERE ProductID = 847"
+  },
+  {
+    "question": "What is the organization level for Human Resources Manager?",
+    "evidence": "Human Resources Manager is a job title",
+    "sql": "SELECT OrganizationLevel FROM Employee WHERE JobTitle = 'Human Resources Manager'"
+  },
+  {
+    "question": "How many products using \"roadster_black_small.gif\" as the thumbnail photo?",
+    "evidence": "products using roadster_black_small.gif as the thumbnail photo refers to ThumbnailPhotoFileName = 'roadster_black_small.gif';",
+    "sql": "SELECT COUNT(DISTINCT T2.ProductID) FROM ProductPhoto AS T1 INNER JOIN ProductProductPhoto AS T2 ON T1.ProductPhotoID = T2.ProductPhotoID WHERE T1.LargePhotoFileName = 'roadster_black_large.gif'"
+  },
+  {
+    "question": "List the locations ids, compartments and containers for the Lock Ring",
+    "evidence": "compartment refers to Shelf; container refers to Bin; Lock Ring is a name of product",
+    "sql": "SELECT T2.LocationID, T2.Shelf, T2.Bin FROM Product AS T1 INNER JOIN ProductInventory AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Name LIKE 'Lock Ring'"
+  },
+  {
+    "question": "What category do Road Frames fall into?",
+    "evidence": "Road Frames is a name of product subcategory",
+    "sql": "SELECT T2.Name FROM ProductSubcategory AS T1 INNER JOIN ProductCategory AS T2 ON T1.ProductCategoryID = T2.ProductCategoryID WHERE T1.Name = 'Road Frames'"
+  },
+  {
+    "question": "List all the scraped work orders for handling damage reason.",
+    "evidence": "handling damage is descrription of manufacturing failure which refers to ScrapReason.Name",
+    "sql": "SELECT T2.WorkOrderID FROM ScrapReason AS T1 INNER JOIN WorkOrder AS T2 ON T1.ScrapReasonID = T2.ScrapReasonID WHERE T1.Name = 'Handling damage'"
+  },
+  {
+    "question": "What is the profit for the product \"792\"?",
+    "evidence": "profit = SUBTRACT(ListPrice, StandardCost);",
+    "sql": "SELECT T1.ListPrice - T2.StandardCost FROM ProductListPriceHistory AS T1 INNER JOIN ProductCostHistory AS T2 ON T1.ProductID = T2.ProductID WHERE T1.ProductID = 792"
+  },
+  {
+    "question": "Who owns the email address \"regina7@adventure-works.com\"?",
+    "evidence": "",
+    "sql": "SELECT T2.FirstName, T2.LastName FROM EmailAddress AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.EmailAddress = 'regina7@adventure-works.com'"
+  },
+  {
+    "question": "What is the price for the AWC Logo Cap?",
+    "evidence": "price refers to ListPrice; price of 3 products = MULTIPLY(ListPrice, 3); Lock Washer 6 is a name of a product;",
+    "sql": "SELECT T2.ListPrice FROM Product AS T1 INNER JOIN ProductListPriceHistory AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Name = 'AWC Logo Cap'"
+  },
+  {
+    "question": "What is the the average percentage of profit for the all the product?",
+    "evidence": "average profit percentage = DIVIDE(SUBTRACT(ListPrice, StandardCost)), (StandardCost)));",
+    "sql": "SELECT AVG((T1.ListPrice - T2.StandardCost) * 100 / T2.StandardCost) FROM ProductListPriceHistory AS T1 INNER JOIN ProductCostHistory AS T2 ON T1.ProductID = T2.ProductID"
+  },
+  {
+    "question": "What proportion of work order is in Subassembly?",
+    "evidence": "proportion = DIVIDE(SUM(Name = 'Subassembly'). (COUNT(WorkOrderID)));",
+    "sql": "SELECT 100.0 * SUM(CASE WHEN T1.Name = 'Subassembly' THEN 1 ELSE 0 END) / COUNT(T2.WorkOrderID) FROM Location AS T1 INNER JOIN WorkOrderRouting AS T2 ON T1.LocationID = T2.LocationID"
+  },
+  {
+    "question": "For all the products, list the product name and its corresponding start date for the current standard cost.",
+    "evidence": "The current standard cost refers to EndDate is NULL",
+    "sql": "SELECT T1.Name, T2.StartDate FROM Product AS T1 INNER JOIN ProductCostHistory AS T2 ON T1.ProductID = T2.ProductID WHERE T2.EndDate IS NULL"
+  },
+  {
+    "question": "List all product names that are high in quality. Please also state its selling price.",
+    "evidence": "High quality refers to the product's quality class, therefore Class = 'H'",
+    "sql": "SELECT Name, ListPrice FROM Product WHERE Class = 'H'"
+  },
+  {
+    "question": "Calculate the profit of each products. List all products with more than $100 in profit.",
+    "evidence": "Profit = AVG(SUBTRACT(ListPrice, StandardCost)>100",
+    "sql": "SELECT DISTINCT Name FROM Product WHERE ListPrice - StandardCost > 100"
+  },
+  {
+    "question": "Which currency pair's average exchange rate for the day is the highest?",
+    "evidence": "currency pair refers to FromCurrencyCode/ToCurrencyCode",
+    "sql": "SELECT FromCurrencyCode, ToCurrencyCode FROM CurrencyRate ORDER BY AverageRate DESC LIMIT 1"
+  },
+  {
+    "question": "Who is the company's highest-paid single female employee? Include her full name and job title.",
+    "evidence": "full name = FirstName+MiddleName+LastName; highest-paid refers to max(Rate); single refers to Status = 'S'; female refers to Gender = 'F';",
+    "sql": "SELECT T3.FirstName, T3.MiddleName, T3.LastName, T1.JobTitle FROM Employee AS T1 INNER JOIN EmployeePayHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN Person AS T3 ON T2.BusinessEntityID = T3.BusinessEntityID WHERE T1.MaritalStatus = 'S' AND T1.Gender = 'F' ORDER BY T2.Rate DESC LIMIT 1"
+  },
+  {
+    "question": "How many accounts have an address that is too long?",
+    "evidence": "address that is too long refers to AddressLine2! = null",
+    "sql": "SELECT COUNT(*) FROM Address WHERE AddressLine2 <> ''"
+  },
+  {
+    "question": "What is the longest assembly item duration for bicycles?",
+    "evidence": "longest assembly item duration = max(subtract(EndDate,StartDate))",
+    "sql": "SELECT JULIANDAY(EndDate) - JULIANDAY(StartDate) FROM BillOfMaterials ORDER BY JULIANDAY(EndDate) - JULIANDAY(StartDate) DESC LIMIT 1"
+  },
+  {
+    "question": "How many assembly items for bicycles aren't finished?",
+    "evidence": "assembly lines that are not finished refers to EndDate = null",
+    "sql": "SELECT COUNT(BillOfMaterialsID) FROM BillOfMaterials WHERE EndDate IS NULL"
+  },
+  {
+    "question": "Please list the titles of the documents that are pending approval.",
+    "evidence": "documents pending approval refers to Status = 1",
+    "sql": "SELECT Title FROM Document WHERE Status = 1"
+  },
+  {
+    "question": "Please list the employees who have more than 20 vacations hours and wish to receive e-mail promotions.",
+    "evidence": "Contact does wish to receive e-mail promotions refers to EmailPromotion = (1,2); more than 20 vacations hours refers to VacationHours>20",
+    "sql": "SELECT T1.BusinessEntityID FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.EmailPromotion = 1 AND T1.VacationHours > 20"
+  },
+  {
+    "question": "Please list the credit card IDs of the employees who work as store contact.",
+    "evidence": "store contact refers to PersonType = 'SC';",
+    "sql": "SELECT T2.CreditCardID FROM Person AS T1 INNER JOIN PersonCreditCard AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.PersonType = 'SC'"
+  },
+  {
+    "question": "How many vacation hours do the male employees have on average?",
+    "evidence": "employee refers to PersonType = 'EM'; Male refers to Gender = 'M'; Average = Divide( SUM(VacationHours(PersonType = 'EM'& Gender = 'M')),Count(BusinessEntityID(PersonType = 'EM' & Gender = 'M')));",
+    "sql": "SELECT CAST(SUM(T1.VacationHours) AS REAL) / COUNT(T1.BusinessEntityID) FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.Gender = 'M' AND T2.PersonType = 'EM'"
+  },
+  {
+    "question": "Among the employees who are married and wish to receive e-mail promotions, how much higher is their highest pay rate from the average pay rate?",
+    "evidence": "married refers to MaritalStatus = 'M'; Contact does wish to receive e-mail promotions from Adventure Works refers to EmailPromotion = 1; Average = Divide (Sum(Rate (MaritalStatus = 'M' & EmailPromotion = 1))), Count (BusinessEntityID (MaritalStatus = 'M' & EmailPromotion = 1)); MAX(Rate (MaritalStatus = 'M' & EmailPromotion = 1) - Average;",
+    "sql": "SELECT MAX(T1.Rate) - SUM(T1.Rate) / COUNT(T1.BusinessEntityID) FROM EmployeePayHistory AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN Employee AS T3 ON T2.BusinessEntityID = T3.BusinessEntityID WHERE T2.EmailPromotion = 2 AND T3.MaritalStatus = 'M'"
+  },
+  {
+    "question": "Average of the last receipt cost of the products whose average lead time is 60 days.",
+    "evidence": "average = DIVIDE(SUM(lastreceiptcost), COUNT(OnorderQty)) where AverageLeadTime = 60",
+    "sql": "SELECT SUM(LastReceiptCost) / COUNT(ProductID) FROM ProductVendor WHERE AverageLeadTime = 60"
+  },
+  {
+    "question": "What is the average total due price of products with approved status?",
+    "evidence": "approved refers to Status = 2 , average total due price = AVG( DIVIDE(TotalDue, SUM(Status = 2 )))",
+    "sql": "SELECT SUM(TotalDue) / COUNT(TotalDue) FROM PurchaseOrderHeader WHERE Status = 2"
+  },
+  {
+    "question": "What is the credit rating of the company whose average lead time is 16 days for a standard price of 18.9900 and whose last receipt date is August 27, 2011?",
+    "evidence": "last receipt date is August 17, 2011 refers to LastReceiptDate> = '2011-08-17 00:00:00' and LastReceiptDate < '2011-08-18 00:00:00';",
+    "sql": "SELECT T2.CreditRating FROM ProductVendor AS T1 INNER JOIN Vendor AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.StandardPrice = 18.9900 AND T1.AverageLeadTime = 16 AND STRFTIME('%Y-%m-%d', T1.LastReceiptDate) = '2011-08-27'"
+  },
+  {
+    "question": "Calculate the number of products if we add the products of the accessories and components categories.",
+    "evidence": "",
+    "sql": "SELECT COUNT(ProductID) FROM Product WHERE Name LIKE '%accessories %' OR Name LIKE '%components%'"
+  },
+  {
+    "question": "List the first and last name of all unmarried male Production Supervisors.",
+    "evidence": "unmarried refers to MaritalStatus = 'S', male refers to Gender = 'M', Production Supervisors is a job title",
+    "sql": "SELECT T2.FirstName, T2.LastName FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.MaritalStatus = 'S' AND T1.Gender = 'M' AND T1.JobTitle LIKE 'Production Supervisor%'"
+  },
+  {
+    "question": "How many products are there if we add all those located in the Subassembly category?",
+    "evidence": "located in the Subassembly category refers to Name = 'Subassembly'",
+    "sql": "SELECT COUNT(T1.LocationID) FROM Location AS T1 INNER JOIN ProductInventory AS T2 USING (LocationID) WHERE T1.Name = 'Subassembly'"
+  },
+  {
+    "question": "What type of transaction was made with the only yellow product, size 62 and with a minimum inventory stock of 500 units?",
+    "evidence": "yellow product refers to Color = 'Yellow'; minimum inventory stock of 500 units refers to SafetyStockLevel = 500",
+    "sql": "SELECT DISTINCT T2.TransactionType FROM Product AS T1 INNER JOIN TransactionHistory AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Size = 62 AND T1.Color = 'Yellow' AND T1.SafetyStockLevel = 500"
+  },
+  {
+    "question": "How many employees earn their salaries on a monthly basis at an hourly rate of more than 50?",
+    "evidence": "employee refers to BusinessEntityID; salaries on a monthly basis refers to PayFrequency = 1; hourly rate more than 50 refers to Rate > 50",
+    "sql": "SELECT COUNT(BusinessEntityID) FROM EmployeePayHistory WHERE rate * PayFrequency > 50"
+  },
+  {
+    "question": "Please list the departments that are part of the Executive General and Administration group.",
+    "evidence": "Department refers to Name where GroupName = 'Executive General and Administration'",
+    "sql": "SELECT Name FROM Department WHERE GroupName = 'Executive General and Administration'"
+  },
+  {
+    "question": "How many vendors are having their products ordered with an average delivery time of 25 days?",
+    "evidence": "vendors refers to distinct BusinessEntityID; average delivery time of 25 days refers to AverageLeadTime = 25 and onOrderQty > 0",
+    "sql": "SELECT COUNT(DISTINCT BusinessEntityID) FROM ProductVendor WHERE AverageLeadTime = 25"
+  },
+  {
+    "question": "Please list the top three employees with the most unused sick leave along with their position titles.",
+    "evidence": "employees refers to BusinessEntityID; most unused sick leave refers to MAX(SickLeaveHours); position title refers to JobTitle",
+    "sql": "SELECT JobTitle FROM Employee ORDER BY SickLeaveHours DESC LIMIT 3"
+  },
+  {
+    "question": "What is business number 1580's net profit?",
+    "evidence": "business number 1580 refers to BusinessEntityID = 1580; Net profit = SUBTRACT(LastReceiptCost,StandardPrice)",
+    "sql": "SELECT LastReceiptCost - StandardPrice FROM ProductVendor WHERE BusinessEntityID = 1580"
+  },
+  {
+    "question": "Which chromoly steel product model has AdventureWorks saved in English?",
+    "evidence": "Saved in English refers to product description written in English where Culture.name = 'English'",
+    "sql": "SELECT T1.ProductModelID FROM ProductModelProductDescriptionCulture AS T1 INNER JOIN Culture AS T2 USING (cultureid) INNER JOIN ProductDescription AS T3 USING (productdescriptionid) WHERE T3.Description LIKE 'Chromoly steel%' AND T2.Name = 'English'"
+  },
+  {
+    "question": "What percentage of AdventureWorks employees are men?",
+    "evidence": "male refers to Gender = 'M'; employee refers to PersonType = 'EM'; percentage = DIVIDE(COUNT(Gender = 'M'), COUNT(PersonType = 'MY'))*100%;",
+    "sql": "SELECT CAST(SUM(CASE WHEN T2.Gender = 'M' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.BusinessentityID) FROM Person AS T1 INNER JOIN Employee AS T2 ON T1.BusinessentityID = T2.BusinessentityID WHERE T1.PersonType = 'EM'"
+  },
+  {
+    "question": "What is the full address of business number 24?",
+    "evidence": "Full address refers to AddressLine1+AddressLine2; business number 24 refers to BusinessEntityID = '24'",
+    "sql": "SELECT T1.AddressLine1, T1.AddressLine2 FROM Address AS T1 INNER JOIN BusinessEntityAddress AS T2 ON T1.AddressID = T2.AddressID WHERE T2.BusinessEntityID = 24"
+  },
+  {
+    "question": "What's Emma H Harris's Business Entity ID number?",
+    "evidence": "",
+    "sql": "SELECT BusinessEntityID FROM Person WHERE FirstName = 'Emma' AND LastName = 'Harris'"
+  },
+  {
+    "question": "Please tell the meaning of CultureID \"fr\".",
+    "evidence": "tell the meaning is to find the name of culture",
+    "sql": "SELECT Name FROM Culture WHERE CultureID = 'fr'"
+  },
+  {
+    "question": "For the older production technician who was hired in 2008/12/7, what's his/her birthday?",
+    "evidence": "Oldest production technician refers to MIN(BirthDate) where JobTitle = 'Production Technician'",
+    "sql": "SELECT BirthDate FROM Employee WHERE HireDate = '2008-12-07'"
+  },
+  {
+    "question": "What's the profit for the Freewheel?",
+    "evidence": "SUBTRACT(LastReceiptCost, StandardPrice) for ProductID where name = 'Freewheel'",
+    "sql": "SELECT T1.LastReceiptCost - T1.StandardPrice FROM ProductVendor AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T2.Name = 'Freewheel'"
+  },
+  {
+    "question": "Which type of transaction was it for the \"LL Road Handlebars\" order happened in 2012/11/3?",
+    "evidence": "Transactiontype = 'w' means 'WorkOrder'; transactiontype = 's' means 'SalesOrder'; transactiontype = 'P' means 'PurchaseOrder'; happened in refers to TransactionDate",
+    "sql": "SELECT T1.TransactionType FROM TransactionHistoryArchive AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T2.Name = 'LL Road Handlebars' AND STRFTIME('%Y-%m-%d',T1.TransactionDate) = '2012-11-03'"
+  },
+  {
+    "question": "How much is HL Grip Tape's profit ratio?",
+    "evidence": "HL Grip Tape refers to the product name; DIVIDE(SUBTRACT(LastReceiptCost, StandardPrice)), (StandardPrice) as profit_ratio",
+    "sql": "SELECT (T1.LastReceiptCost - T1.StandardPrice) / T1.StandardPrice FROM ProductVendor AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T2.Name = 'HL Grip Tape'"
+  },
+  {
+    "question": "How many location IDs have actual resource hours of 2?",
+    "evidence": "actual resource hours of 2 refers to ActualResourceHrs = 2",
+    "sql": "SELECT COUNT(LocationID) FROM WorkOrderRouting WHERE ActualResourceHrs = 2"
+  },
+  {
+    "question": "What is the name of product purchased with transaction type P?",
+    "evidence": "",
+    "sql": "SELECT ProductID FROM Product WHERE ProductID IN ( SELECT ProductID FROM TransactionHistory WHERE TransactionType = 'P' )"
+  },
+  {
+    "question": "Who are the employees that submitted resume to Human Resource Department and got hired? State the last name.",
+    "evidence": "employees that submitted resume to Human Resource Department and got hired refers to BusinessEntittyID NOT null;",
+    "sql": "SELECT T3.LastName FROM Employee AS T1 INNER JOIN JobCandidate AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN Person AS T3 ON T1.BusinessEntityID = T3.BusinessEntityID WHERE T1.BusinessEntityID IN (212, 274)"
+  },
+  {
+    "question": "How much is the total bonus received by sales person and what is the percentage of it against the projected yearly sales quota in 2013?",
+    "evidence": "projected yearly sales quota refers to SalesQuota; projected yearly sales quota in 2013 refers to year(QuotaDate) = 2013; percentage = (MULTIPLY(DIVIDE(SUM(Bonus)), (SUM(SalesQuota))) as percentage;",
+    "sql": "SELECT SUM(T1.Bonus) , CAST(SUM(T1.Bonus) AS REAL) * 100 / SUM(T1.SalesQuota) FROM SalesPerson AS T1 INNER JOIN SalesPersonQuotaHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE STRFTIME('%Y', T2.QuotaDate) = '2013'"
+  },
+  {
+    "question": "How many products with the id \"989\" were sold in August 2013?",
+    "evidence": "TransactionDate BETWEEN '2013-08-01' AND '2013-08-30'; sold in refers to TransactionType = 'S' which means SalesOrder;",
+    "sql": "SELECT SUM(Quantity) FROM TransactionHistory WHERE TransactionDate LIKE '2013-08%' AND TransactionType = 'S' AND ProductID = 989"
+  },
+  {
+    "question": "List all of the credit cards that had expired by 2007.",
+    "evidence": "card that expires in 2007 refers to ExpYear = 2007;",
+    "sql": "SELECT CardNumber FROM CreditCard WHERE ExpYear < 2007"
+  },
+  {
+    "question": "List all the pay rates of all employees that were hired at 20 years of age.",
+    "evidence": "pay rate refers to Rate; 20 years old at the time of being hired refers to SUBTRACT(year(HireDate)), (year(BirthDate))) = 20;",
+    "sql": "SELECT T2.Rate FROM Employee AS T1 INNER JOIN EmployeePayHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE STRFTIME('%Y', T1.HireDate) - STRFTIME('%Y', T1.BirthDate) = 20"
+  },
+  {
+    "question": "How many employees in the Information Service department work the evening shift?",
+    "evidence": "Information Service is a name of department;",
+    "sql": "SELECT COUNT(T2.BusinessEntityID) FROM Department AS T1 INNER JOIN EmployeeDepartmentHistory AS T2 ON T1.DepartmentID = T2.DepartmentID INNER JOIN Shift AS T3 ON T2.ShiftId = T3.ShiftId WHERE T1.Name = 'Information Services' AND T3.Name = 'Evening'"
+  },
+  {
+    "question": "What is the business ID of the person who has made the most sales total year to date?",
+    "evidence": "business ID refers to BusinessEntityID; sales total year to date refers to SalesYTD; most sales total year to date refers to MAX(SalesYTD);",
+    "sql": "SELECT BusinessEntityID FROM SalesPerson ORDER BY SalesYTD DESC LIMIT 1"
+  },
+  {
+    "question": "List all active vendors who offer a purchasing web service.",
+    "evidence": "active vendors refers to ActiveFlag = 1; vendor who offer a purchasing web service refers to PurchasingWebServiceURL NOT null;",
+    "sql": "SELECT Name FROM Vendor WHERE ActiveFlag = 1"
+  },
+  {
+    "question": "What is the percentage of employees who work the night shift?",
+    "evidence": "percentage = DIVIDE(SUM(Name = 'Night')), (COUNT(ShiftID)) as percentage;",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.Name = 'Night' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.BusinessEntityID) FROM Shift AS T1 INNER JOIN EmployeeDepartmentHistory AS T2 ON T1.ShiftId = T2.ShiftId"
+  },
+  {
+    "question": "How many products are out of stock?",
+    "evidence": "out of stock product refers to OnOrderQty = 0;",
+    "sql": "SELECT COUNT(ProductID) FROM ProductVendor WHERE OnOrderQty = 0"
+  },
+  {
+    "question": "How many high-class products are sold by preferred vendors?",
+    "evidence": "preferred vendor refers to PreferredVendorStatus = 1; high class refers to Class = 'H'",
+    "sql": "SELECT COUNT(T2.Name) FROM ProductVendor AS T1 INNER JOIN Product AS T2 USING (ProductID) INNER JOIN Vendor AS T3 ON T1.BusinessEntityID = T3.BusinessEntityID WHERE T3.PreferredVendorStatus = 1 AND T2.Class = 'M'"
+  },
+  {
+    "question": "Among the products that get over at least 1 review, how many of them are from the mountain product line?",
+    "evidence": "mountain product line refers to ProductLine = 'M'",
+    "sql": "SELECT SUM(CASE WHEN T2.ProductLine = 'M' THEN 1 ELSE 0 END) FROM ProductReview AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID GROUP BY T1.ProductID HAVING COUNT(T1.ProductReviewID) > 1"
+  },
+  {
+    "question": "Calculate the average length of employment for employee working in the Research and Development deparment.",
+    "evidence": "average length of employment = AVG(subtract(2022, year(HireDate)))",
+    "sql": "SELECT AVG(STRFTIME('%Y', CURRENT_TIMESTAMP) - STRFTIME('%Y', T1.HireDate)) FROM Employee AS T1 INNER JOIN EmployeeDepartmentHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN Department AS T3 ON T2.DepartmentID = T3.DepartmentID WHERE T3.Name = 'Research and Development'"
+  },
+  {
+    "question": "What are the differences between the 288th salesperson's predicted annual sales and his or her actual sales thus far?",
+    "evidence": "288th sales person refers to BusinessEntityID = 288; predited annual sales refers to SalesQuota; actual sales refers to SalesYTD; difference = Substract(SalesQuota(BusinessEntityID(288))), (SalesYTD(BusinessEntityID(288)));",
+    "sql": "SELECT SalesYTD - SalesQuota FROM SalesPerson WHERE BusinessEntityID = 288"
+  },
+  {
+    "question": "Which department, altogether, has the most personnel who work the evening shift?",
+    "evidence": "evening shift also means night shift where Name = 'Night';most personnel in evening shift refers to Max(Count(Shift.ShiftID(Name = 'Night')));",
+    "sql": "SELECT T3.Name FROM EmployeeDepartmentHistory AS T1 INNER JOIN Shift AS T2 ON T1.ShiftId = T2.ShiftId INNER JOIN Department AS T3 ON T1.DepartmentID = T3.DepartmentID WHERE T2.Name = 'Night' GROUP BY T3.Name ORDER BY COUNT(T1.BusinessEntityID) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the difference in percentage between the product descriptions written in Arabic and Thai?",
+    "evidence": "Arabic and Thai are language names refers to name = 'Arabic'and name = 'Thai'; Differencce in percentage = Subtract(((Count(CultureID(name = 'Arabic'))/Count(CultureID))*100),((Count(CultureID(name = 'Thai'))/Count(CultureID))*100)));",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.Name = 'Arabic' THEN 1 ELSE 0 END) AS REAL) * 100 / SUM(CASE WHEN T1.Name = 'Thai' THEN 1 ELSE 0 END) FROM Culture AS T1 INNER JOIN ProductModelProductDescriptionCulture AS T2 ON T1.CultureID = T2.CultureID"
+  },
+  {
+    "question": "What is the Crankarm product's net profit?",
+    "evidence": "net profit = Subtract(LastReceiptCost, StandardPrice);",
+    "sql": "SELECT T2.LastReceiptCost - T2.StandardPrice FROM Product AS T1 INNER JOIN ProductVendor AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Name LIKE '%Crankarm%'"
+  },
+  {
+    "question": "What is the name of the product with the almost highest review score?",
+    "evidence": "highest review score refers to Rating = 5;",
+    "sql": "SELECT T1.Name FROM Product AS T1 INNER JOIN ProductReview AS T2 ON T1.ProductID = T2.ProductID WHERE T2.Rating = ( SELECT Rating FROM ProductReview ORDER BY Rating DESC LIMIT 1 )"
+  },
+  {
+    "question": "What is the company's second highest salary per hour for employees who are paid monthly?",
+    "evidence": "salary received monthly refers to PayFrequency = 1; highest salary per hour refers to Max(Rate);",
+    "sql": "SELECT Rate FROM EmployeePayHistory WHERE PayFrequency = 1 ORDER BY Rate DESC LIMIT 1, 1"
+  },
+  {
+    "question": "What time does the company's night shift begin? Indicate the answer in regular form.",
+    "evidence": "Night shift refers to Name = 'Night';",
+    "sql": "SELECT StartTime FROM Shift WHERE Name = 'Night'"
+  },
+  {
+    "question": "How much is the tax amount of the purchase order with the biggest tax amount? Indicate the purchase order ID.",
+    "evidence": "tax amount refers to TaxAmt; biggest tax amount refers to MAX(TaxAmt);",
+    "sql": "SELECT TaxAmt, PurchaseOrderID FROM PurchaseOrderHeader ORDER BY TaxAmt DESC LIMIT 1"
+  },
+  {
+    "question": "When did the Senior Tool Designer, who was 33 years old at the time he was hired, stopped working in the Engineering department?",
+    "evidence": "Senior Tool Designer is a JobTitle; 33 years old at the time of hiring refers to SUBTRACT(year(HireDate)), (year(BirthDate)) = 33;",
+    "sql": "SELECT T2.EndDate FROM Employee AS T1 INNER JOIN EmployeeDepartmentHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN Department AS T3 ON T2.DepartmentID = T3.DepartmentID WHERE T1.JobTitle = 'Senior Tool Designer' AND STRFTIME('%Y', T1.HireDate) - STRFTIME('%Y', T1.BirthDate) = 33 AND T2.EndDate IS NOT NULL"
+  },
+  {
+    "question": "Among the products with an average lead time of 60, which vendor has the highest profit on net? Indicate the credit rating of such vendor.",
+    "evidence": "profit on net = SUBTRACT(LastReceiptCost, StandardPrice);",
+    "sql": "SELECT T2.Name, T2.CreditRating FROM ProductVendor AS T1 INNER JOIN Vendor AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.AverageLeadTime = 60 ORDER BY T1.LastReceiptCost - T1.StandardPrice DESC LIMIT 1"
+  },
+  {
+    "question": "Where can I get the demographic information about the Valley Bicycle Specialists store?",
+    "evidence": "Valley Bicycle Specialists is a name of a store;",
+    "sql": "SELECT Demographics FROM Store WHERE Name = 'Valley Bicycle Specialists'"
+  },
+  {
+    "question": "Among all the products that are manufactured in-house, how many of them are salable?",
+    "evidence": "product is mnanufactured in-house refers to MakeFlag = 1; salable product refers to FinishedGoodsFlag = 1;",
+    "sql": "SELECT SUM(FinishedGoodsFlag) FROM Product WHERE MakeFlag = 1"
+  },
+  {
+    "question": "Among the employees who are store contacts, how many of them have a title of \"Mr.\"?",
+    "evidence": "store contact refers to PersonType = 'SC';",
+    "sql": "SELECT COUNT(BusinessEntityID) FROM Person WHERE PersonType = 'SC' AND Title = 'Mr.'"
+  },
+  {
+    "question": "What is the hashed password of David Bradley?",
+    "evidence": "hashed password refers to PasswordHash;",
+    "sql": "SELECT T2.PasswordHash FROM Person AS T1 INNER JOIN Password AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.FirstName = 'David' AND T1.LastName = 'Bradley'"
+  },
+  {
+    "question": "Among the store contact employees, how many of them have a Vista credit card?",
+    "evidence": "store contact refers to PersonType = 'SC'; type of credit card refers to CardType; CardType = 'vista';",
+    "sql": "SELECT COUNT(T1.FirstName) FROM Person AS T1 INNER JOIN PersonCreditCard AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN CreditCard AS T3 ON T2.CreditCardID = T3.CreditCardID WHERE T3.CardType = 'Vista' AND T1.PersonType = 'SC'"
+  },
+  {
+    "question": "What is the e-mail address of the employee who switched departments for the most times?",
+    "evidence": "switched department the most refers to MAX(count(DepartmentID));",
+    "sql": "SELECT T2.EmailAddress FROM EmployeeDepartmentHistory AS T1 INNER JOIN EmailAddress AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID GROUP BY T2.BusinessEntityID ORDER BY COUNT(T1.DepartmentID) DESC LIMIT 1"
+  },
+  {
+    "question": "Among all the employees who don't wish to receive promotion e-mails, how many of them belong to or once belonged to the Engineering Department?",
+    "evidence": "Employees who don't wish to receive e-mail promotions refers to EmailPromotion = 0;",
+    "sql": "SELECT COUNT(T1.BusinessEntityID) FROM EmployeeDepartmentHistory AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN Department AS T3 ON T1.DepartmentID = T3.DepartmentID WHERE T3.Name = 'Engineering' AND T2.EmailPromotion = 0"
+  },
+  {
+    "question": "How many employees came into the Quality Assurance Group in the year 2007?",
+    "evidence": "Quality Assurance Group is a group name of department; came in 2007 refers to year(StartDate) = 2007;",
+    "sql": "SELECT COUNT(T1.BusinessEntityID) FROM EmployeeDepartmentHistory AS T1 INNER JOIN Department AS T2 ON T1.DepartmentID = T2.DepartmentID WHERE T2.GroupName = 'Quality Assurance' AND STRFTIME('%Y', T1.StartDate) = '2007'"
+  },
+  {
+    "question": "What is the product with the most profit?",
+    "evidence": "profit = SUBTRACT(ListPrice, StandardCost);",
+    "sql": "SELECT T1.ProductID FROM ProductListPriceHistory AS T1 INNER JOIN ProductCostHistory AS T2 ON T1.ProductID = T2.ProductID ORDER BY T1.ListPrice - T2.StandardCost DESC LIMIT 1"
+  },
+  {
+    "question": "List all the products with lower than average cost.",
+    "evidence": "cost refers to StandardCost; lower than average cost = StandardCost<(AVG(StandardCost));",
+    "sql": "SELECT DISTINCT T2.ProductID FROM ProductCostHistory AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T1.StandardCost < ( SELECT SUM(StandardCost) / COUNT(ProductID) FROM Product )"
+  },
+  {
+    "question": "What is the the percentage of profit for the product \"858\"?",
+    "evidence": "percentage of profit = DIVIDE(SUBTRACT(ListPrice, StandardCost), (StandardCost)) as percentage;",
+    "sql": "SELECT (T1.ListPrice - T2.StandardCost) * 100 / T2.StandardCost FROM ProductListPriceHistory AS T1 INNER JOIN ProductCostHistory AS T2 ON T1.ProductID = T2.ProductID WHERE T1.ProductID = 858"
+  },
+  {
+    "question": "How many products with a thumpnail photo?",
+    "evidence": "products with a thumbnail photo refers to ProductPhotoID ! = 1 ;",
+    "sql": "SELECT COUNT(ProductID) FROM ProductProductPhoto WHERE ProductPhotoID != 1"
+  },
+  {
+    "question": "How many of the work orders didn\u2019t meet the due date?",
+    "evidence": "workers who did not meet the due date refers to EndDate>DueDate;",
+    "sql": "SELECT COUNT(WorkOrderID) FROM WorkOrder WHERE EndDate > DueDate"
+  },
+  {
+    "question": "Where are the locations where the product \"810\" is stored?",
+    "evidence": "",
+    "sql": "SELECT T2.Name FROM ProductInventory AS T1 INNER JOIN Location AS T2 ON T1.LocationID = T2.LocationID WHERE T1.ProductID = 810"
+  },
+  {
+    "question": "What is the name of the product the work order \"2540\" was making?",
+    "evidence": "",
+    "sql": "SELECT T2.Name FROM WorkOrder AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T1.WorkOrderID = 2540"
+  },
+  {
+    "question": "List all the work orders that is related to the Down Tube.",
+    "evidence": "Down Tube is a name of a product;",
+    "sql": "SELECT T2.WorkOrderID FROM Product AS T1 INNER JOIN WorkOrder AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Name = 'Down Tube'"
+  },
+  {
+    "question": "List all products with minimum order quantity of 100 and order them by product name in descending order.",
+    "evidence": "miinimum order quantity refers to MinOrderQty = 100",
+    "sql": "SELECT DISTINCT T1.Name FROM Product AS T1 INNER JOIN ProductVendor AS T2 ON T1.ProductID = T2.ProductID WHERE T2.MinOrderQty = 100 ORDER BY T1.Name DESC"
+  },
+  {
+    "question": "Among the companies to which Adventure Works Cycles purchases parts or other goods, what is the profit on net obtained from the vendor who has an above average credit rating? Kindly indicate each names of the vendor and the corresponding net profits.",
+    "evidence": "above average credit rating refers to CreditRating = 3; profit on net = subtract(LastReceiptCost, StandardPrice);",
+    "sql": "SELECT T2.Name, T1.LastReceiptCost - T1.StandardPrice FROM ProductVendor AS T1 INNER JOIN Vendor AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.CreditRating = 3"
+  },
+  {
+    "question": "How many male employees have the job position of sales person?",
+    "evidence": "Sales person refers to PersonType = 'SP'; Male refers to Gender = 'M';",
+    "sql": "SELECT COUNT(T1.BusinessEntityID) FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.Gender = 'M' AND T2.PersonType = 'SP'"
+  },
+  {
+    "question": "Please list the family names of any employees whose middle names begin with C.",
+    "evidence": "family names refers to Last name; employee refers to PersonType = 'EM'; MiddleName starts with 'C'",
+    "sql": "SELECT LastName FROM Person WHERE PersonType = 'EM' AND MiddleName LIKE 'C%'"
+  },
+  {
+    "question": "What job is person number 322 currently holding?",
+    "evidence": "person number 322 refers to PersonID = 18; job is the name of contacttype",
+    "sql": "SELECT T1.Name FROM ContactType AS T1 INNER JOIN BusinessEntityContact AS T2 ON T1.ContactTypeID = T2.ContactTypeID WHERE T2.BusinessEntityID = 332"
+  },
+  {
+    "question": "What are the unit measure codes for product ID No.762?",
+    "evidence": "",
+    "sql": "SELECT T2.UnitMeasureCode FROM Product AS T1 INNER JOIN UnitMeasure AS T2 ON T1.SizeUnitMeasureCode = T2.UnitMeasureCode OR T1.WeightUnitMeasureCode = T2.UnitMeasureCode WHERE T1.ProductID = 762 GROUP BY T1.ProductID, T2.UnitMeasureCode"
+  },
+  {
+    "question": "For the on going assembly item Component ID No. 494, what's the Unit measure for it?",
+    "evidence": "On going assembly item means the assembly item haven't been finished, therefore EndDate is null",
+    "sql": "SELECT T2.Name FROM BillOfMaterials AS T1 INNER JOIN UnitMeasure AS T2 ON T1.UnitMeasureCode = T2.UnitMeasureCode WHERE T1.ComponentID = 494 AND T1.EndDate IS NULL GROUP BY T2.name"
+  },
+  {
+    "question": "To the products which could make the profit as 21.9037, what were their list price after October of 2012?",
+    "evidence": "Profit as 82.41 = SUTRACT(ListPrice, StandardCost); May of 2012 refers to StartDate = '2012-05'",
+    "sql": "SELECT T1.ListPrice FROM Product AS T1 INNER JOIN ProductListPriceHistory AS T2 ON T1.ProductID = T2.ProductID WHERE T1.ListPrice - T1.StandardCost > 21.9037 AND STRFTIME('%Y-%m-%d', T2.StartDate) >= '2012-10-01'"
+  },
+  {
+    "question": "What is the average vacation hours taken by Sales person?",
+    "evidence": "Store Contact refers PersonType = 'SC'; AVG(VacationHours",
+    "sql": "SELECT CAST(SUM(T1.VacationHours) AS REAL) / COUNT(T1.BusinessEntityID) FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.PersonType = 'SP'"
+  },
+  {
+    "question": "How many times is married non sales employees against single non-sales employees?",
+    "evidence": "non-sales employee refers to PersonType = 'EM'; married refers to MaritalStatus = 'M'; single refers to MaritalStatus = 'S'; percentage = DIVIDE(SUM(MaritalStatus = 'M'), (SUM(MaritalStatus = 'S') as percentage;",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.MaritalStatus = 'M' THEN 1 ELSE 0 END) AS REAL) * 100 / SUM(CASE WHEN T1.MaritalStatus = 'S' THEN 1 ELSE 0 END) FROM Employee AS T1 INNER JOIN Person AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.PersonType = 'EM'"
+  },
+  {
+    "question": "List all the names of the stores assigned to the sales person with the id \"277\".",
+    "evidence": "",
+    "sql": "SELECT Name FROM Store WHERE SalesPersonID = 277"
+  },
+  {
+    "question": "What is the shipping address for the sales order \"43873\"?",
+    "evidence": "shipping address = AddressLine1+AddressLine2+City;",
+    "sql": "SELECT T1.ShipToAddressID FROM SalesOrderHeader AS T1 INNER JOIN Address AS T2 ON T1.BillToAddressID = T2.AddressID WHERE T1.SalesOrderID = 43873 GROUP BY T1.ShipToAddressID"
+  },
+  {
+    "question": "What is the highest amount of difference between the ordered quantity and actual quantity received in a single purchase order and to which vendor was the purchase order made?",
+    "evidence": "highest amount of difference between the ordered quantity and actual quantity received in a single purchase order refers to MAX(SUBTRACT(OrderQty, ReceivedQty));",
+    "sql": "SELECT T2.OrderQty - T2.ReceivedQty, VendorID FROM PurchaseOrderHeader AS T1 INNER JOIN PurchaseOrderDetail AS T2 ON T1.PurchaseOrderID = T2.PurchaseOrderID ORDER BY T2.OrderQty - T2.ReceivedQty DESC LIMIT 1"
+  },
+  {
+    "question": "What is the product description of Headset Ball Bearings?",
+    "evidence": "Headset Ball Bearings is name of a product",
+    "sql": "SELECT T1.Description FROM ProductDescription AS T1 INNER JOIN Product AS T2 WHERE T2.Name = 'Headset Ball Bearings' AND T1.productDescriptionID = T2.ProductID"
+  },
+  {
+    "question": "Please list all the vendors' usual selling prices of the product Hex Nut 5.",
+    "evidence": "vendor's selling price refers to StandardPrice",
+    "sql": "SELECT T1.StandardPrice FROM ProductVendor AS T1 INNER JOIN Product AS T2 ON T1.ProductID = T2.ProductID WHERE T2.Name = 'Hex Nut 5' GROUP BY T1.StandardPrice ORDER BY COUNT(T1.StandardPrice) DESC LIMIT 1"
+  },
+  {
+    "question": "List all product name from Australia Bike Retailer order by product ID.",
+    "evidence": "Australia Bike Retailer is name of vendor",
+    "sql": "SELECT T3.Name FROM Vendor AS T1 INNER JOIN ProductVendor AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN Product AS T3 ON T2.ProductID = T3.ProductID WHERE T1.Name = 'Australia Bike Retailer'"
+  },
+  {
+    "question": "Name the sales person for store Area Bike Accessories. Which territory is he / she in?",
+    "evidence": "",
+    "sql": "SELECT T4.Name FROM Store AS T1 INNER JOIN SalesPerson AS T2 ON T1.SalesPersonID = T2.BusinessEntityID INNER JOIN Person AS T3 ON T2.BusinessEntityID = T3.BusinessEntityID INNER JOIN SalesTerritory AS T4 ON T2.TerritoryID = T4.TerritoryID WHERE T1.Name = 'Area Bike Accessories'"
+  },
+  {
+    "question": "What categories of offers qualify for group discounts for resellers?",
+    "evidence": "resellers refers to Category = 'Reseller';",
+    "sql": "SELECT Type FROM SpecialOffer WHERE Category = 'Reseller'"
+  },
+  {
+    "question": "What is the difference between the actual manufacturing cost of product number 818 and the estimated manufacturing cost?",
+    "evidence": "product number 818 refers to ProductID = 818; estimated manufacturing cost refers PlannedCost; actual manufacturing cost refers to ActualCost; difference = Substract(PlannedCost(ProductID(818))),(ActualCost(ProductID(818)));",
+    "sql": "SELECT PlannedCost - ActualCost FROM WorkOrderRouting WHERE ProductID = 818"
+  },
+  {
+    "question": "Which sales areas are expected to have the highest yearly sales quota?",
+    "evidence": "highest yearly sales quota refers to Max(SalesQuota);",
+    "sql": "SELECT T2.Name FROM SalesPerson AS T1 INNER JOIN SalesTerritory AS T2 ON T1.TerritoryID = T2.TerritoryID GROUP BY T1.TerritoryID ORDER BY SUM(T1.SalesQuota) DESC LIMIT 1"
+  },
+  {
+    "question": "What percentage of businesses in the Northwest US have forecasted annual sales of above 300,000?",
+    "evidence": "Northwest refers to Name = 'Northwest'; US refers to CountryRegionCode = 'US'; forecasted annual sales of above 300,000 refers to SalesQuota >300000; Percentage = Divide(Count(TerritoryID(SalesQuota >300000)),Count(TerritoryID))*100",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.SalesQuota > 300000 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.BusinessEntityID) FROM SalesPerson AS T1 INNER JOIN SalesTerritory AS T2 ON T1.TerritoryID = T2.TerritoryID WHERE T2.CountryRegionCode = 'US' AND T2.Name = 'Northwest'"
+  },
+  {
+    "question": "What is the weight in pounds of the style that is produced the most by the company? If there are multiple products sharing the same weight, indicate the name of each one of them and their corresponding weights.",
+    "evidence": "weight in pounds refers to WeightUnitMeasureCode = 'LB';",
+    "sql": "SELECT Weight FROM Product WHERE WeightUnitMeasureCode = 'LB' GROUP BY Weight ORDER BY COUNT(Style) DESC LIMIT 1"
+  },
+  {
+    "question": "Which territory has the greatest difference in sales from previous year to this year? Indicate the difference, as well as the name and country of the region.",
+    "evidence": "greatest difference in sales from previous year to this year refers to Max(Subtract(SalesLastYear,SalesYTD));",
+    "sql": "SELECT SalesLastYear - SalesYTD, Name, CountryRegionCode FROM SalesTerritory ORDER BY SalesLastYear - SalesYTD DESC LIMIT 1"
+  },
+  {
+    "question": "What profit will the company gain if they sell 10 items of the product that has the lightest weight?",
+    "evidence": "Lightest product refers to Min(Weight); profit if they sell 10 items refers to Subtract (ListPrice , StandardCost) *10;",
+    "sql": "SELECT 10 * (ListPrice - StandardCost) FROM Product WHERE Weight IS NOT NULL ORDER BY Weight LIMIT 1"
+  },
+  {
+    "question": "How many person have a projected yearly sales of no more than 50,000?",
+    "evidence": "projected yearly sales refers to SalesQuota; SalesQuota< = 50000;",
+    "sql": "SELECT COUNT(BusinessEntityID) FROM SalesPersonQuotaHistory WHERE SalesQuota < 500000"
+  },
+  {
+    "question": "Which department has the most number of night shifts?",
+    "evidence": "most number of night shift = MAX(count(shift.Name = 'Night'))",
+    "sql": "SELECT T3.Name FROM Shift AS T1 INNER JOIN EmployeeDepartmentHistory AS T2 ON T1.ShiftId = T2.ShiftId INNER JOIN Department AS T3 ON T2.DepartmentID = T3.DepartmentID GROUP BY T2.DepartmentID ORDER BY COUNT(T1.Name = 'Night') DESC LIMIT 1"
+  },
+  {
+    "question": "What is the profit on net of the products that have exactly 200 maximum order quantity? Indicate the name of the vendors to which these products were purchased from.",
+    "evidence": "maximum orders refers to MaxOrderQty; MaxOrderQty = 200; profit on net = SUBTRACT(LastReceiptCost, StandardPrice);",
+    "sql": "SELECT T1.LastReceiptCost - T1.StandardPrice, T2.Name FROM ProductVendor AS T1 INNER JOIN Vendor AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.MaxOrderQty = 200"
+  },
+  {
+    "question": "To which e-mail address should I write if I want to contact David Bradley?",
+    "evidence": "",
+    "sql": "SELECT T2.EmailAddress FROM Person AS T1 INNER JOIN EmailAddress AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.FirstName = 'David' AND T1.LastName = 'Bradley'"
+  },
+  {
+    "question": "Please list the names of all the store contact employees whose credit cards expired in 2007.",
+    "evidence": "year of credit card expiration refers to ExpYear; ExpYear = 2007; store contact refers to PersonType = 'SC';",
+    "sql": "SELECT T1.FirstName, T1.LastName FROM Person AS T1 INNER JOIN PersonCreditCard AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN CreditCard AS T3 ON T2.CreditCardID = T3.CreditCardID WHERE T3.ExpYear = 2007 AND T1.PersonType = 'SC'"
+  },
+  {
+    "question": "Has the product Chainring Bolts been on any of the sales?",
+    "evidence": "a product that's been on sale refers to SellStartDate NOT null and vice versa;",
+    "sql": "SELECT CASE WHEN COUNT(T1.Description) >= 1 THEN 'Yes' ELSE 'No' END FROM SpecialOffer AS T1 INNER JOIN SpecialOfferProduct AS T2 ON T1.SpecialOfferID = T2.SpecialOfferID INNER JOIN Product AS T3 ON T2.ProductID = T3.ProductID WHERE T3.Name = 'Chainring Bolts'"
+  },
+  {
+    "question": "For all the employees that have left the Engineering Department, what is the average time of their stay?",
+    "evidence": "employees who left a department refers to EndDate NOT null; average stay = AVG(SUBTRACT(year(EndDate)), (year(T1.StartDate)));",
+    "sql": "SELECT CAST(SUM(365 * (STRFTIME('%Y', T1.EndDate) - STRFTIME('%Y', T1.StartDate)) + 30 * (STRFTIME('%m', T1.EndDate) - STRFTIME('%m', T1.StartDate)) + STRFTIME('%d', T1.EndDate) - STRFTIME('%d', T1.StartDate)) AS REAL) / COUNT(T1.BusinessEntityID) FROM EmployeeDepartmentHistory AS T1 INNER JOIN Department AS T2 ON T1.DepartmentID = T2.DepartmentID WHERE T2.Name = 'Engineering' AND T1.EndDate IS NOT NULL"
+  },
+  {
+    "question": "How many transactions are there for product under the Mountain line?",
+    "evidence": "The Mountain line refers to the product line, therefore ProductLine = 'M'",
+    "sql": "SELECT COUNT(T2.TransactionID) FROM Product AS T1 INNER JOIN TransactionHistory AS T2 ON T1.ProductID = T2.ProductID WHERE T1.ProductLine = 'M'"
+  },
+  {
+    "question": "What is the job title of the newest employee in department 12?",
+    "evidence": "newest employee refers to MAX(StartDate)",
+    "sql": "SELECT T1.JobTitle FROM Employee AS T1 INNER JOIN EmployeeDepartmentHistory AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T2.DepartmentID = 12 ORDER BY T2.StartDate DESC LIMIT 1"
+  },
+  {
+    "question": "How many vendors only consented to move on with the 500 to 15000 piece order in terms of quality?",
+    "evidence": "Vendor refers to BusinessEntityId; 500 to 15000 piece order refers to MinOrderQty > 500 and MaxOrderQty < 15000",
+    "sql": "SELECT COUNT(*) FROM ProductVendor WHERE MinOrderQty > 500 AND MaxOrderQty < 15000"
+  },
+  {
+    "question": "What percentage of the AdventureWorks data is in Thai?",
+    "evidence": "percentage = DIVIDE(Culture.Name = 'Thai', count(ALL Culture.Name))*100%",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.Name = 'Thai' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.CultureID) FROM Culture AS T1 INNER JOIN ProductModelProductDescriptionCulture AS T2 ON T1.CultureID = T2.CultureID"
+  },
+  {
+    "question": "What is the average age of the sales agents in the company by 12/31/2009?",
+    "evidence": "average age as of 12/31/2009 = AVG(SUBTRACT(2009, year(BirthDate));",
+    "sql": "SELECT AVG(2009 - STRFTIME('%Y', T2.BirthDate)) FROM Person AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID WHERE T1.PersonType = 'SP'"
+  },
+  {
+    "question": "What is the current status of the order with the highest shipping cost?",
+    "evidence": "shipping cost and Freight are synonyms; highest shipping cost refers to MAX(Freight);",
+    "sql": "SELECT Status FROM SalesOrderHeader ORDER BY Freight DESC LIMIT 1"
+  },
+  {
+    "question": "Name the oldest employee who is working on night shift. How old is the employee?",
+    "evidence": "working on night shift refers to ShiftID = 3; oldest employee refers to min(BirthDate); age = 2022-year(BirthDate)+1",
+    "sql": "SELECT T1.FirstName, T1.LastName , STRFTIME('%Y', CURRENT_TIMESTAMP) - STRFTIME('%Y', BirthDate) FROM Person AS T1 INNER JOIN Employee AS T2 ON T1.BusinessEntityID = T2.BusinessEntityID INNER JOIN EmployeeDepartmentHistory AS T3 ON T2.BusinessEntityID = T3.BusinessEntityID WHERE T3.ShiftId = 3 ORDER BY STRFTIME('%Y', CURRENT_TIMESTAMP) - STRFTIME('%Y', BirthDate) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the average age of employee in Adventure Works?",
+    "evidence": "average age = AVG(subtract(year(now), year(HireDate)))",
+    "sql": "SELECT AVG(STRFTIME('%Y', CURRENT_TIMESTAMP) - STRFTIME('%Y', BirthDate)) FROM Employee"
+  },
+  {
+    "question": "Which product has the highest price in 2012?",
+    "evidence": "price refers to ListPrice; highest price refers to MAX(ListPrice);",
+    "sql": "SELECT ProductID FROM ProductListPriceHistory WHERE StartDate LIKE '2012%' ORDER BY ListPrice DESC LIMIT 1"
+  }
+]

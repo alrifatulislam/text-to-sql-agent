@@ -1,0 +1,157 @@
+[
+  {
+    "question": "What is the release title of the single under the \"funk\" tag that was released the oldest?",
+    "evidence": "release title of single refers to groupName where releaseType = 'single'; the oldest means coming before all others in time and refers to MIN(groupYear);",
+    "sql": "SELECT T1.groupName FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T2.tag LIKE 'funk' AND T1.releaseType = 'single' ORDER BY T1.groupYear LIMIT 1"
+  },
+  {
+    "question": "Name all the release titles of the \"ep's\" under the alternative tag.",
+    "evidence": "release titles of the \"ep's\" refer to groupName where releaseType = 'ep';",
+    "sql": "SELECT T1.groupName FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T2.tag LIKE 'alternative' AND T1.releaseType = 'ep'"
+  },
+  {
+    "question": "What is the tag and the artist of the most downloaded single?",
+    "evidence": "the most downloaded single refers to MAX(totalSnatched where releaseType = 'single');",
+    "sql": "SELECT T2.tag, T1.artist FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T1.releaseType = 'single' ORDER BY T1.totalSnatched DESC LIMIT 1"
+  },
+  {
+    "question": "How many tags does the release \"city funk\" have\uff1f",
+    "evidence": "release \"city funk\" refers to groupName = 'city funk';",
+    "sql": "SELECT COUNT(T2.tag) FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T1.groupName = 'city funk'"
+  },
+  {
+    "question": "Among the releases that were released in 2000, how many of them were released as an album and tagged \"pop\"?",
+    "evidence": "groupYear = 2000; album refers to releaseType;",
+    "sql": "SELECT COUNT(T1.groupName) FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T2.tag = 'pop' AND T1.releaseType = 'album' AND T1.groupYear = 2000"
+  },
+  {
+    "question": "How many albums and Single-Tables were released by the artist named '50 cent' between 2010 and 2015?",
+    "evidence": "albums refer to releaseType = 'album'; releaseType = 'single'; between 2010 and 2015 refers to groupYear between 2010 and 2015;",
+    "sql": "SELECT COUNT(id), ( SELECT COUNT(id) FROM torrents WHERE groupYear BETWEEN 2010 AND 2015 AND artist LIKE '50 cent' AND releaseType LIKE 'album' ) FROM torrents WHERE groupYear BETWEEN 2010 AND 2015 AND artist LIKE '50 cent' AND releaseType LIKE 'Single'"
+  },
+  {
+    "question": "Provide the title, release year and the tag associated with the live album that has the highest number of downloads?",
+    "evidence": "release year refers to groupYear; title of live album refers to groupName where releaseType = 'live album'; the highest number of downloads refers to MAX(totalSnatched);",
+    "sql": "SELECT T1.groupName, T1.groupYear, T2.tag FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T1.releaseType = 'live album' ORDER BY T1.totalSnatched DESC LIMIT 1"
+  },
+  {
+    "question": "Among the artists from 1980 to 1982. Which artist was tagged as \"disco\"?",
+    "evidence": "from 1980 to 1982 refers to groupYear between 1980 and 1982; tag = 'disco';",
+    "sql": "SELECT T1.artist FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T2.tag = 'disco' AND T1.groupYear BETWEEN 1980 AND 1982"
+  },
+  {
+    "question": "Among the artists with the id from 10 to 30. Which artist released the product with the tag \"funk\" in 1980?",
+    "evidence": "id from 10 to 30 refers to id between 10 and 30; groupYear = 1980;",
+    "sql": "SELECT T1.artist FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T2.tag = 'funk' AND T1.groupYear = 1980 AND T1.id BETWEEN 10 AND 30"
+  },
+  {
+    "question": "List the group name has the most downloaded that have released jazz genres from 1982 or later.",
+    "evidence": "the most downloaded refers to MAX(totalSnatched); tag = 'jazz'; from 1982 or later refers to groupYear \u2265 1982;",
+    "sql": "SELECT T1.groupName FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T2.tag = 'jazz' AND T1.groupYear >= 1982 ORDER BY T1.totalSnatched DESC LIMIT 1"
+  },
+  {
+    "question": "How many singles were released between 1979 and 1981 labeled as \"soul\"?",
+    "evidence": "releaseType = 'single'; between 1979 and 1981 refers to groupYear between 1979 and 1981; tag = 'soul';",
+    "sql": "SELECT COUNT(T2.tag) FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T2.tag = 'soul' AND T1.groupYear BETWEEN 1979 AND 1981 AND T1.releaseType LIKE 'single'"
+  },
+  {
+    "question": "How many christmas albums were released in 2004?",
+    "evidence": "album refers to releaseType; groupYear = 2004; tag = 'christmas';",
+    "sql": "SELECT COUNT(T1.id) FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T2.tag = 'christmas' AND T1.groupYear = 2004 AND T1.releaseType LIKE 'album'"
+  },
+  {
+    "question": "Please list all release titles whose tag is jazz in 2005.",
+    "evidence": "release titles refer to groupName; groupYear = 2005;",
+    "sql": "SELECT T1.groupName FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T1.groupYear = 2005 AND T2.tag LIKE 'jazz'"
+  },
+  {
+    "question": "From 1980 to 2000, which artist had the most disco releases?",
+    "evidence": "From 1980 to 2000 refers to groupYear between 1980 and 2000; tag = 'disco'; the most releases refer to MAX(COUNT(id));",
+    "sql": "SELECT T1.artist FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T1.groupYear BETWEEN 1980 AND 2000 AND T2.tag LIKE 'disco' GROUP BY T1.artist ORDER BY COUNT(T2.tag) DESC LIMIT 1"
+  },
+  {
+    "question": "Which artists have released singles with the tag 1970s?",
+    "evidence": "releaseType = 'single';",
+    "sql": "SELECT T1.artist FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T1.releaseType = 'single' AND T2.tag LIKE '1970s'"
+  },
+  {
+    "question": "Please list the titles of all the releases with the tag \"1980s\".",
+    "evidence": "titles refer to groupName;",
+    "sql": "SELECT T1.groupName FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T2.tag = '1980s'"
+  },
+  {
+    "question": "Among the releases with the tag \"1980s\", which one of them is the most downloaded? Please give its title.",
+    "evidence": "title refers to groupName; the most downloaded refers to MAX(totalSnatched);",
+    "sql": "SELECT T1.groupName FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T2.tag = '1980s' ORDER BY T1.totalSnatched DESC LIMIT 1"
+  },
+  {
+    "question": "How many releases by the artist michael jackson are tagged \"pop\"?",
+    "evidence": "tag = 'pop';",
+    "sql": "SELECT COUNT(T1.groupName) FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T2.tag = 'pop' AND T1.artist = 'michael jackson'"
+  },
+  {
+    "question": "What are the average download times for the a release tagged \"1980s\"?",
+    "evidence": "AVG(totalSnatched where tag = '1980s');",
+    "sql": "SELECT CAST(SUM(T1.totalSnatched) AS REAL) / COUNT(T2.tag) FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T2.tag = '1980s'"
+  },
+  {
+    "question": "An American rapper '2Pac' released his first solo album in 1991, how many years have passed until his next album was released?",
+    "evidence": "2Pac is an artist; album refers to releaseType; groupYear = 1991; SUBTRACT(groupYear = 1991, groupYear where releaseType = 'album' LIMIT 1 OFFSET 1);",
+    "sql": "SELECT ( SELECT groupYear FROM torrents WHERE artist LIKE '2Pac' AND releaseType LIKE 'album' ORDER BY groupYear LIMIT 1, 1 ) - groupYear FROM torrents WHERE artist LIKE '2Pac' AND releaseType LIKE 'album' AND groupYear = 1991"
+  },
+  {
+    "question": "Provide the name of artists who had no more than 100 downloads and are tagged \"funk\" in 1980.",
+    "evidence": "no more than 100 downloads refer to totalSnatched \u2264 100; groupYear = 1980; tag = 'funk';",
+    "sql": "SELECT T1.artist FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T2.tag = 'funk' AND T1.groupYear = 1980 AND T1.totalSnatched <= 100"
+  },
+  {
+    "question": "Which artist has id \"16\"? Provide her or his tag genre.",
+    "evidence": "FALSE;",
+    "sql": "SELECT T2.tag FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T1.id = 16"
+  },
+  {
+    "question": "How many times was the album released by blowfly in 1980 downloaded?",
+    "evidence": "blowfly is an artist; groupYear = 1980; album refers to releaseType; downloaded refers to totalSnatched;",
+    "sql": "SELECT totalSnatched FROM torrents WHERE artist LIKE 'blowfly' AND groupYear = 1980"
+  },
+  {
+    "question": "How many releases are tagged \"1980s\"?",
+    "evidence": "tag = '1980s';",
+    "sql": "SELECT COUNT(id) FROM tags WHERE tag LIKE '1980s'"
+  },
+  {
+    "question": "Please list the releases that have been downloaded for more than 20000 times.",
+    "evidence": "releases refer to groupName; downloaded for more than 20000 times refers to totalSnatched > 20000;",
+    "sql": "SELECT groupName FROM torrents WHERE totalSnatched > 20000"
+  },
+  {
+    "question": "What are the tags of the release \"sugarhill gang\"?",
+    "evidence": "release \"sugarhill gang\" refers to groupName = 'sugarhill gang';",
+    "sql": "SELECT T2.tag FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T1.groupName = 'sugarhill gang'"
+  },
+  {
+    "question": "Which artist released singles between 1980 to 1982?",
+    "evidence": "releaseType = 'single'; between 1980 to 1982 refers to groupYear between 1980 and 1982;",
+    "sql": "SELECT artist FROM torrents WHERE groupYear BETWEEN 1980 AND 1982 AND releaseType LIKE 'single'"
+  },
+  {
+    "question": "Among id from 10 to 50. Which artist tagged as \"new.york\" has the most downloads?",
+    "evidence": "Among id from 10 to 50 refers to id between 10 and 50; tag = 'new.york'; the most downloads refer to MAX(totalSnatched);",
+    "sql": "SELECT T1.artist FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T1.id BETWEEN 10 AND 50 AND T2.tag LIKE 'new.york' ORDER BY T1.totalSnatched DESC LIMIT 1"
+  },
+  {
+    "question": "How many singles were released in 1979?",
+    "evidence": "releaseType = 'single'; groupYear = 1979;",
+    "sql": "SELECT COUNT(releaseType) FROM torrents WHERE releaseType LIKE 'single' AND groupYear = 1979"
+  },
+  {
+    "question": "Which album title and tag that millie jackson released in 1980?",
+    "evidence": "millie jackson is an artist; album title refers to groupName where releaseType = 'album'; groupYear = 1980;",
+    "sql": "SELECT T1.groupName, T2.tag FROM torrents AS T1 INNER JOIN tags AS T2 ON T1.id = T2.id WHERE T1.groupYear = 1980 AND T1.artist LIKE 'millie jackson' AND T1.releaseType LIKE 'album'"
+  },
+  {
+    "question": "Provide the name of the artist who released his or her Single-Table in 2012 with the highest number of downloads. Name the Single-Table title as well.",
+    "evidence": "title refers to groupName; the highest number of downloads refers to MAX(totalSnatched where groupYear = 2012 and releaseType = 'single');",
+    "sql": "SELECT artist, groupName FROM torrents WHERE groupYear = 2012 AND releaseType LIKE 'Single' ORDER BY totalSnatched DESC LIMIT 1"
+  }
+]

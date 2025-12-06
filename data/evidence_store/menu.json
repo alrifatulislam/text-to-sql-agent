@@ -1,0 +1,352 @@
+[
+  {
+    "question": "Which dish lasted longer, Anchovies or Fresh lobsters in every style?",
+    "evidence": "if (SUBTRACT(last_appeared, first_appeared) WHERE name = 'Anchovies') > (SUBTRACT(last_appeared, first_appeared) WHERE name = 'Fresh lobsters in every style'), it means 'Anchovies' lasted longer; if (SUBTRACT(last_appeared , first_appeared) WHERE name = 'Fresh lobsters in every style') > (SUBTRACT(last_appeared , first_appeared) WHERE name = 'Anchovies') it means 'Fresh lobsters in every style' last longer;",
+    "sql": "SELECT CASE WHEN SUM(CASE WHEN name = 'Anchovies' THEN last_appeared - first_appeared ELSE 0 END) - SUM(CASE WHEN name = 'Fresh lobsters in every style' THEN last_appeared - first_appeared ELSE 0 END) > 0 THEN 'Anchovies' ELSE 'Fresh lobsters in every style' END FROM Dish WHERE name IN ('Fresh lobsters in every style', 'Anchovies')"
+  },
+  {
+    "question": "Among all the dishes that were once free, what is the name of the dish that had appeared on most menus?",
+    "evidence": "dishes that were once free refers to lowest_price = 0; appeared on most menus refers to MAX(menus_appeared);",
+    "sql": "SELECT name FROM Dish WHERE lowest_price = 0 ORDER BY menus_appeared DESC LIMIT 1"
+  },
+  {
+    "question": "Among the menus in which the dish \"Clear green turtle\" had appeared, how many of them did not support taking out or booking in advance?",
+    "evidence": "Clear green turtle is a name of dish; not support taking out or booking in advance refers to call_number is null;",
+    "sql": "SELECT SUM(CASE WHEN T4.name = 'Clear green turtle' THEN 1 ELSE 0 END) FROM MenuItem AS T1 INNER JOIN MenuPage AS T2 ON T1.menu_page_id = T2.id INNER JOIN Menu AS T3 ON T2.menu_id = T3.id INNER JOIN Dish AS T4 ON T1.dish_id = T4.id WHERE T3.call_number IS NULL"
+  },
+  {
+    "question": "Please list the names of all the dishes that appeared on the menu \"Zentral Theater Terrace\".",
+    "evidence": "Zentral Theater Terrace is a name of menu;",
+    "sql": "SELECT T4.name FROM MenuItem AS T1 INNER JOIN MenuPage AS T2 ON T1.menu_page_id = T2.id INNER JOIN Menu AS T3 ON T2.menu_id = T3.id INNER JOIN Dish AS T4 ON T1.dish_id = T4.id WHERE T3.name = 'Zentral Theater Terrace'"
+  },
+  {
+    "question": "Which dish has the highest price on the menu \"Zentral Theater Terrace\"? Please give its name.",
+    "evidence": "highest price refers to MAX(Price); Zentral Theater Terrace is a name of menu;",
+    "sql": "SELECT T4.name FROM MenuItem AS T1 INNER JOIN MenuPage AS T2 ON T1.menu_page_id = T2.id INNER JOIN Menu AS T3 ON T2.menu_id = T3.id INNER JOIN Dish AS T4 ON T1.dish_id = T4.id WHERE T3.name = 'Zentral Theater Terrace' ORDER BY T1.price DESC LIMIT 1"
+  },
+  {
+    "question": "Please list the IDs of the menus that are DIYs of the restaurant and have the dish \"Clear green turtle\".",
+    "evidence": "IDs of the menus refers to menu_id; menus that are DIYs of the restaurant refers to sponsor is null; Clear green turtle is a name of dish;",
+    "sql": "SELECT T2.menu_id FROM MenuItem AS T1 INNER JOIN MenuPage AS T2 ON T1.menu_page_id = T2.id INNER JOIN Menu AS T3 ON T2.menu_id = T3.id INNER JOIN Dish AS T4 ON T1.dish_id = T4.id WHERE T4.name = 'Clear green turtle' AND T3.sponsor IS NULL"
+  },
+  {
+    "question": "Name the dishes that were on the menu page ID 174.",
+    "evidence": "FALSE;",
+    "sql": "SELECT T2.name FROM MenuItem AS T1 INNER JOIN Dish AS T2 ON T2.id = T1.dish_id WHERE T1.menu_page_id = 174"
+  },
+  {
+    "question": "What are the names of the dishes with a stable price that were created in April of 2011?",
+    "evidence": "dishes with a stable price refers to highest_price is null; created in April of 2011 refers to SUBSTR(created_at,1,4) = '2011' and SUBSTR(created_at, 7, 1) = '4';",
+    "sql": "SELECT T1.name FROM Dish AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.dish_id WHERE SUBSTR(T2.created_at, 1, 4) = '2011' AND SUBSTR(T2.created_at, 7, 1) = '4' AND T1.highest_price IS NULL"
+  },
+  {
+    "question": "What is the name of the menu with the highest number of pages?",
+    "evidence": "highest number of pages refers to MAX(COUNT(page_number));",
+    "sql": "SELECT T1.name FROM Menu AS T1 INNER JOIN MenuPage AS T2 ON T1.id = T2.menu_id GROUP BY T2.menu_id ORDER BY COUNT(T2.page_number) DESC LIMIT 1"
+  },
+  {
+    "question": "Please list the IDs of all the menus that are DIYs of the restaurant.",
+    "evidence": "menus that are DIYs of the restaurant refers to sponsor is null;",
+    "sql": "SELECT id FROM Menu WHERE sponsor IS NULL"
+  },
+  {
+    "question": "To which menu does the menu page image ID5189412 belong? Please give its name.",
+    "evidence": "FALSE;",
+    "sql": "SELECT T1.name FROM Menu AS T1 INNER JOIN MenuPage AS T2 ON T1.id = T2.menu_id WHERE T2.image_id = 5189412"
+  },
+  {
+    "question": "Which menu page has a bigger width, page 1 of \"Zentral Theater Terrace\" or page 1 of \"Young's Hotel\"?",
+    "evidence": "if SUM(full_width where page_number = 1 AND menu.name = 'Zentral Theater Terrace') > SUM(full_width where page_number = 1 AND menu.name = 'Young''s Hotel'), it means Zentral Theater Terrace menu page is bigger than Young's Hotel; if SUM(full_width WHERE page_number = 1 AND menu.name = 'Young''s Hotel') < SUM(full_width WHERE page_number = 1 AND menu.name = 'Zentral Theater Terrace'), it means Young's Hotel menu page is bigger than Zentral Theater Terrace;",
+    "sql": "SELECT CASE WHEN SUM(CASE WHEN T1.name = 'Zentral Theater Terrace' THEN T2.full_width ELSE 0 END) - SUM(CASE WHEN T1.name = 'Young''s Hotel' THEN T2.full_width ELSE 0 END) > 0 THEN 'Zentral Theater Terrace' ELSE 'Young''s Hotel' END FROM Menu AS T1 INNER JOIN MenuPage AS T2 ON T1.id = T2.menu_id"
+  },
+  {
+    "question": "Which menu page of \"Ritz Carlton\" has the biggest height?",
+    "evidence": "Ritz Carlton is a name of menu; biggest height refers to MAX(full_height);",
+    "sql": "SELECT T1.page_number FROM MenuPage AS T1 INNER JOIN Menu AS T2 ON T2.id = T1.menu_id WHERE T2.name = 'Ritz Carlton' ORDER BY T1.full_height DESC LIMIT 1"
+  },
+  {
+    "question": "Among the menu pages of \"Ritz Carlton\", how many of them have a width of over 1000?",
+    "evidence": "Ritz Carlton is a name of menu; width of over 2490 refers to full_width > 1000;",
+    "sql": "SELECT SUM(CASE WHEN T1.name = 'Ritz Carlton' THEN 1 ELSE 0 END) FROM Menu AS T1 INNER JOIN MenuPage AS T2 ON T1.id = T2.menu_id WHERE T2.full_width > 1000"
+  },
+  {
+    "question": "Please list the names of all the dishes on page 1 of menu ID12882.",
+    "evidence": "page 1 refers to page_number = 1;",
+    "sql": "SELECT T3.name FROM MenuPage AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.menu_page_id INNER JOIN Dish AS T3 ON T2.dish_id = T3.id WHERE T1.menu_id = 12882 AND T1.page_number = 1"
+  },
+  {
+    "question": "How many menus were used in Dutcher House?",
+    "evidence": "Dutcher House refers to location = 'Dutcher House';",
+    "sql": "SELECT COUNT(*) FROM Menu WHERE location = 'Dutcher House'"
+  },
+  {
+    "question": "How many menus were created for steamship?",
+    "evidence": "steamship refers to venue = 'STEAMSHIP';",
+    "sql": "SELECT COUNT(*) FROM Menu WHERE venue = 'STEAMSHIP'"
+  },
+  {
+    "question": "How many pages were there on the menu created on 17th November 1898?",
+    "evidence": "created on 17th November 1898 refers to date = '1898-11-17';",
+    "sql": "SELECT SUM(CASE WHEN T1.date = '1898-11-17' THEN 1 ELSE 0 END) FROM Menu AS T1 INNER JOIN MenuPage AS T2 ON T1.id = T2.menu_id"
+  },
+  {
+    "question": "Who is the sponsor of menu with ID 12463?",
+    "evidence": "FALSE;",
+    "sql": "SELECT sponsor FROM Menu WHERE id = 12463"
+  },
+  {
+    "question": "What is the event sponsored by the Republican House?",
+    "evidence": "sponsored by the Republican House refers to sponsor = 'REPUBLICAN HOUSE';",
+    "sql": "SELECT event FROM Menu WHERE sponsor = 'REPUBLICAN HOUSE'"
+  },
+  {
+    "question": "Where is the place that menu with ID 12472 was created for?",
+    "evidence": "place refers to location;",
+    "sql": "SELECT location FROM Menu WHERE id = 12472"
+  },
+  {
+    "question": "What is the occasion for menu with ID 12463?",
+    "evidence": "FALSE;",
+    "sql": "SELECT occasion FROM Menu WHERE id = 12463"
+  },
+  {
+    "question": "List down the image IDs for menu located at Manhattan Hotel.",
+    "evidence": "located at Manhattan Hotel refers to location = 'Manhattan Hotel';",
+    "sql": "SELECT T1.image_id FROM MenuPage AS T1 INNER JOIN Menu AS T2 ON T2.id = T1.menu_id WHERE T2.location = 'Manhattan Hotel'"
+  },
+  {
+    "question": "What is the page count for menu with page ID of 130?",
+    "evidence": "page ID of 130 refers MenuPage.id = 130;",
+    "sql": "SELECT T1.page_count FROM Menu AS T1 INNER JOIN MenuPage AS T2 ON T1.id = T2.menu_id WHERE T2.id = 130"
+  },
+  {
+    "question": "List down the page numbers for menu with dishes on the right upper corner.",
+    "evidence": "on the right upper corner refers to xpos > 0.75 AND ypos < 0.25;",
+    "sql": "SELECT T2.page_number FROM Menu AS T1 INNER JOIN MenuPage AS T2 ON T1.id = T2.menu_id INNER JOIN MenuItem AS T3 ON T2.id = T3.menu_page_id WHERE T3.xpos > 0.75 AND T3.ypos < 0.25"
+  },
+  {
+    "question": "How many menus were created for lunch?",
+    "evidence": "created for lunch refers to event = 'LUNCH';",
+    "sql": "SELECT COUNT(*) FROM Menu WHERE event = 'LUNCH'"
+  },
+  {
+    "question": "How much space does page 1 of the menu \"Zentral Theater Terrace\" cover?",
+    "evidence": "how much space = MULTIPLY(full_height, full_width); Zentral Theater Terrace is a name of menu;",
+    "sql": "SELECT T2.full_height * T2.full_width FROM Menu AS T1 INNER JOIN MenuPage AS T2 ON T1.id = T2.menu_id WHERE T1.name = 'Zentral Theater Terrace' AND T2.page_number = 1"
+  },
+  {
+    "question": "How many menus with the name \"Waldorf Astoria\" have 4 pages?",
+    "evidence": "4 pages refers to page_count = 4;",
+    "sql": "SELECT COUNT(*) FROM Menu WHERE name = 'Waldorf Astoria' AND page_count = 4"
+  },
+  {
+    "question": "Please list the prices of the dish \"Clear green turtle\" on every menu page it appeared on.",
+    "evidence": "Clear green turtle is a name of dish;",
+    "sql": "SELECT T2.price FROM Dish AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.dish_id WHERE T1.name = 'Clear green turtle'"
+  },
+  {
+    "question": "Please list the IDs of all the menus in which the dish \"Clear green turtle\" had appeared.",
+    "evidence": "Clear green turtle is a name of dish;",
+    "sql": "SELECT T1.menu_id FROM MenuPage AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.menu_page_id INNER JOIN Dish AS T3 ON T2.dish_id = T3.id WHERE T3.name = 'Clear green turtle'"
+  },
+  {
+    "question": "Among the menus in which the dish \"Clear green turtle\" had appeared, how many of them used the dollar as their currency?",
+    "evidence": "Clear green turtle is a name of dish; dollar as currency refers to currency = 'Dollars';",
+    "sql": "SELECT SUM(CASE WHEN T3.currency = 'Dollars' THEN 1 ELSE 0 END) FROM MenuItem AS T1 INNER JOIN MenuPage AS T2 ON T1.menu_page_id = T2.id INNER JOIN Menu AS T3 ON T2.menu_id = T3.id INNER JOIN Dish AS T4 ON T1.dish_id = T4.id WHERE T4.name = 'Clear green turtle'"
+  },
+  {
+    "question": "How many dishes are there in total in the menus with the name \"Waldorf Astoria\"?",
+    "evidence": "FALSE;",
+    "sql": "SELECT SUM(CASE WHEN T3.name = 'Waldorf Astoria' THEN 1 ELSE 0 END) FROM MenuItem AS T1 INNER JOIN MenuPage AS T2 ON T1.menu_page_id = T2.id INNER JOIN Menu AS T3 ON T2.menu_id = T3.id"
+  },
+  {
+    "question": "How many dishes are included in the menu page ID 144?",
+    "evidence": "FALSE;",
+    "sql": "SELECT COUNT(*) FROM MenuItem WHERE menu_page_id = 144"
+  },
+  {
+    "question": "How many dishes appeared on a menu more than once?",
+    "evidence": "appeared on a menu more than once refers to times_appeared > menus_appeared;",
+    "sql": "SELECT COUNT(*) FROM Dish WHERE times_appeared > menus_appeared"
+  },
+  {
+    "question": "List the dishes that appeared at the left upper corner of the CHAS.BRADLEY'S OYSTER & DINING ROOM\"s sponsored menu.",
+    "evidence": "appeared at the left upper corner refers to xpos < 0.25 and ypos < 0.25; CHAS.BRADLEY'S OYSTER & DINING ROOM refers to sponsor = 'CHAS.BRADLEY''S OYSTER & DINING ROOM';",
+    "sql": "SELECT T4.name FROM MenuItem AS T1 INNER JOIN MenuPage AS T2 ON T1.menu_page_id = T2.id INNER JOIN Menu AS T3 ON T2.menu_id = T3.id INNER JOIN Dish AS T4 ON T1.dish_id = T4.id WHERE T3.sponsor = 'CHAS.BRADLEY''S OYSTER & DINING ROOM' AND T1.xpos < 0.25 AND T1.ypos < 0.25"
+  },
+  {
+    "question": "How many dishes appeared more than once on a menu?",
+    "evidence": "appeared more than once on a menu refers to times_appeared > menus_appeared;",
+    "sql": "SELECT COUNT(*) FROM Dish WHERE times_appeared > Dish.menus_appeared"
+  },
+  {
+    "question": "Which dish has the longest history?",
+    "evidence": "longest history refers to MAX(SUBTRACT(last_appeared, first_appeared));",
+    "sql": "SELECT name FROM Dish ORDER BY last_appeared - Dish.first_appeared DESC LIMIT 1"
+  },
+  {
+    "question": "On 1887-07-21, what was the event that lead to the creation of menu id 21380?",
+    "evidence": "On 1887-07-21 refers to date = '1887-07-21';",
+    "sql": "SELECT event FROM Menu WHERE date = '1887-07-21' AND id = 21380"
+  },
+  {
+    "question": "Among the menus with over 10 pages, how many of them have over 20 dishes?",
+    "evidence": "menus with over 10 pages refers to page_count > 10; over 20 dishes refers to dish_count > 20;",
+    "sql": "SELECT COUNT(*) FROM Menu WHERE page_count > 10 AND dish_count > 20"
+  },
+  {
+    "question": "Among the menus that did not support taking out or booking in advance, how many of them were created before 1950?",
+    "evidence": "did not support taking out or booking in advance refers to call_number is null; created before 1950 refers to strftime('%Y', date) < '1950';",
+    "sql": "SELECT COUNT(*) FROM Menu WHERE call_number IS NULL AND strftime('%Y', date) < '1950'"
+  },
+  {
+    "question": "How many dishes do not have correct data for the year in which it appeared first?",
+    "evidence": "do not have correct data refers to first_appeared < 1851 or first_appeared > 2012;",
+    "sql": "SELECT COUNT(*) FROM Dish WHERE first_appeared < 1851 OR first_appeared > 2012"
+  },
+  {
+    "question": "What is the highest price of the dish \"Clear green turtle\" on a menu page?",
+    "evidence": "highest price refers to MAX(Price); Clear green turtle is a name of dish;",
+    "sql": "SELECT T2.price FROM Dish AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.dish_id WHERE T1.name = 'Clear green turtle' ORDER BY T2.price DESC LIMIT 1"
+  },
+  {
+    "question": "What is the average page number of the menus that have the dish \"Clear green turtle\"?",
+    "evidence": "average page number = AVG(page_number); Clear green turtle is a name of dish;",
+    "sql": "SELECT AVG(T1.page_number) FROM MenuPage AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.menu_page_id INNER JOIN Dish AS T3 ON T2.dish_id = T3.id WHERE T3.name = 'Clear green turtle'"
+  },
+  {
+    "question": "What is the average price of the dishes on the menu \"Zentral Theater Terrace\"?",
+    "evidence": "average price = AVG(price); Zentral Theater Terrace refers to menu;",
+    "sql": "SELECT SUM(T1.price) / COUNT(T1.price) FROM MenuItem AS T1 INNER JOIN MenuPage AS T2 ON T1.menu_page_id = T2.id INNER JOIN Menu AS T3 ON T2.menu_id = T3.id WHERE T3.name = 'Zentral Theater Terrace'"
+  },
+  {
+    "question": "Provide the page IDs and name of the menu which had the highest page count.",
+    "evidence": "page IDs refers to page_number; highest page count refers to MAX(page_count);",
+    "sql": "SELECT T1.page_number, T2.name FROM MenuPage AS T1 INNER JOIN Menu AS T2 ON T2.id = T1.menu_id ORDER BY T2.page_count DESC LIMIT 1"
+  },
+  {
+    "question": "Provide the numbers of the menu item which includes Fresh lobsters in every style and location where that dish was used on a menu.",
+    "evidence": "Fresh lobsters in every style' is a name of dish; location where the dish was used on a menu = (xpos, ypos);",
+    "sql": "SELECT T2.menu_id, T1.xpos, T1.ypos FROM MenuItem AS T1 INNER JOIN MenuPage AS T2 ON T1.menu_page_id = T2.id INNER JOIN Menu AS T3 ON T2.menu_id = T3.id INNER JOIN Dish AS T4 ON T1.dish_id = T4.id WHERE T4.name = 'Fresh lobsters in every style'"
+  },
+  {
+    "question": "How many percent of Bluefish dishes are located at the center of the menu page?",
+    "evidence": "percent = MULTIPLY(DIVIDE(SUM(xpos BETWEEN 0.25 AND 0.75 and ypos BETWEEN 0.25 AND 0.75), COUNT(id)), 1.0); Bluefish is a sub name of dish; located at the center of the menu page refers to xpos BETWEEN 0.25 AND 0.75 and ypos BETWEEN 0.25 AND 0.75;",
+    "sql": "SELECT CAST(SUM(CASE WHEN T2.xpos BETWEEN 0.25 AND 0.75 AND T2.ypos BETWEEN 0.25 AND 0.75 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.id) FROM Dish AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.dish_id WHERE T1.name LIKE '%BLuefish%'"
+  },
+  {
+    "question": "List down the locations of menu sponsored by Norddeutscher Lloyd Bremen.",
+    "evidence": "sponsored by Norddeutscher Lloyd Bremen refers to sponsor = 'Norddeutscher Lloyd Bremen';",
+    "sql": "SELECT location FROM Menu WHERE sponsor = 'Norddeutscher Lloyd Bremen'"
+  },
+  {
+    "question": "State the full height and width for menu called \"El Fuerte Del Palmar\".",
+    "evidence": "width refers to full_width; El Fuerte Del Palmar is a name of menu;",
+    "sql": "SELECT T1.full_height, T1.full_width FROM MenuPage AS T1 INNER JOIN Menu AS T2 ON T2.id = T1.menu_id WHERE T2.name = 'El Fuerte Del Palmar'"
+  },
+  {
+    "question": "Is \"c02c9a3b-6881-7080-e040-e00a180631aa\" the uuid for menu called \"The Biltmore\"?",
+    "evidence": "if 'c02c9a3b-6881-7080-e040-e00a180631aa' can be found in uuid, it means the 'c02c9a3b-6881-7080-e040-e00a180631aa' is the uuid for the menu called The Biltmore; if 'c02c9a3b-6881-7080-e040-e00a180631aa' can not be found in uuid, it means the 'c02c9a3b-6881-7080-e040-e00a180631aa' is not the uuid for the menu called The Biltmore; The Biltmore is a name of menu;",
+    "sql": "SELECT CASE WHEN T2.uuid = 'c02c9a3b-6881-7080-e040-e00a180631aa' THEN 'yes' ELSE 'no' END AS yn FROM Menu AS T1 INNER JOIN MenuPage AS T2 ON T1.id = T2.menu_id WHERE T1.name = 'The Biltmore' AND T2.uuid = 'c02c9a3b-6881-7080-e040-e00a180631aa'"
+  },
+  {
+    "question": "List down the name of dishes that were positioned on the left upper corner.",
+    "evidence": "positioned on the left upper corner refers to xpos < 0.25 AND ypos < 0.25;",
+    "sql": "SELECT T1.name FROM Dish AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.dish_id WHERE T2.xpos < 0.25 AND T2.ypos < 0.25"
+  },
+  {
+    "question": "Calculate the total dish count for menu with uuid of \"510d47e4-2958-a3d9-e040-e00a18064a99\" & \"510d47e4-295a-a3d9-e040-e00a18064a99\".",
+    "evidence": "total dish count for uuid of '510d47e4-2958-a3d9-e040-e00a18064a99' = SUM(dish_count WHERE uuid = '510d47e4-2958-a3d9-e040-e00a18064a99'); total dish count for uuid of '510d47e4-295a-a3d9-e040-e00a18064a99 = SUM(dish_count WHERE uuid = '510d47e4-295a-a3d9-e040-e00a18064a99');",
+    "sql": "SELECT SUM(CASE WHEN T2.uuid = '510d47e4-2958-a3d9-e040-e00a18064a99' THEN T1.dish_count ELSE 0 END) - SUM(CASE WHEN T2.uuid = '510d47e4-295a-a3d9-e040-e00a18064a99' THEN T1.dish_count ELSE 0 END) FROM Menu AS T1 INNER JOIN MenuPage AS T2 ON T1.id = T2.menu_id"
+  },
+  {
+    "question": "Calculate the total price of items for menu with ID 12882.",
+    "evidence": "total price = SUM(price);",
+    "sql": "SELECT SUM(T2.price) FROM MenuPage AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.menu_page_id WHERE T1.menu_id = 12882"
+  },
+  {
+    "question": "Among the dishes, how many of them are for free?",
+    "evidence": "free refers to lowest_price = 0;",
+    "sql": "SELECT COUNT(*) FROM Dish WHERE lowest_price = 0"
+  },
+  {
+    "question": "How long has the \"Clear Green Turtle\" dish appeared on the menu, and tell me when its latest update was?",
+    "evidence": "Clear Green Turtle is a name of dish; how long a dish appeared on the menu = SUBTRACT(last_appeared, first_appeared); latest update refers to latest updated_at;",
+    "sql": "SELECT T1.last_appeared - T1.first_appeared, T2.updated_at FROM Dish AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.dish_id WHERE T1.name = 'Clear green turtle'"
+  },
+  {
+    "question": "Tally the dishes that have appeared on the menu for more than 100 years.",
+    "evidence": "appeared on the menu for more than 100 years = SUBTRACT(last_appeared, first_appeared) > 100;",
+    "sql": "SELECT T1.name FROM Dish AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.dish_id WHERE T1.last_appeared - T1.first_appeared > 100"
+  },
+  {
+    "question": "Write down the image ID, full height, and full width of the menu that were used in the \"100TH ANNIVERSARY OF BIRTH OF DANIEL WEBSTER\" event.",
+    "evidence": "FALSE;",
+    "sql": "SELECT T1.image_id, T1.full_height, T1.full_width FROM MenuPage AS T1 INNER JOIN Menu AS T2 ON T2.id = T1.menu_id WHERE T2.event = '100TH ANNIVERSARY OF BIRTH OF DANIEL WEBSTER'"
+  },
+  {
+    "question": "Name the dishes that cost 180,000.",
+    "evidence": "cost 180,000 refers to price = 180000;",
+    "sql": "SELECT T1.name FROM Dish AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.dish_id WHERE T2.price = 180000"
+  },
+  {
+    "question": "What is the position coordinate on the page menu of the \"Small Hominy\" dish and how long did it appear?",
+    "evidence": "position coordinate = xpos, ypos; Small Hominy is a name of dish; how long it appear = SUBTRACT(last_appeared, first_appeared);",
+    "sql": "SELECT T2.xpos, T2.ypos, T1.last_appeared - T1.first_appeared FROM Dish AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.dish_id WHERE T1.name = 'Small Hominy'"
+  },
+  {
+    "question": "Calculate the image area of the page menu for the dish named \"Baked Stuffed Mullet & Sauce Pomard\". Please include the page number and image ID.",
+    "evidence": "image area = MULTIPLY(full_height, full_width);",
+    "sql": "SELECT T1.full_height * T1.full_width, T1.page_number, T1.image_id FROM MenuPage AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.menu_page_id INNER JOIN Dish AS T3 ON T2.dish_id = T3.id WHERE T3.name = 'Baked Stuffed Mullet & Sauce Pomard'"
+  },
+  {
+    "question": "How many menus include puree of split peas aux croutons?",
+    "evidence": "puree of split peas aux croutons is a name of dish;",
+    "sql": "SELECT SUM(CASE WHEN T1.name = 'Puree of split peas aux croutons' THEN 1 ELSE 0 END) FROM Dish AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.dish_id"
+  },
+  {
+    "question": "Provide the menu page ids of all the menu that includes mashed potatoes.",
+    "evidence": "mashed potatoes is a name of dish;",
+    "sql": "SELECT T2.menu_page_id FROM Dish AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.dish_id WHERE T1.name = 'Mashed potatoes'"
+  },
+  {
+    "question": "Among the menus that include milk, what is the menu page id of the menu that has the highest price?",
+    "evidence": "milk is a name of dish; highest price refers to MAX(price);",
+    "sql": "SELECT T1.menu_page_id FROM MenuItem AS T1 INNER JOIN Dish AS T2 ON T2.id = T1.dish_id WHERE T2.name = 'Milk' ORDER BY T1.price DESC LIMIT 1"
+  },
+  {
+    "question": "What are the names of the dishes shown in the lower right corner of menu page 48706?",
+    "evidence": "shown in the lower right corner refers to xpos > 0.75 AND ypos > 0.75;",
+    "sql": "SELECT T2.name FROM MenuItem AS T1 INNER JOIN Dish AS T2 ON T2.id = T1.dish_id WHERE T1.xpos > 0.75 AND T1.ypos > 0.75 AND T1.menu_page_id = 48706"
+  },
+  {
+    "question": "Among the menus that include baked apples with cream, who is the sponsor of the menu with the highest price?",
+    "evidence": "baked apples with cream is a name of dish; highest price refers to MAX(price);",
+    "sql": "SELECT T4.sponsor FROM MenuPage AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.menu_page_id INNER JOIN Dish AS T3 ON T2.dish_id = T3.id INNER JOIN Menu AS T4 ON T4.id = T1.menu_id WHERE T3.name = 'Baked apples with cream' AND T3.id = 107 ORDER BY T2.price DESC LIMIT 1"
+  },
+  {
+    "question": "What is the ID of the menu with the most number of dishes?",
+    "evidence": "most number of dishes refers to MAX(COUNT(dish_count));",
+    "sql": "SELECT id FROM Menu ORDER BY dish_count DESC LIMIT 1"
+  },
+  {
+    "question": "How many dishes are there on the menu \"Zentral Theater Terrace\"?",
+    "evidence": "Zentral Theater Terrace is a name of menu;",
+    "sql": "SELECT COUNT(*) FROM Menu WHERE name = 'Zentral Theater Terrace'"
+  },
+  {
+    "question": "Please list the page numbers of all the menu pages on which the dish \"Chicken gumbo\" had appeared.",
+    "evidence": "Chicken gumbo is a name of dish;",
+    "sql": "SELECT T1.page_number FROM MenuPage AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.menu_page_id INNER JOIN Dish AS T3 ON T2.dish_id = T3.id WHERE T3.name = 'Chicken gumbo'"
+  },
+  {
+    "question": "For how many times had the dish \"Chicken gumbo\" appeared on a menu page?",
+    "evidence": "Chicken gumbo is a name of dish;",
+    "sql": "SELECT SUM(CASE WHEN T1.name = 'Chicken gumbo' THEN 1 ELSE 0 END) FROM Dish AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.dish_id"
+  },
+  {
+    "question": "What is the highest price of the dish \"Chicken gumbo\" on a menu page?",
+    "evidence": "highest price refers to MAX(price); Chicken gumbo is a name of dish;",
+    "sql": "SELECT T2.price FROM Dish AS T1 INNER JOIN MenuItem AS T2 ON T1.id = T2.dish_id WHERE T1.name = 'Chicken gumbo' ORDER BY T2.price DESC LIMIT 1"
+  }
+]

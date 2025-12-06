@@ -1,0 +1,1282 @@
+[
+  {
+    "question": "How many \"bars\" are there in the Yelp business?",
+    "evidence": "bars refers to category_name = 'Bars';",
+    "sql": "SELECT COUNT(T1.category_id) FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id WHERE T1.category_name LIKE 'Bars'"
+  },
+  {
+    "question": "How many more \"buffets\" than \"gyms\" in Yelp business?",
+    "evidence": "buffets refers to category_name = 'Buffets'; gyms refers to category_name = 'Gyms'; difference = SUBTRACT(SUM(category_name = 'Buffets'), SUM(category_name = 'Gyms'));",
+    "sql": "SELECT SUM(CASE WHEN T1.category_name LIKE 'Buffets' THEN 1 ELSE 0 END) - SUM(CASE WHEN T1.category_name LIKE 'Gyms' THEN 1 ELSE 0 END) FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id"
+  },
+  {
+    "question": "What business category is the Yelp business which got the most 5 star reviews in?",
+    "evidence": "business category refers to category_name; most 5 star reviews refers to MAX(COUNT(category_name WHERE star_reviews = 5));",
+    "sql": "SELECT T1.category_name FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business AS T3 ON T2.business_id = T3.business_id INNER JOIN Reviews AS T4 ON T3.business_id = T4.business_id WHERE T4.review_stars = 5 GROUP BY T1.category_name ORDER BY COUNT(T1.category_name) DESC LIMIT 1"
+  },
+  {
+    "question": "For the Yelp business which had the most number of \"long\" reviews, which category does it belong to?",
+    "evidence": "long reviews refers to review_length = 'long'; most number of long reviews refers to MAX(COUNT(review_length = 'long')); category refers to category_name;",
+    "sql": "SELECT T4.category_name FROM Reviews AS T1 INNER JOIN Business AS T2 ON T1.business_id = T2.business_id INNER JOIN Business_Categories AS T3 ON T2.business_id = T3.business_id INNER JOIN Categories AS T4 ON T3.category_id = T4.category_id WHERE T1.review_length LIKE 'Long' GROUP BY T2.business_id ORDER BY COUNT(T1.review_length) DESC LIMIT 1"
+  },
+  {
+    "question": "For the Yelp business which had the most number of \"short\" tips, which category does it belong to?",
+    "evidence": "short tips refers to tip_length = 'short'; most number of short tips refers to MAX(COUNT(tip_length = 'short')); category refers to category_name;",
+    "sql": "SELECT DISTINCT T1.category_name FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business AS T3 ON T2.business_id = T3.business_id INNER JOIN Tips AS T4 ON T3.business_id = T4.business_id WHERE T4.tip_length LIKE 'short'"
+  },
+  {
+    "question": "There was only one tip that user No. 69722 gave to the Yelp business, what was the ratings of that business?",
+    "evidence": "short tip refers to tip_lenghth = 'short'; user No. refers to user_id; ratings refers to stars; stars = 5 means great experience; stars = 4 means good experience; stars = 3 means average experience; stars = 2 means bad experience; stars = 1 means terrible experience;\n",
+    "sql": "SELECT T2.stars FROM Tips AS T1 INNER JOIN Business AS T2 ON T1.business_id = T2.business_id WHERE T1.user_id = 69722"
+  },
+  {
+    "question": "Which closed/not running Yelp business in \"Sun City\" has got the most reviews? Give the business id.",
+    "evidence": "closed/not running refers to active = 'False'; most reviews refers to MAX(COUNT(user_id));",
+    "sql": "SELECT T1.business_id FROM Business AS T1 INNER JOIN Reviews AS T2 ON T1.business_id = T2.business_id WHERE T1.city LIKE 'Sun City' AND T1.active LIKE 'FALSE' GROUP BY T1.business_id ORDER BY COUNT(T2.review_length) DESC LIMIT 1"
+  },
+  {
+    "question": "For the only Yelp business in \"Yuma\" city, how many \"medium\" reviews did it get?",
+    "evidence": "medium reviews refers to review_length = 'Medium';",
+    "sql": "SELECT COUNT(T2.review_length) FROM Business AS T1 INNER JOIN Reviews AS T2 ON T1.business_id = T2.business_id WHERE T1.city LIKE 'Yuma' AND T2.review_length LIKE 'Medium'"
+  },
+  {
+    "question": "Does Yelp business No.\"4960\" have TV?",
+    "evidence": "business No. refers to business_id; have TV refers to attribute_name = 'Has TV';",
+    "sql": "SELECT DISTINCT CASE WHEN T1.attribute_name LIKE 'Has TV' THEN 'yes' ELSE 'no' END FROM Attributes AS T1 INNER JOIN Business_Attributes AS T2 ON T1.attribute_id = T2.attribute_id WHERE T2.business_id = 4960"
+  },
+  {
+    "question": "Tell the number of \"hair removal\" Yelp businesses.",
+    "evidence": "hair removal refers to category_name = 'Hair Removal';",
+    "sql": "SELECT COUNT(T1.category_id) FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id WHERE T1.category_name LIKE 'Hair Removal'"
+  },
+  {
+    "question": "How many more \"Chinese\" than \"Filipino\" Yelp businesses?",
+    "evidence": "Chinese refers to category_name = 'Chinese'; Filipino refers to category_name = 'Filipino'; how many more = SUBTRACT(SUM(category_name = 'Chinese'), SUM(category_name = 'Filipino'));",
+    "sql": "SELECT SUM(CASE WHEN T1.category_name LIKE 'Chinese' THEN 1 ELSE 0 END) - SUM(CASE WHEN T1.category_name LIKE 'Filipino' THEN 1 ELSE 0 END) FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id"
+  },
+  {
+    "question": "User No.\"63469\" has got \"1\" like for a tip to the Yelp business, which city is that business located in?",
+    "evidence": "user No. refers to user_id;",
+    "sql": "SELECT T1.city FROM Business AS T1 INNER JOIN Tips AS T2 ON T1.business_id = T2.business_id WHERE T2.likes = 1 AND T2.user_id = 63469"
+  },
+  {
+    "question": "How many \"cute\" type of compliments does user No. 57400 get?",
+    "evidence": "type of compliments refers to compliment_type; user No. refers to user_id;",
+    "sql": "SELECT COUNT(T1.compliment_type) FROM Compliments AS T1 INNER JOIN Users_Compliments AS T2 ON T1.compliment_id = T2.compliment_id WHERE T1.compliment_type LIKE 'cute' AND T2.user_id = 57400"
+  },
+  {
+    "question": "Indicate the opening hours of businesses are with category in fashion.",
+    "evidence": "opening hours refers to opening_time; category refers to category_name;",
+    "sql": "SELECT T4.opening_time FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business AS T3 ON T2.business_id = T3.business_id INNER JOIN Business_Hours AS T4 ON T3.business_id = T4.business_id WHERE T1.category_name LIKE 'Fashion'"
+  },
+  {
+    "question": "Please indicate the review count of the \"active life\" businesses in Phoenix.",
+    "evidence": "active life refers to category_name = 'Active Life'; Phoenix refers to city = 'Phoenix';",
+    "sql": "SELECT COUNT(*) FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business AS T3 ON T2.business_id = T3.business_id WHERE T1.category_name = 'Active Life' AND T3.city = 'Phoenix'"
+  },
+  {
+    "question": "How many compliments received from medium users that Phoenix city achieved?",
+    "evidence": "medium refers to number_of_compliments = 'Medium';",
+    "sql": "SELECT COUNT(T1.number_of_compliments) FROM Users_Compliments AS T1 INNER JOIN Reviews AS T2 ON T1.user_id = T2.user_id INNER JOIN Business AS T3 ON T2.business_id = T3.business_id WHERE T3.city LIKE 'Phoenix' AND T1.number_of_compliments LIKE 'Medium'"
+  },
+  {
+    "question": "Provide the businesses name in Tempe city whose opening hours are earlier than 8AM.",
+    "evidence": "opening hours refers to opening_time; earlier than 8AM refers to opening_time < '8AM';",
+    "sql": "SELECT T1.category_name FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business AS T3 ON T2.business_id = T3.business_id INNER JOIN Business_Hours AS T4 ON T3.business_id = T4.business_id WHERE T3.city LIKE 'Tempe' AND T4.opening_time < '8AM'"
+  },
+  {
+    "question": "How many businesses in Scottsdale are rated as \"wonderful experience\"?",
+    "evidence": "Scottsdale refers to city = 'Scottsdale'; rated refers to stars; rated as wonderful experience refers to stars > 3;",
+    "sql": "SELECT COUNT(business_id) FROM Business WHERE city LIKE 'Scottsdale' AND stars > 3"
+  },
+  {
+    "question": "What is the average rating of inactive businesses?",
+    "evidence": "rating refers to stars; inactive refers to active = 'False'; average rating of inactive businesses = DIVIDE(SUM(stars), COUNT(business_id));",
+    "sql": "SELECT CAST(SUM(stars) AS REAL) / COUNT(business_id) AS \"average\" FROM Business WHERE active LIKE 'FALSE'"
+  },
+  {
+    "question": "Please list all business IDs in Mesa city that review stars of over 3.",
+    "evidence": "stars > 3;",
+    "sql": "SELECT T1.business_id FROM Business AS T1 INNER JOIN Reviews AS T2 ON T1.business_id = T2.business_id WHERE T1.city LIKE 'Mesa' AND T2.review_stars > 3 GROUP BY T1.business_id"
+  },
+  {
+    "question": "What are the attribute numbers that are related to payment?",
+    "evidence": "attribute numbers refers to attribute_id; related to payment refers to attribute_name like '%payment%';",
+    "sql": "SELECT attribute_id FROM Attributes WHERE attribute_name LIKE '%payment%'"
+  },
+  {
+    "question": "Please state any three business numbers in AZ state that have received the \"Great experience\" review stars.",
+    "evidence": "business numbers refers to business_id; great experience review stars refers to review_stars = 5;",
+    "sql": "SELECT DISTINCT T2.business_id FROM Reviews AS T1 INNER JOIN Business AS T2 ON T1.business_id = T2.business_id WHERE T2.state LIKE 'AZ' AND T1.review_stars = 5 LIMIT 3"
+  },
+  {
+    "question": "How many \"cool\" compliments did user number 33 receive?",
+    "evidence": "cool compliments refers to compliment_type = 'cool'; user number refers to user_id;",
+    "sql": "SELECT COUNT(T2.compliment_type) FROM Users_Compliments AS T1 INNER JOIN Compliments AS T2 ON T1.compliment_id = T2.compliment_id WHERE T1.user_id = 33 AND T2.compliment_type LIKE 'cool'"
+  },
+  {
+    "question": "What are the opening hours of business number 53 on Friday?",
+    "evidence": "opening hours refers to opening_time; business number refers to business_id; Friday refers to day_of_week = 'Friday';",
+    "sql": "SELECT T1.closing_time - T1.opening_time AS \"opening hours\" FROM Business_Hours AS T1 INNER JOIN Days AS T2 ON T1.day_id = T2.day_id WHERE T2.day_of_week LIKE 'Friday' AND T1.business_id = 53"
+  },
+  {
+    "question": "How many businesses are there in Scottsdale city under the category of \"Beauty & Spas\"?",
+    "evidence": "category refers to category_name;",
+    "sql": "SELECT COUNT(T2.business_id) FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business AS T3 ON T2.business_id = T3.business_id WHERE T3.city LIKE 'Scottsdale' AND T1.category_name LIKE 'Beauty & Spas'"
+  },
+  {
+    "question": "Please list any two user numbers that have an \"Uber\" number of cute compliments.",
+    "evidence": "user numbers refers to user_id; Uber number refers to number_of_compliments = 'Uber'; cute compliments refers to compliment_type = 'cute';",
+    "sql": "SELECT T1.user_id FROM Users_Compliments AS T1 INNER JOIN Compliments AS T2 ON T1.compliment_id = T2.compliment_id WHERE T1.number_of_compliments LIKE 'Uber' AND T2.compliment_type LIKE 'cute' LIMIT 2"
+  },
+  {
+    "question": "How long does business number 12 in Scottsdale stay open on day number 3?",
+    "evidence": "business number refers to business_id; Scottsdale refers to city = 'Scottsdale'; day number refers to day_id;",
+    "sql": "SELECT T2.closing_time - T2.opening_time AS \"hour\" FROM Business AS T1 INNER JOIN Business_Hours AS T2 ON T1.business_id = T2.business_id WHERE T1.business_id = 12 AND T1.city LIKE 'Scottsdale' AND T2.day_id = 3"
+  },
+  {
+    "question": "How many Yelp_Businesses in Scottsdale have received positive comments in the Elitestar rating?",
+    "evidence": "Scottsdale refers to city = 'Scottsdale'; positive comments refers to stars > 3; Elitestar rating refers to stars;",
+    "sql": "SELECT COUNT(business_id) FROM Business WHERE city LIKE 'Scottsdale' AND stars > 3"
+  },
+  {
+    "question": "Please list the cities of the Yelp_Businesses that have gotten a 5 in the Elitestar rating.",
+    "evidence": "5 in the Elitestar rating refers to stars = 5;",
+    "sql": "SELECT city FROM Business WHERE stars = 5 GROUP BY city"
+  },
+  {
+    "question": "How many Yelp_Businesses do not provide alcohol?",
+    "evidence": "do not provide alcohol refers to attribute_name = 'Alcohol'and attribute_value = 'none'\n",
+    "sql": "SELECT COUNT(T1.attribute_id) FROM Attributes AS T1 INNER JOIN Business_Attributes AS T2 ON T1.attribute_id = T2.attribute_id WHERE T1.attribute_name LIKE 'Alcohol' AND T2.attribute_value LIKE 'none'"
+  },
+  {
+    "question": "How many Yelp_Business falls under the category of \"Shopping\"?",
+    "evidence": "category of \"Shopping\" refers to category_name = 'Shopping'",
+    "sql": "SELECT COUNT(T1.category_id) FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id WHERE T1.category_name LIKE 'Shopping'"
+  },
+  {
+    "question": "Under which categories is Yelp_Business no. 1?",
+    "evidence": "categories refers to category_name; Yelp_Business no.1 refers to business_id = 1",
+    "sql": "SELECT T1.category_name FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id WHERE T2.business_id = 1"
+  },
+  {
+    "question": "How many Yelp_Business in Anthem are under the category of \"Food\"?",
+    "evidence": "in Anthem refers to city = 'Anthem'; the category of \"Food\" refers to category_name = 'Food'",
+    "sql": "SELECT COUNT(T3.business_id) FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business AS T3 ON T2.business_id = T3.business_id WHERE T1.category_name LIKE 'Food' AND T3.city LIKE 'Anthem'"
+  },
+  {
+    "question": "Please list the business ID of the Yelp_Business with the highest Elitestar rating under the category \"Food\".",
+    "evidence": "under the category \"Food\" refers to category_name = 'Food'",
+    "sql": "SELECT T2.business_id FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business AS T3 ON T2.business_id = T3.business_id WHERE T1.category_name LIKE 'Food' ORDER BY T3.stars DESC LIMIT 1"
+  },
+  {
+    "question": "How many Yelp_Business in Arizona has user no. 3 reviewed?",
+    "evidence": "in Arizona refers to state = 'AZ'; user no. 3 refers to user_id = 3",
+    "sql": "SELECT COUNT(T2.business_id) FROM Reviews AS T1 INNER JOIN Business AS T2 ON T1.business_id = T2.business_id WHERE T2.state LIKE 'AZ' AND T1.user_id = 3"
+  },
+  {
+    "question": "How many Yelp_Business close after 8PM on Mondays?",
+    "evidence": "close after 8PM refers to closing_time = '9PM' or closing_time = '10PM' closing_time = '11PM' closing_time = '12PM'; Mondays refers to day_of_week = 'Monday'",
+    "sql": "SELECT COUNT(T1.business_id) FROM Business_Hours AS T1 INNER JOIN Days AS T2 ON T1.day_id = T2.day_id WHERE T2.day_of_week LIKE 'Monday' AND T1.closing_time > '8PM'"
+  },
+  {
+    "question": "Please list the opening time on Mondays of all the Yelp_Businesses in Anthem that are still running.",
+    "evidence": "Mondays refers to day_of_week = 'Monday'; in Anthem refers to city = 'Anthem'; are still running refers to active = 'true'",
+    "sql": "SELECT T1.opening_time FROM Business_Hours AS T1 INNER JOIN Days AS T2 ON T1.day_id = T2.day_id INNER JOIN Business AS T3 ON T1.business_id = T3.business_id WHERE T2.day_of_week LIKE 'Monday' AND T3.city LIKE 'Anthem' AND T3.active LIKE 'True' GROUP BY T1.opening_time"
+  },
+  {
+    "question": "Among the Yelp_Business in Arizona, how many of them closes at 12PM on Sundays?",
+    "evidence": "in Arizona refers to state = 'AZ'; closes at 12PM refers to closing_time = '12PM'; on Sundays refers to day_of_week = 'Sunday'",
+    "sql": "SELECT COUNT(T1.business_id) FROM Business_Hours AS T1 INNER JOIN Days AS T2 ON T1.day_id = T2.day_id INNER JOIN Business AS T3 ON T1.business_id = T3.business_id WHERE T2.day_of_week LIKE 'Sunday' AND T1.closing_time LIKE '12PM' AND T3.state LIKE 'AZ'"
+  },
+  {
+    "question": "How many users became an elite user the same year they joined Yelp?",
+    "evidence": "became an elite user the same year they joined Yelp refers to user_yelping_since_year = year_id",
+    "sql": "SELECT COUNT(T1.user_id) FROM Users AS T1 INNER JOIN Elite AS T2 ON T1.user_id = T2.user_id WHERE T1.user_yelping_since_year = T2.year_id"
+  },
+  {
+    "question": "How many stars on average does user no.3 give to Yelp_Business in Arizona?",
+    "evidence": "user no.3 refers to user_id = 3; in Arizona refers to state = 'AZ'; stars on average = avg(review_stars(user_id = 3))",
+    "sql": "SELECT AVG(T2.review_stars) FROM Business AS T1 INNER JOIN Reviews AS T2 ON T1.business_id = T2.business_id WHERE T1.state LIKE 'AZ' AND T2.user_id = 3"
+  },
+  {
+    "question": "What is the review length of user 35026 to business with business ID 2?",
+    "evidence": "user 35026 refers to user_id = 35026",
+    "sql": "SELECT review_length FROM Reviews WHERE user_id = 35026 AND business_id = 2"
+  },
+  {
+    "question": "In businesses with a category of mexican, how many of them has a star rating below 4?",
+    "evidence": "category of mexican refers to category_name = 'Mexican'; star rating below 4 refers to stars < 4",
+    "sql": "SELECT COUNT(T1.business_id) FROM Business AS T1 INNER JOIN Business_Categories ON T1.business_id = Business_Categories.business_id INNER JOIN Categories AS T3 ON Business_Categories.category_id = T3.category_id WHERE T1.stars < 4 AND T3.category_name LIKE 'Mexican'"
+  },
+  {
+    "question": "List the active business ID and its stars of the businesses fall under the category of Fashion.",
+    "evidence": "active business refers to active = 'true'; category of Fashion refers to category = 'Fashion'",
+    "sql": "SELECT T1.business_id, T1.stars FROM Business AS T1 INNER JOIN Business_Categories ON T1.business_id = Business_Categories.business_id INNER JOIN Categories AS T3 ON Business_Categories.category_id = T3.category_id WHERE T1.active LIKE 'TRUE' AND T3.category_name LIKE 'Fashion'"
+  },
+  {
+    "question": "Among the active businesses located at Chandler, AZ, list the category and atrributes of business with a medium review count.",
+    "evidence": "active businesses refers to active = 'true'; located at Chandler, AZ refers to city = 'Chandler', state = 'AZ'; category refers to category_name; atrributes refers to attribute_name",
+    "sql": "SELECT T3.category_name, T5.attribute_name FROM Business AS T1 INNER JOIN Business_Categories ON T1.business_id = Business_Categories.business_id INNER JOIN Categories AS T3 ON Business_Categories.category_id = T3.category_id INNER JOIN Business_Attributes AS T4 ON T1.business_id = T4.business_id INNER JOIN Attributes AS T5 ON T4.attribute_id = T5.attribute_id WHERE T1.active LIKE 'TRUE' AND T1.state LIKE 'AZ' AND T1.city LIKE 'Chandler' AND T1.review_count LIKE 'Medium'"
+  },
+  {
+    "question": "List the categories of active businesses in Surprise, AZ.",
+    "evidence": "categories refers to category_name; active businesses refers to active = 'true'; in Surprise, AZ refers to city = 'Surprise' and state = 'AZ'",
+    "sql": "SELECT T3.category_name FROM Business AS T1 INNER JOIN Business_Categories ON T1.business_id = Business_Categories.business_id INNER JOIN Categories AS T3 ON Business_Categories.category_id = T3.category_id WHERE T1.active LIKE 'TRUE' AND T1.state LIKE 'AZ' AND T1.city LIKE 'Surprise' GROUP BY T3.category_name"
+  },
+  {
+    "question": "What is the opening time of the active businesses in Chandler that has a medium review count.",
+    "evidence": "active businesses refers to active = 'true'; in Chandler refers to city = 'Chandler'",
+    "sql": "SELECT DISTINCT T2.opening_time FROM Business AS T1 INNER JOIN Business_Hours AS T2 ON T1.business_id = T2.business_id INNER JOIN Days AS T3 ON T2.day_id = T3.day_id WHERE T1.city LIKE 'Chandler' AND T1.active LIKE 'TRUE' AND T1.review_count LIKE 'Medium'"
+  },
+  {
+    "question": "Among the businesses with a category of Accessories, what is the percentage of the business with less than 4 stars?",
+    "evidence": "category of Accessories refers to category_name = 'Accessories'; percentage of the business with less than 4 stars = divide(count(Business.business_id(stars < 4)), count(Business.business_id)) * 100%",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.stars < 4 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.stars) AS \"percentage\" FROM Business AS T1 INNER JOIN Business_Categories ON T1.business_id = Business_Categories.business_id INNER JOIN Categories AS T3 ON Business_Categories.category_id = T3.category_id WHERE T3.category_name LIKE 'Accessories'"
+  },
+  {
+    "question": "List the closing time and day of week of active businesses in Tempe with stars greater than the 70% of average age of star rating.",
+    "evidence": "active businesses refers to active = 'true'; in Tempe refers to city = 'Tempe'; with stars greater than the 70% of average age of star rating refers to stars > DIVIDE(sum(stars), COUNT(business_id)) * 70%",
+    "sql": "SELECT T2.closing_time, T3.day_of_week FROM Business AS T1 INNER JOIN Business_Hours AS T2 ON T1.business_id = T2.business_id INNER JOIN Days AS T3 ON T2.day_id = T3.day_id WHERE T1.city LIKE 'Tempe' AND T1.active LIKE 'TRUE' AND T1.stars > 0.7 * ( SELECT AVG(T1.stars) FROM Business AS T1 INNER JOIN Business_Hours AS T2 ON T1.business_id = T2.business_id INNER JOIN Days AS T3 ON T2.day_id = T3.day_id WHERE T1.city LIKE 'Tempe' AND T1.active LIKE 'TRUE' )"
+  },
+  {
+    "question": "How many users received high compliment type in photo?",
+    "evidence": "high compliments refers to number_of_compliments = 'High'; type in photo refers to compliment_ID = 1",
+    "sql": "SELECT COUNT(T1.user_id) FROM Users_Compliments AS T1 INNER JOIN Compliments AS T2 ON T1.compliment_id = T2.compliment_id WHERE T1.number_of_compliments LIKE 'High' AND T2.compliment_id = 1"
+  },
+  {
+    "question": "Which business in fashion category has the most review?",
+    "evidence": "'Fashion' is the category_name; most review refers to Max(Count(user_id))",
+    "sql": "SELECT T3.business_id FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business AS T3 ON T2.business_id = T3.business_id INNER JOIN Reviews AS T4 ON T3.business_id = T4.business_id WHERE T1.category_name LIKE 'Fashion' AND T1.category_id = 7 GROUP BY T3.business_id ORDER BY COUNT(T4.user_id) DESC LIMIT 1"
+  },
+  {
+    "question": "Calculate the increment percentage of elite user for each year since year 2005.",
+    "evidence": "since year 2005 refers to year_id Between 2005 and 2014; increment percentage = Divide(Count(user_id(year_id < 2014)), Count (user_id(year_id = 2015))) * 100",
+    "sql": "SELECT CAST(COUNT(CASE WHEN year_id < 2014 THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(CASE WHEN year_id = 2005 THEN 1.0 ELSE NULL END) AS increment FROM Elite"
+  },
+  {
+    "question": "What is the average number of review received by each business given that the user is an elite?",
+    "evidence": "average review = Divide(Count(user_id), Count(business_id))",
+    "sql": "SELECT CAST(COUNT(T1.user_id) AS REAL) / COUNT(DISTINCT T1.business_id) FROM Reviews AS T1 INNER JOIN Elite AS T2 ON T1.user_id = T2.user_id"
+  },
+  {
+    "question": "What is the review length of user 60776 to business with business ID 1?",
+    "evidence": "\"60776\" is the user_id",
+    "sql": "SELECT review_length FROM Reviews WHERE user_id = 60776 AND business_id = 1"
+  },
+  {
+    "question": "Among the businesses in Scottsdale, list the attribute of the business with a high review count.",
+    "evidence": "\"Scottsdale\" is the name of city; high review count refers to review_count = 'High'; attribute of the business refers to attribute_name",
+    "sql": "SELECT T3.attribute_name FROM Business AS T1 INNER JOIN Business_Attributes AS T2 ON T1.business_id = T2.business_id INNER JOIN Attributes AS T3 ON T2.attribute_id = T3.attribute_id WHERE T1.review_count LIKE 'High' AND T1.city LIKE 'Scottsdale' GROUP BY T3.attribute_name"
+  },
+  {
+    "question": "List the active business ID and its stars of the businesses fall under the category of Pets.",
+    "evidence": "active business refers to active = 'true'; 'Pets' is the category_name",
+    "sql": "SELECT T1.business_id, T1.stars FROM Business AS T1 INNER JOIN Business_Categories ON T1.business_id = Business_Categories.business_id INNER JOIN Categories AS T3 ON Business_Categories.category_id = T3.category_id WHERE T1.active LIKE 'TRUE' AND T3.category_name LIKE 'Pets'"
+  },
+  {
+    "question": "What is the attribute of the business with highest star rating?",
+    "evidence": "highest star rating Max(stars); attribute of business refers to attribute_name",
+    "sql": "SELECT T3.attribute_name FROM Business AS T1 INNER JOIN Business_Attributes AS T2 ON T1.business_id = T2.business_id INNER JOIN Attributes AS T3 ON T2.attribute_id = T3.attribute_id ORDER BY T1.stars DESC LIMIT 1"
+  },
+  {
+    "question": "List the categories of inactive businesses in AZ.",
+    "evidence": "inactive business refers to active = 'FALSE'; 'AZ' is the state; category refers to category_name",
+    "sql": "SELECT T3.category_name FROM Business AS T1 INNER JOIN Business_Categories ON T1.business_id = Business_Categories.business_id INNER JOIN Categories AS T3 ON Business_Categories.category_id = T3.category_id WHERE T1.active LIKE 'FALSE' AND T1.state LIKE 'AZ'"
+  },
+  {
+    "question": "Find the location of businesses that has business hours from 9 am to 9 pm every Saturday.",
+    "evidence": "9 am refers to opening_time = '9AM'; 9 pm refers to closing_time = '9PM'; every Saturday refers to day_of_week = 'Saturday'; location refers to city",
+    "sql": "SELECT T1.city FROM Business AS T1 INNER JOIN Business_Hours AS T2 ON T1.business_id = T2.business_id INNER JOIN Days AS T3 ON T2.day_id = T3.day_id WHERE T2.closing_time LIKE '9PM' AND T2.opening_time LIKE '9AM' AND T3.day_of_week LIKE 'Saturday' GROUP BY T1.city"
+  },
+  {
+    "question": "What is the attribute value of an inactive business with a medium review count and 3.5 stars which is located at Phoenix, AZ?",
+    "evidence": "inactive business refers to active = 'FALSE'; 'AZ' is the state; 'Phoenix' is the name of city; medium review count refers to review_count = 'Medium'; 3.5 stars refers to stars = 3.5",
+    "sql": "SELECT T2.attribute_value FROM Business AS T1 INNER JOIN Business_Attributes AS T2 ON T1.business_id = T2.business_id INNER JOIN Attributes AS T3 ON T2.attribute_id = T3.attribute_id WHERE T1.state LIKE 'AZ' AND T1.review_count LIKE 'Medium' AND T1.active LIKE 'FALSE' AND T1.city LIKE 'Phoenix' AND T1.stars = 3.5"
+  },
+  {
+    "question": "What is the opening time of the active businesses in Surprise that has a low review count.",
+    "evidence": "active business refers to active = 'true'; 'Surprise' is the name of city;\u00a0 low review count refers to review_count = 'Low'",
+    "sql": "SELECT T2.opening_time FROM Business AS T1 INNER JOIN Business_Hours AS T2 ON T1.business_id = T2.business_id INNER JOIN Days AS T3 ON T2.day_id = T3.day_id WHERE T1.city LIKE 'Surprise' AND T1.active LIKE 'TRUE' AND T1.review_count LIKE 'Low' GROUP BY T2.opening_time"
+  },
+  {
+    "question": "Among the businesses with a category of Local Services, what is the percentage of the business with less than 3 stars?",
+    "evidence": "\"Local Services\" is the category_name; less than 3 stars refers to stars < 3; percentage = Divide(Count(business_id(stars < 3)), Count(business_id)) * 100",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.stars < 3 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.stars) AS \"percentage\" FROM Business AS T1 INNER JOIN Business_Categories ON T1.business_id = Business_Categories.business_id INNER JOIN Categories AS T3 ON Business_Categories.category_id = T3.category_id WHERE T3.category_name LIKE 'Local Services'"
+  },
+  {
+    "question": "List the closing time and day of week of active businesses in Scottsdale with stars greater than the 60% of average age of star rating.",
+    "evidence": "active business refers to active = 'true';\u00a0 'Scottsdale' is the name of city; stars greater than the 60% of average age of star rating refers to stars\u00a0 > avg(stars) * 60%",
+    "sql": "SELECT T2.closing_time, T3.day_of_week FROM Business AS T1 INNER JOIN Business_Hours AS T2 ON T1.business_id = T2.business_id INNER JOIN Days AS T3 ON T2.day_id = T3.day_id WHERE T1.city LIKE 'Scottsdale' AND T1.active LIKE 'TRUE' AND T1.stars > 0.6 * ( SELECT AVG(T1.stars) FROM Business AS T1 INNER JOIN Business_Hours AS T2 ON T1.business_id = T2.business_id INNER JOIN Days AS T3 ON T2.day_id = T3.day_id WHERE T1.city LIKE 'Scottsdale' AND T1.active LIKE 'TRUE' )"
+  },
+  {
+    "question": "What city does the business have a business hour from 10 am to 12 pm on Sunday?",
+    "evidence": "10 am refers to opening_time = '10AM'; 12 pm refers to closing_time = '12PM'; on Sunday refers to day_of_week = 'Sunday'",
+    "sql": "SELECT T1.city FROM Business AS T1 INNER JOIN Business_Hours AS T2 ON T1.business_id = T2.business_id INNER JOIN Days AS T3 ON T2.day_id = T3.day_id WHERE T2.opening_time LIKE '10AM' AND T2.closing_time LIKE '12PM' AND T3.day_of_week LIKE 'Sunday'"
+  },
+  {
+    "question": "Among the active businesses in Ahwatukee, which of them are still open in Sunday?",
+    "evidence": "active business refers to active = 'true'; 'Ahwatukee' is the name of city; open in Sunday refers to day_of_week = 'Sunday'",
+    "sql": "SELECT T1.business_id FROM Business AS T1 INNER JOIN Business_Hours AS T2 ON T1.business_id = T2.business_id INNER JOIN Days AS T3 ON T2.day_id = T3.day_id WHERE T1.city LIKE 'Ahwatukee' AND T1.active LIKE 'TRUE' AND T3.day_of_week LIKE 'Sunday'"
+  },
+  {
+    "question": "List the categories of all active businesses that were not in Arizona.",
+    "evidence": "active business refers to active = 'true'; not in Arizona refers to state ! = 'AZ'; category refers to category_name",
+    "sql": "SELECT T3.category_name FROM Business AS T1 INNER JOIN Business_Categories ON T1.business_id = Business_Categories.business_id INNER JOIN Categories AS T3 ON Business_Categories.category_id = T3.category_id WHERE T1.active LIKE 'TRUE' AND T1.state NOT LIKE 'AZ'"
+  },
+  {
+    "question": "List the category of the business with high review count but received 2 stars.",
+    "evidence": "high review count refers to review_count = 'High'; received 2 stars refers to stars = 2; category refers to category_name",
+    "sql": "SELECT T3.category_name FROM Business AS T1 INNER JOIN Business_Categories ON T1.business_id = Business_Categories.business_id INNER JOIN Categories AS T3 ON Business_Categories.category_id = T3.category_id WHERE T1.stars = 2 AND T1.review_count LIKE 'High'"
+  },
+  {
+    "question": "How many businesses have a romantic ambiance?",
+    "evidence": "romantic ambiance refers to attribute_name = 'ambience_romantic' AND attribute_value = 'true'",
+    "sql": "SELECT COUNT(T2.business_id) FROM Attributes AS T1 INNER JOIN Business_Attributes AS T2 ON T1.attribute_id = T2.attribute_id WHERE T2.attribute_value = 'true' AND T1.attribute_name = 'ambience_romantic'"
+  },
+  {
+    "question": "List the city of the business where they open from 1 pm to 6 pm on Saturday.",
+    "evidence": "1 pm refers to opening_time = '1PM'; 6 pm refers to closing_time = '6PM'; on Saturday refers to day_of_week = 'Saturday'",
+    "sql": "SELECT T1.city FROM Business AS T1 INNER JOIN Business_Hours AS T2 ON T1.business_id = T2.business_id INNER JOIN Days AS T3 ON T2.day_id = T3.day_id WHERE T2.closing_time LIKE '6PM' AND T2.opening_time LIKE '1PM' AND T3.day_of_week LIKE 'Saturday'"
+  },
+  {
+    "question": "How many businesses have shopping centers and received high review count?",
+    "evidence": "\"Shopping Centers\" is the category_name; high review count refers to review_count = 'High'",
+    "sql": "SELECT COUNT(T2.business_id) FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business AS T3 ON T2.business_id = T3.business_id WHERE T1.category_name = 'Shopping Centers' AND T3.review_count = 'High'"
+  },
+  {
+    "question": "Compare and get the difference of the number of businesses that are open in Monday and Tuesday from 10 am to 9 pm.",
+    "evidence": "10 am refers to opening_time = '10AM'; 9 pm refers to closing_time = '9PM'; 'Monday' and 'Tuesday' are both day_of_week; difference number of business = Subtract(Count(business_id(day_of_week = 'Monday')), Count(business_id(day_of_week = 'Tuesday')))",
+    "sql": "SELECT SUM(CASE WHEN T3.day_of_week = 'Monday' THEN 1 ELSE 0 END) - SUM(CASE WHEN T3.day_of_week = 'Tuesday' THEN 1 ELSE 0 END) AS DIFF FROM Business AS T1 INNER JOIN Business_Hours AS T2 ON T1.business_id = T2.business_id INNER JOIN Days AS T3 ON T2.day_id = T3.day_id WHERE T2.opening_time = '10AM' AND T2.closing_time = '9PM'"
+  },
+  {
+    "question": "State the ID number for the attribute named \"Accepts Insurance\"?",
+    "evidence": "ID number refers to attribute_id",
+    "sql": "SELECT attribute_id FROM Attributes WHERE attribute_name = 'Accepts Insurance'"
+  },
+  {
+    "question": "Which actively running Yelp business in \"Gilbert\" has got the most reviews? Give the business id.",
+    "evidence": "actively running business refers to active = 'true'; 'Gilbert' is the name of city; most review refers to review_count = 'Uber'",
+    "sql": "SELECT DISTINCT T1.business_id FROM Business AS T1 INNER JOIN Reviews AS T2 ON T1.business_id = T2.business_id WHERE T1.active = 'true' AND T1.city = 'Gilbert' AND T1.review_count = 'Uber'"
+  },
+  {
+    "question": "For the Yelp business in \"Tempe\" city which got \"3.5\" stars and review count as \"Uber\", how many \"long\" reviews did it get?",
+    "evidence": "\"Tempe\" is the name of city; long review refers to review_length = 'Long'",
+    "sql": "SELECT COUNT(T2.review_length) FROM Business AS T1 INNER JOIN Reviews AS T2 ON T1.business_id = T2.business_id WHERE T1.city = 'Tempe' AND T1.stars = '3.5' AND T1.review_count = 'Uber' AND T2.review_length = 'Long'"
+  },
+  {
+    "question": "How is the \"noise level\" for the only Yelp business in \u201cMesa\u201d which got a \"Uber\" review count?",
+    "evidence": "\"Noise Level\" is the attribute_name; 'Mesa' is the name of city",
+    "sql": "SELECT T3.attribute_name FROM Business AS T1 INNER JOIN Business_Attributes AS T2 ON T1.business_id = T2.business_id INNER JOIN Attributes AS T3 ON T2.attribute_id = T3.attribute_id WHERE T1.city = 'Mesa' AND T1.review_count = 'Uber' AND T3.attribute_name = 'Noise Level'"
+  },
+  {
+    "question": "Is the Yelp business No. 14033 good for supper?",
+    "evidence": "business no. 14033 refers to business_id = 14033; good for supper refers to attribute_name = 'good_for_dinner'",
+    "sql": "SELECT T1.attribute_value FROM Business_Attributes AS T1 INNER JOIN Attributes AS T2 ON T1.attribute_id = T2.attribute_id WHERE T2.attribute_name = 'good_for_dinner' AND T1.business_id = 14033"
+  },
+  {
+    "question": "How long is the Yelp business No. 15098 opened on Monday?",
+    "evidence": "Yelp business No. 15098 refers to business_id = '15098'; Monday refers to day_of_week = 'Monday'",
+    "sql": "SELECT SUBSTR(T1.closing_time, 1, 2) + 12 - SUBSTR(T1.opening_time, 1, 2) AS YYSJ FROM Business_Hours AS T1 INNER JOIN Days AS T2 ON T1.day_id = T2.day_id WHERE T2.day_of_week = 'Monday' AND T1.business_id = 15098"
+  },
+  {
+    "question": "For the Yelp businesses which received a \"5\" star review with \"uber\" number of votes for funny, which one is located in \"Phoenix\"? Give the business ID.",
+    "evidence": "located in \"Phoenix\" refers to city = 'Phoenix'; received a \"5\" star review refers to review_stars = '5'; \"uber\" number of votes for funny refers to review_votes_funny = 'Uber'",
+    "sql": "SELECT T1.business_id FROM Business AS T1 INNER JOIN Reviews AS T2 ON T1.business_id = T2.business_id WHERE T1.city = 'Phoenix' AND T2.review_stars = 5 AND T2.review_votes_funny = 'Uber'"
+  },
+  {
+    "question": "Which city is the business that got a \"medium\" length tip with \"3\" likes located in?",
+    "evidence": "medium length tip refers to tip_length = 'Medium';",
+    "sql": "SELECT T1.city FROM Business AS T1 INNER JOIN Tips AS T2 ON T1.business_id = T2.business_id WHERE T2.tip_length = 'Medium' AND T2.likes = 3"
+  },
+  {
+    "question": "For the user who joined Yelp in \"2010\", with an average of \"4.5\" stars review and has got uber number of fans, how many \"funny\" compliments has he/she received from other users?",
+    "evidence": "in \"2010\" refers to user_yelping_since_year = '2010'; average of \"4.5\" stars review refers to user_average_stars = '4.5'; uber number of fans refers to user_average_stars = '4.5'; \"funny\" compliments refers to compliment_type = 'funny'",
+    "sql": "SELECT COUNT(T2.user_id) FROM Users AS T1 INNER JOIN Users_Compliments AS T2 ON T1.user_id = T2.user_id INNER JOIN Compliments AS T3 ON T2.compliment_id = T3.compliment_id WHERE T1.user_yelping_since_year = 2010 AND T1.user_average_stars = 4.5 AND T1.user_fans = 'Uber' AND T3.compliment_type = 'funny'"
+  },
+  {
+    "question": "How many \"cool\" type compliments does user No. 41717 get?",
+    "evidence": "\"cool\" type compliments refers to compliment_type = 'cool'; user No. 41717 refers to user_id = 41717",
+    "sql": "SELECT COUNT(T2.number_of_compliments) FROM Compliments AS T1 INNER JOIN Users_Compliments AS T2 ON T1.compliment_id = T2.compliment_id WHERE T1.compliment_type = 'cool' AND T2.user_id = 41717"
+  },
+  {
+    "question": "Does Yelp business No.\"11825\" have a \"parking lot\"?",
+    "evidence": "business No.\"11825\" refers to business_id = '12476'; have a \"parking lot\" refers to attribute_value = 'parking_lot'",
+    "sql": "SELECT T1.attribute_value FROM Business_Attributes AS T1 INNER JOIN Attributes AS T2 ON T1.attribute_id = T2.attribute_id WHERE T1.business_id = 11825 AND T2.attribute_name = 'parking_lot'"
+  },
+  {
+    "question": "What is the percentage for the Yelp businesses in \"Pets\" category of all businesses?",
+    "evidence": "businesses in \"Pets\" category refers to category_name = 'Pets'; percentage refers to DIVIDE(COUNT(category_name = 'Pets'), COUNT(business_id)) * 100%",
+    "sql": "SELECT CAST(SUM(CASE WHEN T2.category_name = 'Pets' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.category_name) FROM Business_Categories AS T1 INNER JOIN Categories AS T2 ON T1.category_id = T2.category_id"
+  },
+  {
+    "question": "Calculate the percentage of running business among all business.",
+    "evidence": "running business refers to active = 'true'; percentage refers to DIVIDE(COUNT(active = 'true'), COUNT(business_id)) * 100%",
+    "sql": "SELECT CAST(SUM(CASE WHEN active = 'true' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(business_id) FROM Business"
+  },
+  {
+    "question": "Between 2006 and 2007, which year ID had the greater number in elite user?",
+    "evidence": "2006 and 2007 refers to BETWEEN 2006 AND 2007; greater number in elite user refers to count(user_id)",
+    "sql": "SELECT year_id FROM Elite WHERE year_id IN (2006, 2007) GROUP BY year_id ORDER BY COUNT(user_id) DESC LIMIT 1"
+  },
+  {
+    "question": "Based on all user compliments, find the percentage of low number of compliments on all compliments ID.",
+    "evidence": "low number of compliments refers to number_of_compliments = 'Low'; percentage refers to DIVIDE(COUNT(number_of_compliments = 'Low'), COUNT(user_id)) * 100",
+    "sql": "SELECT CAST(SUM(CASE WHEN number_of_compliments = 'Low' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(user_id) FROM Users_compliments"
+  },
+  {
+    "question": "List down the business ID and user ID who got uber for cool votes.",
+    "evidence": "got uber for cool votes refers to review_votes_cool = 'Uber'",
+    "sql": "SELECT business_id, user_id FROM Reviews WHERE review_votes_cool = 'Uber'"
+  },
+  {
+    "question": "Write the user ID, business ID and tips length of who started using Yelp since 2004 and had high followers.",
+    "evidence": "started using Yelp since 2004 refers to user_yelping_since_year = '2004'; had high followers refers to user_fans = 'High'",
+    "sql": "SELECT T1.user_id, T2.business_id, T2.tip_length FROM Users AS T1 INNER JOIN Tips AS T2 ON T1.user_id = T2.user_id WHERE T1.user_yelping_since_year = 2004 AND T1.user_fans = 'High'"
+  },
+  {
+    "question": "Among the review votes of funny and cool hit uber with long review length, describe the business ID, active status, user ID and user year of joining Yelp.",
+    "evidence": "review votes of funny refers to review_votes_funny = 'Uber'; cool hit uber refers to review_votes_cool = 'Uber'; user year of joining Yelp refers to user_yelping_since_year",
+    "sql": "SELECT T1.business_id, T1.active, T3.user_id, T3.user_yelping_since_year FROM Business AS T1 INNER JOIN Reviews AS T2 ON T1.business_id = T2.business_id INNER JOIN Users AS T3 ON T2.user_id = T3.user_id WHERE T2.review_votes_cool = 'Uber' AND T2.review_votes_funny = 'Uber' AND T2.review_length = 'Long'"
+  },
+  {
+    "question": "Calculate the percentage of business with attribute name of \"Accepts Credit Cards\".",
+    "evidence": "percentage refers to DIVIDE(COUNT(attribute_name = 'Accepts Credit Cards'), COUNT(business_id))*100%",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.attribute_name = 'Accepts Credit Cards' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.attribute_name) FROM Attributes AS T1 INNER JOIN Business_Attributes AS T2 ON T1.attribute_id = T2.attribute_id"
+  },
+  {
+    "question": "Under the category name of \"Coffee & Tea\", mention any 5 business ID , their state and city.",
+    "evidence": "",
+    "sql": "SELECT T2.business_id, T3.state, T3.city FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business AS T3 ON T2.business_id = T3.business_id WHERE T1.category_name = 'Coffee & Tea' LIMIT 5"
+  },
+  {
+    "question": "For the business with great experience existed in Sun Lakes city, provide the user ID who gave review on it and user followers.",
+    "evidence": "with great experience refers to stars = 5",
+    "sql": "SELECT T3.user_id, T3.user_fans FROM Business AS T1 INNER JOIN Reviews AS T2 ON T1.business_id = T2.business_id INNER JOIN Users AS T3 ON T2.user_id = T3.user_id WHERE T1.city = 'Sun Lakes' AND T1.stars = 5"
+  },
+  {
+    "question": "Compare the number of business between the category of \"Men's Clothing\" and \"Women's Clothing\".",
+    "evidence": "category of \"Men's Clothing\" refers to category_name = 'Men''s Clothing'; \"Women's Clothing\" refers to category_name = 'Women''s Clothing'",
+    "sql": "SELECT SUM(CASE WHEN T1.category_name = 'Men''s Clothing' THEN 1 ELSE 0 END) - SUM(CASE WHEN T1.category_name = 'Women''s Clothing' THEN 1 ELSE 0 END) AS diff FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id"
+  },
+  {
+    "question": "Find the percentage of 5 stars rated business.",
+    "evidence": "percentage refers to DIVIDE(COUNT(stars = 5), COUNT(business_id)) * 100%",
+    "sql": "SELECT CAST(SUM(CASE WHEN stars = 5 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(stars) FROM Business"
+  },
+  {
+    "question": "List all the tires businesses that are opened everyday.",
+    "evidence": "tires businesses refers to category_name = 'Tires'; opened everyday refers to COUNT(distinct opening_time) = 7;",
+    "sql": "SELECT DISTINCT T2.business_id FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business AS T3 ON T2.business_id = T3.business_id INNER JOIN Business_Hours AS T4 ON T3.business_id = T4.business_id WHERE T1.category_name = 'Tires' GROUP BY T2.business_id HAVING COUNT(day_id) = 7"
+  },
+  {
+    "question": "Which users become an elite in 2012?",
+    "evidence": "in 2012 refers to actual_year = 2012;",
+    "sql": "SELECT DISTINCT T1.user_id FROM Elite AS T1 INNER JOIN Years AS T2 ON T1.year_id = T2.year_id WHERE T2.actual_year = 2012"
+  },
+  {
+    "question": "List the business ID of shopping business that have 4 stars ratings.",
+    "evidence": "shopping business refers to category_name = 'Shopping'; 4 stars ratings refers to stars = 4",
+    "sql": "SELECT T1.business_id FROM Business AS T1 INNER JOIN Business_Categories AS T2 ON T1.business_id = T2.business_id INNER JOIN Categories AS T3 ON T2.category_id = T3.category_id WHERE T3.category_name = 'Shopping' AND T1.stars = 4"
+  },
+  {
+    "question": "State the locations of all Pet Services business.",
+    "evidence": "location refers to city; Pet Services business refers to category_name = 'Pet Services'",
+    "sql": "SELECT T1.city FROM Business AS T1 INNER JOIN Business_Categories AS T2 ON T1.business_id = T2.business_id INNER JOIN Categories AS T3 ON T2.category_id = T3.category_id WHERE T3.category_name = 'Pet Services'"
+  },
+  {
+    "question": "How many closed businesses that have more than 10 attributes?",
+    "evidence": "closed refers to active = 'false'; more than 10 attributes refers to count(attribute_id) > 10",
+    "sql": "SELECT COUNT(*) FROM Business WHERE business_id IN ( SELECT T1.business_id FROM Business AS T1 INNER JOIN Business_Attributes AS T2 ON T1.business_id = T2.business_id WHERE T1.active = 'false' GROUP BY T1.business_id HAVING COUNT(DISTINCT T2.attribute_id) > 10 )"
+  },
+  {
+    "question": "List the business located in Mesa that have alcohol attribute.",
+    "evidence": "in Mesa refers to city = 'Mesa'; alcohol attribute refers to attribute_name = 'Alcohol'",
+    "sql": "SELECT T1.business_id FROM Business AS T1 INNER JOIN Business_Attributes AS T2 ON T1.business_id = T2.business_id INNER JOIN Attributes AS T3 ON T2.attribute_id = T3.attribute_id WHERE T1.city = 'Mesa' AND T3.attribute_name = 'Alcohol'"
+  },
+  {
+    "question": "What is the ratio between business in shopping category and business in pets category?",
+    "evidence": "ratio = divide(count(business_id where category_name = 'Shopping'), count(business_id where category_name = 'Pets'))",
+    "sql": "SELECT CAST(SUM(CASE WHEN T2.category_name = 'Shopping' THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN T2.category_name = 'Pets' THEN 1 ELSE 0 END) AS radio FROM Business_Categories AS T1 INNER JOIN Categories AS T2 ON T1.category_id = T2.category_id"
+  },
+  {
+    "question": "How many businesses are registered in the database under 'Banks & Credit Unions' category?",
+    "evidence": "category refers to category_name",
+    "sql": "SELECT COUNT(T2.business_id) FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id WHERE T1.category_name = 'Banks & Credit Unions'"
+  },
+  {
+    "question": "How many businesses that are registered in the database can be attributed to 'Good for Kids'?",
+    "evidence": "can be attributed to 'Good for Kids' refers to attribute_name = 'Good for Kids' and attribute_value = 'true'",
+    "sql": "SELECT COUNT(T2.business_id) FROM Attributes AS T1 INNER JOIN Business_Attributes AS T2 ON T1.attribute_id = T2.attribute_id WHERE T1.attribute_name = 'Good for Kids' AND T2.attribute_value = 'true'"
+  },
+  {
+    "question": "Find the 5-star business in Ahwatukee, AZ and identify it's business category.",
+    "evidence": "5-star refers to stars = 5; in Ahwatukee refers to city = 'Ahwatukee'; business category refers to category_name",
+    "sql": "SELECT T1.business_id, T3.category_name FROM Business AS T1 INNER JOIN Business_Categories AS T2 ON T1.business_id = T2.business_id INNER JOIN Categories AS T3 ON T2.category_id = T3.category_id WHERE T1.city = 'Ahwatukee' AND T1.stars = 5"
+  },
+  {
+    "question": "Among all closed businesses in Avondale, AZ what percent have obtained a 'wonderful experience' rating of the business.",
+    "evidence": "closed business refers to active = 'false'; in Avondale refers to city = 'Avondale'; 'wonderful experience' rating refers to stars > 3; percentage = divide(count(business_id where stars > 3), count(business_id))*100%",
+    "sql": "SELECT CAST(SUM(CASE WHEN stars > 3 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(stars) FROM Business WHERE city = 'Avondale' AND active = 'false'"
+  },
+  {
+    "question": "Identify the user who has been yelping since 2004. Is he or she an Yelp Elite member?",
+    "evidence": "has been yelping since 2004 refers to user_yelping_since_year = 2004",
+    "sql": "SELECT DISTINCT T2.user_id FROM Users AS T1 INNER JOIN Elite AS T2 ON T1.user_id = T2.user_id WHERE T1.user_yelping_since_year = 2004"
+  },
+  {
+    "question": "Identify the percent of long reviews among all 5-star reviews given to businesses by the Yelp users.",
+    "evidence": "percentage = divide(count(business_id where review_length = 'Long' and review_stars = 5), count(business_id)) * 100%; long reviews refers to review_length = 'Long'; 5-star review refers to review_stars = 5",
+    "sql": "SELECT CAST(SUM(CASE WHEN review_length = 'Long' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(review_length) FROM Reviews WHERE review_stars = 5"
+  },
+  {
+    "question": "List out city name of businesses which have medium length of review.",
+    "evidence": "medium length of review refers to review_length = 'Medium'",
+    "sql": "SELECT DISTINCT T1.city FROM Business AS T1 INNER JOIN Reviews AS T2 ON T1.business_id = T2.business_id WHERE T2.review_length = 'Medium'"
+  },
+  {
+    "question": "Among the businesses which have short length of review, which one located in Phoenix?",
+    "evidence": "short length of review refers to review_length = 'Short'; in Phoenix refers to city = 'Phoenix'",
+    "sql": "SELECT DISTINCT T1.business_id FROM Business AS T1 INNER JOIN Reviews AS T2 ON T1.business_id = T2.business_id WHERE T1.city = 'Phoenix' AND T2.review_length = 'Short'"
+  },
+  {
+    "question": "Among the users who received low compliments from other users, which users joined Yelp in 2012?",
+    "evidence": "low compliments refers to number_of_compliments = 'Low'; joined Yelp in 2012 refers to user_yelping_since_year = 2012",
+    "sql": "SELECT DISTINCT T2.user_id FROM Users AS T1 INNER JOIN Users_Compliments AS T2 ON T1.user_id = T2.user_id WHERE T1.user_yelping_since_year = 2012 AND T2.number_of_compliments = 'Low'"
+  },
+  {
+    "question": "Among the businesses with average rating, how many business has attribute of full_bar.",
+    "evidence": "average rating refers to avg(stars); attribute of full_bar refers to attribute_value = 'full_bar'",
+    "sql": "SELECT COUNT(T1.business_id) FROM Business_Attributes AS T1 INNER JOIN Business AS T2 ON T1.business_id = T2.business_id WHERE T1.attribute_value = 'full_bar'"
+  },
+  {
+    "question": "List out the state of businesses which have opening time at 1AM.",
+    "evidence": "state refers to city",
+    "sql": "SELECT DISTINCT T1.state FROM Business AS T1 INNER JOIN Business_Hours AS T2 ON T1.business_id = T2.business_id WHERE T2.opening_time = '1AM'"
+  },
+  {
+    "question": "List out the category name of business id 5.",
+    "evidence": "",
+    "sql": "SELECT T1.category_name FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id WHERE T2.business_id = 5"
+  },
+  {
+    "question": "List out the user id that has compliment type of photos.",
+    "evidence": "compliment type of photos refers to compliment_type = 'photos'",
+    "sql": "SELECT T2.user_id FROM Compliments AS T1 INNER JOIN Users_Compliments AS T2 ON T1.compliment_id = T2.compliment_id WHERE T1.compliment_type = 'photos'"
+  },
+  {
+    "question": "State the state of businesses which have closing time at 12AM.",
+    "evidence": "state refers to city",
+    "sql": "SELECT DISTINCT T1.state FROM Business AS T1 INNER JOIN Business_Hours AS T2 ON T1.business_id = T2.business_id WHERE T2.closing_time = '12AM'"
+  },
+  {
+    "question": "Among the users who received high compliments from other users, which users joined Yelp earliest?",
+    "evidence": "high compliments refers to number_of_compliments = ' High'; joined Yelp earliest refers to min(user_yelping_since_year)",
+    "sql": "SELECT T2.user_id FROM Users AS T1 INNER JOIN Users_Compliments AS T2 ON T1.user_id = T2.user_id WHERE T2.number_of_compliments = 'High' AND T1.user_yelping_since_year = ( SELECT MIN(user_yelping_since_year) FROM Users )"
+  },
+  {
+    "question": "Which business ID has the most reviews?",
+    "evidence": "the most reviews refer to MAX(user_id);",
+    "sql": "SELECT business_id FROM Reviews GROUP BY business_id ORDER BY COUNT(user_id) DESC LIMIT 1"
+  },
+  {
+    "question": "Which year has the most elite users?",
+    "evidence": "year has the most elite users refers to year_id with MAX(user_id);",
+    "sql": "SELECT year_id FROM Elite GROUP BY year_id ORDER BY COUNT(user_id) DESC LIMIT 1"
+  },
+  {
+    "question": "Find out which business ID are opened all the time.",
+    "evidence": "opened all the time refers to Business_Hours where day_id BETWEEN 1 and 7 and opening_time = closing_time;",
+    "sql": "SELECT DISTINCT business_id FROM Business_Hours WHERE day_id >= 1 AND day_id < 8 AND opening_time = closing_time"
+  },
+  {
+    "question": "Does the length of the tip influence the number of likes for hotel and travel business category?",
+    "evidence": "the longer the tip_length, the lesser the likes OR the longer the tip length the higher the likes; hotel and travel business category refers to category_name = 'Hotels & Travel';",
+    "sql": "SELECT T3.tip_length, SUM(T3.likes) AS likes FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Tips AS T3 ON T2.business_id = T3.business_id WHERE T1.category_name = 'Hotels & Travel' GROUP BY T3.tip_length"
+  },
+  {
+    "question": "How many businesses in Arizona having an average review less than 3 stars?",
+    "evidence": "businesses in Arizona refer to business_id where state = 'Arizona'; average review less than 3 stars refers to AVG(review_stars) < 3.0;",
+    "sql": "SELECT COUNT(business_id) FROM Business WHERE business_id IN ( SELECT DISTINCT T1.business_id FROM Business AS T1 INNER JOIN Reviews AS T2 ON T1.business_id = T2.business_id WHERE T1.state = 'AZ' GROUP BY T1.business_id HAVING SUM(T2.review_stars) / COUNT(T2.user_id) < 3 )"
+  },
+  {
+    "question": "What is the percentage of user not becoming an elite user?",
+    "evidence": "DIVIDE(SUBTRACT(COUNT(user_id), COUNT(Elite.user_id)), COUNT(user_id)) as percentage;",
+    "sql": "SELECT CAST((( SELECT COUNT(user_id) FROM Users ) - ( SELECT COUNT(DISTINCT user_id) FROM Elite )) AS REAL) * 100 / ( SELECT COUNT(user_id) FROM Users )"
+  },
+  {
+    "question": "What is the average year needed by a user with uber fans to become an elite user?",
+    "evidence": "AVG(user_yelping_since_year) where user_fans = 'uber';",
+    "sql": "SELECT CAST(SUM(T2.year_id - T1.user_yelping_since_year) AS REAL) / COUNT(T1.user_id) FROM Users AS T1 INNER JOIN Elite AS T2 ON T1.user_id = T2.user_id WHERE T1.user_fans = 'Uber'"
+  },
+  {
+    "question": "How many active businesses are opened during late afternoon in the Phoenix city? List out the top 3 categories name for these businesses.",
+    "evidence": "opened during late afternoon refers to Business_Hours where opening_time \u2265 '5PM'; active businesses refer to business_id where active = 'true';",
+    "sql": "SELECT DISTINCT T4.category_name FROM Business_Hours AS T1 INNER JOIN Business AS T2 ON T1.business_id = T2.business_id INNER JOIN Business_Categories AS T3 ON T2.business_id = T3.business_id INNER JOIN Categories AS T4 ON T3.category_id = T4.category_id WHERE T2.active = 'true' AND T2.city = 'Phoenix' AND T1.opening_time >= '5PM' LIMIT 3"
+  },
+  {
+    "question": "Provide business ids with opening hours 10AM on Saturday.",
+    "evidence": "opening hours 10AM on Saturday refer to Business_Hours where opening_time = '10AM' and day_id = 6;",
+    "sql": "SELECT DISTINCT business_id FROM Business_Hours WHERE day_id = 6 AND opening_time = '10AM'"
+  },
+  {
+    "question": "What are the categories of businesses that have opening time on Sunday?",
+    "evidence": "categories of businesses refer to category_name; Sunday refers to day_of_week where day_id = 1;",
+    "sql": "SELECT DISTINCT T1.category_name FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business_Hours AS T3 ON T2.business_id = T3.business_id INNER JOIN Days AS T4 ON T3.day_id = T4.day_id WHERE T4.day_of_week = 'Sunday' AND T3.opening_time <> ''"
+  },
+  {
+    "question": "Please indicate the opening day of businesses whose category is pets.",
+    "evidence": "category is pets refers to category_name = 'Pets'; opening day refers to day_id from Business_Hours and opening_time;",
+    "sql": "SELECT DISTINCT T4.day_of_week FROM Business_Categories AS T1 INNER JOIN Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business_Hours AS T3 ON T1.business_id = T3.business_id INNER JOIN Days AS T4 ON T3.day_id = T4.day_id WHERE T2.category_name = 'Pets'"
+  },
+  {
+    "question": "Please indicate the closing hours and business days of the businesses with the category named Doctors.",
+    "evidence": "closing hours refer to closing_time; business days refer to day_id from Business_Hours;",
+    "sql": "SELECT DISTINCT T3.opening_time, T3.day_id FROM Business_Categories AS T1 INNER JOIN Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business_Hours AS T3 ON T1.business_id = T3.business_id INNER JOIN Days AS T4 ON T3.day_id = T4.day_id WHERE T2.category_name = 'Doctors'"
+  },
+  {
+    "question": "Among the working days from Monday to Saturday, which businesses with the category names work the most days?",
+    "evidence": "days from Monday to Saturday refer to day_id between 2 and 7; work the most days can be computed as MAX(COUNT(category_name where day_id between 2 and 7));",
+    "sql": "SELECT T2.category_name FROM Business_Categories AS T1 INNER JOIN Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business_Hours AS T3 ON T1.business_id = T3.business_id INNER JOIN Days AS T4 ON T3.day_id = T4.day_id GROUP BY T2.category_name ORDER BY COUNT(T3.day_id) DESC LIMIT 1"
+  },
+  {
+    "question": "In businesses with a category of \"DJs\", how many businesses are rated less than 5?",
+    "evidence": "category of \"DJs\" refers to category_name = 'DJs'; rated less than 5 refers to stars < 5; businesses refer to business_id;",
+    "sql": "SELECT COUNT(T1.business_id) FROM Business AS T1 INNER JOIN Business_Categories AS T2 ON T1.business_id = T2.business_id INNER JOIN Categories AS T3 ON T2.category_id = T3.category_id WHERE T3.category_name = 'DJs' AND T1.stars < 5"
+  },
+  {
+    "question": "List active business ids with opening times of 7AM and closing times of 8PM.",
+    "evidence": "opening times of 7AM and closing times of 8PM refer to Business_Hours where opening_time = '7AM' and closing_time = '8PM'; active business refers to business_id where active = 'true';",
+    "sql": "SELECT DISTINCT T4.business_id FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business_Hours AS T3 ON T2.business_id = T3.business_id INNER JOIN Business AS T4 ON T3.business_id = T4.business_id WHERE T4.active = 'true' AND T3.opening_time = '7AM' AND T3.closing_time = '8PM'"
+  },
+  {
+    "question": "How many businesses with the category named Stadiums & Arenas are rated highest?",
+    "evidence": "rated highest refers to MAX(stars); category_name = 'Stadiums & Arenas';",
+    "sql": "SELECT COUNT(T1.business_id) FROM Business_Categories AS T1 INNER JOIN Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business AS T3 ON T1.business_id = T3.business_id WHERE T2.category_name = 'Stadiums & Arenas' AND T3.stars = ( SELECT MAX(stars) FROM Business )"
+  },
+  {
+    "question": "Write down the any five of ID and name of category that starts with alphabet \"P\".",
+    "evidence": "category that starts with alphabet \"P\" refers to category_name like 'P%';",
+    "sql": "SELECT category_id, category_name FROM Categories WHERE category_name LIKE 'P%' LIMIT 5"
+  },
+  {
+    "question": "List down the business ID and attribute value of the attribute name of \"payment_types_visa\".",
+    "evidence": "",
+    "sql": "SELECT T2.business_id, T2.attribute_value FROM Attributes AS T1 INNER JOIN Business_Attributes AS T2 ON T1.attribute_id = T2.attribute_id WHERE T1.attribute_name = 'payment_types_visa'"
+  },
+  {
+    "question": "Describe ID and active status of the business under category of \"Diagnostic Imaging\".",
+    "evidence": "ID refers to business_id; category of \"Diagnostic Imaging\" refers to category_name = 'Diagnostic Imaging';",
+    "sql": "SELECT T2.business_id, T3.active FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business AS T3 ON T2.business_id = T3.business_id WHERE T1.category_name = 'Diagnostic Imaging'"
+  },
+  {
+    "question": "Mention the user ID and their year of joining Yelp who had great experience on business ID 143.",
+    "evidence": "year of joining Yelp refers to user_yelping_since_year; great experience refers to Reviews where review_stars = 5;",
+    "sql": "SELECT T2.user_id, T2.user_yelping_since_year FROM Reviews AS T1 INNER JOIN Users AS T2 ON T1.user_id = T2.user_id WHERE T1.business_id = 143 AND T1.review_stars = 5"
+  },
+  {
+    "question": "Among the user ID with number in compliment of uber on profile, list any 5 user ID and the year when they join Yelp.",
+    "evidence": "when join Yelp refers to user_yelping_since_year; compliment_type = 'profile'; number_of_compliments = 'Uber';",
+    "sql": "SELECT T3.user_id, T3.user_yelping_since_year FROM Compliments AS T1 INNER JOIN Users_Compliments AS T2 ON T1.compliment_id = T2.compliment_id INNER JOIN Users AS T3 ON T2.user_id = T3.user_id WHERE T1.compliment_type = 'profile' AND T2.number_of_compliments = 'Uber' LIMIT 5"
+  },
+  {
+    "question": "Among the elite users of 10 consecutive year from 2005 to 2014, list down the user ID and their number of compliment on photos.",
+    "evidence": "from 2005 to 2014 refers to year_id BETWEEN 2005 AND 2014; compliment_type = 'photos';",
+    "sql": "SELECT T2.user_id, T2.number_of_compliments FROM Compliments AS T1 INNER JOIN Users_Compliments AS T2 ON T1.compliment_id = T2.compliment_id INNER JOIN Elite AS T3 ON T2.user_id = T3.user_id WHERE T3.year_id BETWEEN 2005 AND 2014 AND T1.compliment_type = 'photos'"
+  },
+  {
+    "question": "Write down the ID and opening day of a week for the business which are running in Black Canyon City.",
+    "evidence": "running refers to active = 'true'; opening day of a week means days of the week when business is open;",
+    "sql": "SELECT T2.business_id, T3.day_of_week FROM Business AS T1 INNER JOIN Business_Hours AS T2 ON T1.business_id = T2.business_id INNER JOIN Days AS T3 ON T2.day_id = T3.day_id WHERE T1.city = 'Black Canyon City' AND T1.active = 'true'"
+  },
+  {
+    "question": "Calculate the difference between running business in Glendale City and Mesa City.",
+    "evidence": "running business refers to business where active = 'true';",
+    "sql": "SELECT SUM(CASE WHEN city = 'Glendale' THEN 1 ELSE 0 END) - SUM(CASE WHEN city = 'Mesa' THEN 1 ELSE 0 END) AS diff FROM Business WHERE active = 'true'"
+  },
+  {
+    "question": "For businesses with long length reviews, which state are they located?",
+    "evidence": "businesses with long length tips refer to business_id where tip_length = 'Long';",
+    "sql": "SELECT DISTINCT T1.state FROM Business AS T1 INNER JOIN Tips AS T2 ON T1.business_id = T2.business_id WHERE T2.tip_length = 'Long'"
+  },
+  {
+    "question": "List down the category of businesses whose stars ratings are 5.",
+    "evidence": "category of businesses refers to category_name; stars ratings are 5 refers to stars = 5",
+    "sql": "SELECT DISTINCT T3.category_name FROM Business AS T1 INNER JOIN Business_Categories AS T2 ON T1.business_id = T2.business_id INNER JOIN Categories AS T3 ON T2.category_id = T3.category_id WHERE T1.stars = 5"
+  },
+  {
+    "question": "How many user's compliment in photo has medium in number?",
+    "evidence": "user's compliment in photo refers to compliment_type = 'photo'; photo has medium in number refers to number_of_compliments = 'Medium'",
+    "sql": "SELECT COUNT(T2.user_id) FROM Compliments AS T1 INNER JOIN Users_Compliments AS T2 ON T1.compliment_id = T2.compliment_id WHERE T1.compliment_type = 'photos' AND T2.number_of_compliments = 'Medium'"
+  },
+  {
+    "question": "Sum up the number of business with \"ambience_romantic\" attribute.",
+    "evidence": "\"ambience_romantic\" attribute refers to attribute_name = 'ambience_romantic' AND attribute_value = 'true'",
+    "sql": "SELECT COUNT(T2.business_id) FROM Attributes AS T1 INNER JOIN Business_Attributes AS T2 ON T1.attribute_id = T2.attribute_id WHERE T1.attribute_name = 'ambience_romantic' AND T2.attribute_value = 'true'"
+  },
+  {
+    "question": "What is the most common type of compliments that a user has received from other users?",
+    "evidence": "the most common type of compliments refers to MAX(COUNT(compliment_type))",
+    "sql": "SELECT T2.compliment_type FROM Users_Compliments AS T1 INNER JOIN Compliments AS T2 ON T1.compliment_id = T2.compliment_id GROUP BY T2.compliment_type ORDER BY COUNT(T2.compliment_type) DESC LIMIT 1"
+  },
+  {
+    "question": "How many stars does each of the 3 top users with the most likes in their reviews have?",
+    "evidence": "more likes mean this tip is more valuable; the most likes refers to MAX(likes); stars refers to users_average_stars",
+    "sql": "SELECT T2.user_average_stars FROM Tips AS T1 INNER JOIN Users AS T2 ON T1.user_id = T2.user_id GROUP BY T2.user_id ORDER BY SUM(T1.likes) DESC LIMIT 3"
+  },
+  {
+    "question": "In which categories does the only business located in the city of Arcadia appear?",
+    "evidence": "categories refers to category_name",
+    "sql": "SELECT T1.category_name FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business AS T3 ON T2.business_id = T3.business_id WHERE T3.city = 'Arcadia'"
+  },
+  {
+    "question": "List by their id all businesses that are open on Sunday.",
+    "evidence": "day_of_week = 'Sunday'; open on Sunday refers to day_id = 1",
+    "sql": "SELECT T1.business_id FROM Business_Hours AS T1 INNER JOIN Days AS T2 ON T1.day_id = T2.day_id WHERE T1.day_id = 1"
+  },
+  {
+    "question": "How many businesses with music_karaoke attribute are closed?",
+    "evidence": "music_karaoke attribute refers to attribute_name = 'music_karaoke' AND attribute_value = 'true'; businesses are closed refers to active = 'false'",
+    "sql": "SELECT COUNT(T2.business_id) FROM Attributes AS T1 INNER JOIN Business_Attributes AS T2 ON T1.attribute_id = T2.attribute_id INNER JOIN Business AS T3 ON T2.business_id = T3.business_id WHERE T1.attribute_name = 'music_karaoke' AND T3.active = 'false' AND T2.attribute_value IN ('none', 'no', 'false')"
+  },
+  {
+    "question": "How many open businesses in the City of Phoenix have users left a long review?",
+    "evidence": "open businesses refers to active = 'true'; long review refers to review_length = 'Long'",
+    "sql": "SELECT COUNT(DISTINCT T2.business_id) FROM Reviews AS T1 INNER JOIN Business AS T2 ON T1.business_id = T2.business_id WHERE T1.review_length = 'Long' AND T2.active = 'true' AND T2.city = 'Phoenix'"
+  },
+  {
+    "question": "How many users who have received a low cool vote have also received at least 1 low cool vote for some of their reviews?",
+    "evidence": "low cool vote for user refers to user_votes_cool = 'Low';\u00a0 low cool vote for review refers to review_votes_cool = 'Low'",
+    "sql": "SELECT COUNT(DISTINCT T1.user_id) FROM Users AS T1 INNER JOIN Reviews AS T2 ON T1.user_id = T2.user_id WHERE T1.user_votes_cool = 'Low' AND T2.review_votes_cool = 'Low'"
+  },
+  {
+    "question": "How many users with a long tip and 2 likes for their tip have a high number of fans?",
+    "evidence": "long tip refers to tip_length = 'Long'; 2 likes refers to likes = 2; high number of fans refers to user_fans = 'High'",
+    "sql": "SELECT COUNT(DISTINCT T1.user_id) FROM Users AS T1 INNER JOIN Tips AS T2 ON T1.user_id = T2.user_id WHERE T2.tip_length = 'Long' AND T2.likes = 2 AND T1.user_fans = 'High'"
+  },
+  {
+    "question": "In how many businesses with the ambience_trendy attribute?",
+    "evidence": "ambience_trendy attribute refers to attribute_name = 'ambience_trendy' AND attribute_value = 'false'",
+    "sql": "SELECT COUNT(T2.business_id) FROM Attributes AS T1 INNER JOIN Business_Attributes AS T2 ON T1.attribute_id = T2.attribute_id WHERE T1.attribute_name = 'ambience_trendy' AND T2.attribute_value IN ('none', 'no', 'false')"
+  },
+  {
+    "question": "What is the average number of stars for businesses in the Obstetricians & Gynecologists category?",
+    "evidence": "Obstetricians & Gynecologists category refers to category_name = 'Obstetricians & Gynecologists'; calculation = AVG(stars)",
+    "sql": "SELECT CAST(SUM(T1.stars) AS REAL) / COUNT(T1.business_id) FROM Business AS T1 INNER JOIN Business_Categories AS T2 ON T1.business_id = T2.business_id INNER JOIN Categories AS T3 ON T2.category_id = T3.category_id WHERE T3.category_name = 'Obstetricians & Gynecologists'"
+  },
+  {
+    "question": "Calculate the percentage of users with a high number of fans who were elite in 2011.",
+    "evidence": "users with a high number of fans refers to user_fans = 'High'; 2011 refers to actual_year = 2011; Calculation = DIVIDE(Elite.user_id where user_fans = 'High' AND actual_year = 2011, Elite.user_id where actual_year = 2011) * 100",
+    "sql": "SELECT CAST(SUM(CASE WHEN T3.user_fans = 'High' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T3.user_fans) FROM Years AS T1 INNER JOIN Elite AS T2 ON T1.year_id = T2.year_id INNER JOIN Users AS T3 ON T2.user_id = T3.user_id WHERE T1.actual_year = 2011"
+  },
+  {
+    "question": "Among the businesses in Tempe, list the attribute of the business with a medium review count.",
+    "evidence": "Tempe is a city; high review count refers to review_count = 'High'",
+    "sql": "SELECT DISTINCT T3.attribute_name FROM Business AS T1 INNER JOIN Business_Attributes AS T2 ON T1.business_id = T2.business_id INNER JOIN Attributes AS T3 ON T2.attribute_id = T3.attribute_id WHERE T1.city = 'Tempe' AND T1.review_count = 'Medium'"
+  },
+  {
+    "question": "In businesses with a category of food, how many of them have a star rating below 3?",
+    "evidence": "category of food refers to category_name = 'Food'; star rating below 3 refers to stars < 3",
+    "sql": "SELECT COUNT(DISTINCT T1.business_id) FROM Business AS T1 INNER JOIN Business_Categories AS T2 ON T1.business_id = T2.business_id INNER JOIN Categories AS T3 ON T2.category_id = T3.category_id WHERE T3.category_name = 'Food' AND T1.stars < 3"
+  },
+  {
+    "question": "List the active business ID and its stars of the businesses fall under the category of Food.",
+    "evidence": "active business ID refers to active = 'true'; category of Food refers to category_name = 'Food'",
+    "sql": "SELECT DISTINCT T1.business_id, T1.stars FROM Business AS T1 INNER JOIN Business_Categories AS T2 ON T1.business_id = T2.business_id INNER JOIN Categories AS T3 ON T2.category_id = T3.category_id WHERE T3.category_name = 'Food' AND T1.active = 'true'"
+  },
+  {
+    "question": "What is the category and attributes of businesses with highest star rating?",
+    "evidence": "category of the business refers to category_name; attributes of the business refers to attribute_name; the highest star rating refers to MAX(stars)",
+    "sql": "SELECT DISTINCT T3.category_name, T5.attribute_name FROM Business AS T1 INNER JOIN Business_Categories AS T2 ON T1.business_id = T2.business_id INNER JOIN Categories AS T3 ON T2.category_id = T3.category_id INNER JOIN Business_Attributes AS T4 ON T2.business_id = T4.business_id INNER JOIN Attributes AS T5 ON T4.attribute_id = T5.attribute_id WHERE T1.stars = ( SELECT MAX(stars) FROM Business )"
+  },
+  {
+    "question": "What is the category of the business with short review length and highest review stars within business ID from 7 to 14?",
+    "evidence": "category of the business refers to category_name; short review length refers to review_length = 'Short'; the highest star rating refers to MAX(stars); business ID from 7 to 14 refers to business_id BETWEEN 7 AND 14",
+    "sql": "SELECT DISTINCT T3.category_name FROM Reviews AS T1 INNER JOIN Business_Categories AS T2 ON T1.business_id = T2.business_id INNER JOIN Categories AS T3 ON T2.category_id = T3.category_id WHERE T2.business_id >= 7 AND T2.business_id < 15 AND T1.review_length = 'Short' AND T1.review_stars = ( SELECT MAX(review_stars) FROM Reviews )"
+  },
+  {
+    "question": "Count the active businesses that has an attribute of BYOB with high review count.",
+    "evidence": "active business ID refers to active = 'true'; category of Food refers to category_name = 'Food'; attribute of BYOB refers to attribute_name = 'BYOB'; high review count refers to review_count = 'High'",
+    "sql": "SELECT COUNT(DISTINCT T1.business_id) FROM Business AS T1 INNER JOIN Business_Attributes AS T2 ON T1.business_id = T2.business_id INNER JOIN Attributes AS T3 ON T2.attribute_id = T3.attribute_id WHERE T3.attribute_name = 'BYOB' AND T1.review_count = 'High' AND T1.active = 'true'"
+  },
+  {
+    "question": "List the categories of active businesses in Glendale, AZ.",
+    "evidence": "active business ID refers to active = 'true'; categories refers to category_name; Glendale is a city; AZ is a state",
+    "sql": "SELECT DISTINCT T3.category_name FROM Business_Categories AS T1 INNER JOIN Business AS T2 ON T1.business_id = T2.business_id INNER JOIN Categories AS T3 ON T1.category_id = T3.category_id WHERE T2.active = 'true' AND T2.state = 'AZ' AND T2.city = 'Glendale'"
+  },
+  {
+    "question": "Find the location of businesses that has business hours from 7 am to 7 pm every Wednesday.",
+    "evidence": "location of business refers to city; business hours from 7am to 7pm refers to opening_time = '7AM' AND closing_time = '7PM'; Wednesday refers to day_of_week = 'Wednesday'",
+    "sql": "SELECT DISTINCT T1.city FROM Business AS T1 INNER JOIN Business_Hours AS T2 ON T1.business_id = T2.business_id INNER JOIN Days AS T3 ON T2.day_id = T3.day_id WHERE T2.opening_time = '7AM' AND T2.closing_time = '7PM' AND T3.day_of_week = 'Wednesday'"
+  },
+  {
+    "question": "What is the attribute value of an active business with a low review count and 3 stars which is located at Goodyear, AZ?",
+    "evidence": "active business ID refers to active = 'true'; low review count refers to review_count = 'Low'; 3 stars refers to stars = 3; Goodyear is a city; AZ is a state",
+    "sql": "SELECT DISTINCT T2.attribute_value FROM Business AS T1 INNER JOIN Business_Attributes AS T2 ON T1.business_id = T2.business_id INNER JOIN Attributes AS T3 ON T2.attribute_id = T3.attribute_id WHERE T1.state = 'AZ' AND T1.city = 'Goodyear' AND T1.active = 'true' AND T1.stars = 3 AND T1.review_count = 'Low'"
+  },
+  {
+    "question": "What is the opening time of the active businesses in Glendale that have a medium review count.",
+    "evidence": "active business ID refers to active = 'true'; Glendale is a city; medium review count refers to review_count = 'Medium'",
+    "sql": "SELECT DISTINCT T2.opening_time FROM Business AS T1 INNER JOIN Business_Hours AS T2 ON T1.business_id = T2.business_id INNER JOIN Days AS T3 ON T2.day_id = T3.day_id WHERE T1.city = 'Glendale' AND T1.review_count = 'Medium' AND T1.active = 'true'"
+  },
+  {
+    "question": "Among the businesses with a category of Food, what is the percentage of the business with greater than 3 stars?",
+    "evidence": "category of food refers to category_name = 'Food'; calculation = DIVIDE(COUNT(stars > 3), SUM(stars))",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.stars > 3 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.stars) FROM Business AS T1 INNER JOIN Business_Categories AS T2 ON T1.business_id = T2.business_id INNER JOIN Categories AS T3 ON T2.category_id = T3.category_id WHERE T3.category_name = 'Food'"
+  },
+  {
+    "question": "List the closing time and day of week of active businesses in Goodyear with stars greater than the 80% of average age of star rating.",
+    "evidence": "active business ID refers to active = 'true'; Goodyear is a city; Calculation = AVG(stars) * 0.8; businesses with stars greater than 80% of average star rating refers to stars > AVG(stars) * 0.8",
+    "sql": "SELECT DISTINCT T2.closing_time, T3.day_of_week FROM Business AS T1 INNER JOIN Business_Hours AS T2 ON T1.business_id = T2.business_id INNER JOIN Days AS T3 ON T2.day_id = T3.day_id WHERE T1.active = 'true' AND T1.city = 'Goodyear' AND T1.stars > ( SELECT AVG(stars) * 0.8 FROM Business WHERE active = 'true' AND city = 'Goodyear' )"
+  },
+  {
+    "question": "How many users have \"uber\" number of fans?",
+    "evidence": "uber number of fans refers to user_fans = 'uber';",
+    "sql": "SELECT COUNT(user_id) FROM Users WHERE user_fans LIKE 'Uber'"
+  },
+  {
+    "question": "What kind of \"wi-fi\" does Yelp business No.\"10172\" have?",
+    "evidence": "kind of wi-fi refers to attribute_value where attribute_name = 'Wi-Fi'; business No. refers to business_id;",
+    "sql": "SELECT T2.attribute_value FROM Attributes AS T1 INNER JOIN Business_Attributes AS T2 ON T1.attribute_id = T2.attribute_id WHERE T2.business_id = 10172 AND T1.attribute_name LIKE 'wi-fi'"
+  },
+  {
+    "question": "In which year did the user who has given the most number of \"short\" tips join the Yelp?",
+    "evidence": "year the user join the Yelp refers to user_yelping_since_year; most number of short tips refers to MAX(COUNT(tip_length = 'Short'));",
+    "sql": "SELECT T2.user_yelping_since_year FROM Tips AS T1 INNER JOIN Users AS T2 ON T1.user_id = T2.user_id WHERE T1.tip_length LIKE 'short' GROUP BY T2.user_yelping_since_year ORDER BY COUNT(T1.tip_length) DESC LIMIT 1"
+  },
+  {
+    "question": "User No. 70271 only has given one tip to the Yelp business, which category was that business belonged to?",
+    "evidence": "user No. refers to user_id; short tip refers to tip_length = 'short'; category refers to category_name;",
+    "sql": "SELECT T4.category_name FROM Tips AS T1 INNER JOIN Business AS T2 ON T1.business_id = T2.business_id INNER JOIN Business_Categories AS T3 ON T2.business_id = T3.business_id INNER JOIN Categories AS T4 ON T3.category_id = T4.category_id WHERE T1.user_id = 70271"
+  },
+  {
+    "question": "What is the number of reviews from user No. \"21679\"?",
+    "evidence": "user No. refers to user_id;",
+    "sql": "SELECT COUNT(review_length) FROM Reviews WHERE user_id = 21679"
+  },
+  {
+    "question": "List the names of business in AZ with a rating of 5.",
+    "evidence": "AZ refers to state = 'AZ'; rating refers to stars;",
+    "sql": "SELECT business_id FROM Business WHERE state LIKE 'AZ' AND stars = 5"
+  },
+  {
+    "question": "How many active businesses of city are underrated?",
+    "evidence": "active businesses refers to active = 'true'; underrated refers to review_count = 'Low';",
+    "sql": "SELECT COUNT(business_id) FROM Business WHERE review_count LIKE 'Low' AND active LIKE 'TRUE'"
+  },
+  {
+    "question": "Please provide the attribute values \u200b\u200bof the bussinesses with fashion in Scottsdale.",
+    "evidence": "fashion refers to category_name = 'Fashion'; Scottsdale refers to city = 'Scottsdale';",
+    "sql": "SELECT T2.attribute_value FROM Business AS T1 INNER JOIN Business_Attributes AS T2 ON T1.business_id = T2.business_id INNER JOIN Business_Categories AS T3 ON T1.business_id = T3.business_id INNER JOIN Categories AS T4 ON T3.category_id = T4.category_id WHERE T4.category_name LIKE 'Fashion' AND T1.city LIKE 'Scottsdale'"
+  },
+  {
+    "question": "How many active businesses are there in Phoenix?",
+    "evidence": "active businesses refers to active = 'true'; Phoenix refers to city = 'Phoenix';",
+    "sql": "SELECT COUNT(business_id) FROM Business WHERE city LIKE 'Phoenix' AND active LIKE 'TRUE'"
+  },
+  {
+    "question": "How many businesses in the fashion industry are rated 5 stars?",
+    "evidence": "fashion industry refers to category_name = 'Fashion';",
+    "sql": "SELECT COUNT(T1.business_id) FROM Business AS T1 INNER JOIN Business_Categories ON T1.business_id = Business_Categories.business_id INNER JOIN Categories AS T3 ON Business_Categories.category_id = T3.category_id WHERE T1.stars = 5 AND T3.category_name LIKE 'Fashion'"
+  },
+  {
+    "question": "How many businesses are actively running in Gilbert City?",
+    "evidence": "actively running refers to active = 'true';",
+    "sql": "SELECT COUNT(business_id) FROM Business WHERE city LIKE 'Gilbert' AND active LIKE 'True'"
+  },
+  {
+    "question": "What are the categories that business number 15 belongs to?",
+    "evidence": "business number refers to business_id;",
+    "sql": "SELECT T2.category_name FROM Business_Categories AS T1 INNER JOIN Categories AS T2 ON T1.category_id = T2.category_id WHERE T1.business_id = 15"
+  },
+  {
+    "question": "How many businesses of Yelp are in Scottsdale?",
+    "evidence": "Scottsdale refers to city = 'Scottsdale';",
+    "sql": "SELECT COUNT(business_id) FROM Business WHERE city LIKE 'Scottsdale'"
+  },
+  {
+    "question": "Among the Yelp_Businesses in Arizona, how many of them are still running?",
+    "evidence": "Arizona refers to state = 'AZ'; still running refers to active = 'true';",
+    "sql": "SELECT COUNT(business_id) FROM Business WHERE state LIKE 'AZ' AND active LIKE 'True'"
+  },
+  {
+    "question": "Which city has more Yelp_Business that's more appealing to users, Scottsdale or Anthem?",
+    "evidence": "more appealing to users refers to MAX(review_count);",
+    "sql": "SELECT city FROM Business ORDER BY review_count DESC LIMIT 1"
+  },
+  {
+    "question": "How many Yelp_Businesses in Arizona have a Elitestar rating of over 4?",
+    "evidence": "Arizona refers to state = 'AZ'; Elitestar rating of over 4 refers to stars > 4;",
+    "sql": "SELECT COUNT(business_id) FROM Business WHERE state LIKE 'AZ' AND stars > 4"
+  },
+  {
+    "question": "How many Yelp_Businesses are there in Arizona in total?",
+    "evidence": "Arizona refers to state = 'AZ';",
+    "sql": "SELECT COUNT(business_id) FROM Business WHERE state LIKE 'AZ'"
+  },
+  {
+    "question": "How many reviews have the user whose ID is 3 posted?",
+    "evidence": "",
+    "sql": "SELECT COUNT(review_length) FROM Reviews WHERE user_id = 3"
+  },
+  {
+    "question": "Among the long reviews made by user ID 3, how many of them have received a medium number of useful votes?",
+    "evidence": "long reviews refers to review_length = 'Long'; medium number of useful votes refers to review_votes_useful = 'medium';",
+    "sql": "SELECT COUNT(review_length) FROM Reviews WHERE user_id = 3 AND review_length LIKE 'Long' AND review_votes_useful LIKE 'Medium'"
+  },
+  {
+    "question": "Please list the IDs of the users who have a high number of followers.",
+    "evidence": "high number of followers refers to user_fans = 'High'",
+    "sql": "SELECT user_id FROM Users WHERE user_fans LIKE 'High' GROUP BY user_id"
+  },
+  {
+    "question": "Please list all the categories of the Yelp_Business in Arizona.",
+    "evidence": "categories refers to category_name; in Arizona refers to state = 'AZ'",
+    "sql": "SELECT T1.category_name FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business AS T3 ON T2.business_id = T3.business_id WHERE T3.state LIKE 'AZ' GROUP BY T1.category_name"
+  },
+  {
+    "question": "What is the average Elitestar rating for a Yelp_Business that closes at 12PM on Sundays?",
+    "evidence": "average Elitestar rating refers to DIVIDE(SUM(stars), COUNT(business_id)); closes at 12PM refers to closing_time = '12PM'; on Sundays refers to day_of_week = 'Sunday'",
+    "sql": "SELECT CAST(SUM(T3.stars) AS REAL) / COUNT(T1.business_id) AS \"average stars\" FROM Business_Hours AS T1 INNER JOIN Days AS T2 ON T1.day_id = T2.day_id INNER JOIN Business AS T3 ON T1.business_id = T3.business_id WHERE T2.day_of_week LIKE 'Sunday' AND T1.closing_time LIKE '12PM'"
+  },
+  {
+    "question": "How many of the busineses are in Casa Grande?",
+    "evidence": "in Casa Grande refers to city = 'Casa Grande'",
+    "sql": "SELECT COUNT(city) FROM Business WHERE city LIKE 'Casa Grande'"
+  },
+  {
+    "question": "How many active businesses are located at Phoenix, Arizona?",
+    "evidence": "active business refers to active = 'true'; 'Phoenix' is the city",
+    "sql": "SELECT COUNT(business_id) FROM Business WHERE city LIKE 'Phoenix' AND active LIKE 'True'"
+  },
+  {
+    "question": "How many businesses in Phoenix, Arizona is attributed to waiter service?",
+    "evidence": "'Phoenix' is the city; waiter service refers to attribute_name = 'waiter_services'",
+    "sql": "SELECT COUNT(T1.business_id) FROM Business AS T1 INNER JOIN Business_attributes AS T2 ON T1.business_id = T2.business_id INNER JOIN Attributes AS T3 ON T2.attribute_id = T3.attribute_id WHERE T1.city LIKE 'Phoenix' AND T3.attribute_name LIKE 'waiter_service' AND T2.attribute_id = 2"
+  },
+  {
+    "question": "What is the ratio of having the best to worse elite user in 2013?",
+    "evidence": "best elite refers to user_average_stars = 5; worse eliter refers to user_average_stars = 1: in 2013 refers to year_id = 2013; ratio = Divide(Count(user_id(user_average_stars = 5)),\u00a0 Count(user_id(user_average_stars = 1)))",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.user_average_stars = 1 THEN 1 ELSE 0 END) AS REAL) / COUNT(T2.user_id) , SUM(CASE WHEN T1.user_average_stars = 5 THEN 1 ELSE 0 END) * 1.0 / COUNT(T2.user_id) FROM Users AS T1 INNER JOIN Elite AS T2 ON T1.user_id = T2.user_id WHERE T2.year_id = 2013"
+  },
+  {
+    "question": "How many business have been reviewed by user ID 3 and how long have this user been with Yelp?",
+    "evidence": "year with yelp = Subtract ('%Y'(CURRENT TIME), user_yelping_since_year)",
+    "sql": "SELECT COUNT(T1.business_id) , strftime('%Y', 'now') - T2.user_yelping_since_year FROM Reviews AS T1 INNER JOIN Users AS T2 ON T1.user_id = T2.user_id WHERE T1.user_id = 3"
+  },
+  {
+    "question": "What is the yearly average review done by user ID 3?",
+    "evidence": "yearly average review = Divide( Count(business_id), Subtract('%Y'(CURRENT_TIME), user_yelping_since_year))",
+    "sql": "SELECT COUNT(review_stars) / (strftime('%Y', 'now') - T1.user_yelping_since_year) FROM Users AS T1 INNER JOIN Reviews AS T2 ON T1.user_id = T2.user_id WHERE T1.user_id = 3"
+  },
+  {
+    "question": "How many of the businesses are active?",
+    "evidence": "active refers to active = 'true'",
+    "sql": "SELECT COUNT(business_id) FROM Business WHERE active LIKE 'True'"
+  },
+  {
+    "question": "List down the business ID with a low review count in Phoenix.",
+    "evidence": "\"Phoenix\" is the city; low review count refers to review_count = 'Low'",
+    "sql": "SELECT business_id FROM Business WHERE city LIKE 'Phoenix' AND review_count LIKE 'Low'"
+  },
+  {
+    "question": "List at least 10 users ID that has 4 as an average ratings of all reviews sent.",
+    "evidence": "4 as an average rating refers to user_average_stars = 4",
+    "sql": "SELECT COUNT(user_id) FROM Users WHERE user_average_stars = 4 LIMIT 10"
+  },
+  {
+    "question": "Is the payment in mastercard possible for the Yelp business No.\"12476\"?",
+    "evidence": "Yelp business No.\"12476\" refers to business_id = '12476'; payment in mastercard refers to attribute_value = 'payment_types_mastercard'",
+    "sql": "SELECT T1.attribute_value FROM Business_Attributes AS T1 INNER JOIN Attributes AS T2 ON T1.attribute_id = T2.attribute_id WHERE T1.business_id = 12476 AND T2.attribute_name = 'payment_types_mastercard'"
+  },
+  {
+    "question": "How many times is the number of \"Women's Clothing\" Yelp businesses to \"Men's Clothing\"?",
+    "evidence": "\"Women's Clothing\" Yelp businesses refers to\u00a0 category_name = 'Women''s Clothing'; \"Men's Clothing\" refers to category_name = 'Men''s Clothing'; times refers to DIVIDE(COUNT(category_name = 'Women''s Clothing'), COUNT(category_name = 'Men''s Clothing'))",
+    "sql": "SELECT CAST(SUM(CASE WHEN T2.category_name = 'Women''s Clothing' THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN T2.category_name = 'Men''s Clothing' THEN 1 ELSE 0 END) AS TIMES FROM Business_Categories AS T1 INNER JOIN Categories AS T2 ON T1.category_id = T2.category_id"
+  },
+  {
+    "question": "Among all attribute names, list down the ID and attribute name which start with \"music\".",
+    "evidence": "attribute name which start with \"music\" refers to attribute_name LIKE 'music%'",
+    "sql": "SELECT attribute_id, attribute_name FROM Attributes WHERE attribute_name LIKE 'music%'"
+  },
+  {
+    "question": "Mention the user average star, elite year and the compliment type of user ID 6027 whereby number of compliments reach uber.",
+    "evidence": "number of compliments reach uber refers to number_of_compliments = 'Uber'; elite year refers to year_id; user average star refers to user_average_stars",
+    "sql": "SELECT T2.user_average_stars, T1.year_id, T4.compliment_type, T3.number_of_compliments FROM Elite AS T1 INNER JOIN Users AS T2 ON T1.user_id = T2.user_id INNER JOIN Users_Compliments AS T3 ON T2.user_id = T3.user_id INNER JOIN Compliments AS T4 ON T3.compliment_id = T4.compliment_id INNER JOIN Years AS T5 ON T1.year_id = T5.year_id WHERE T3.number_of_compliments = 'Uber' AND T3.user_id = 6027"
+  },
+  {
+    "question": "Describe category name which had above 10% in comparing with all business and categories.",
+    "evidence": "above 10% refers to DIVIDE(COUNT(Business_Categories.business_id = category_id), COUNT(category_id)) * 100% > 10%",
+    "sql": "SELECT T1.category_name FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id GROUP BY T2.category_id HAVING COUNT(T2.business_id) > ( SELECT COUNT(T3.business_id) FROM Business_Categories AS T3 ) * 0.1"
+  },
+  {
+    "question": "Among highest quality user of under ID 100, mention compliment type which got highest compliment number and user's followers.",
+    "evidence": "highest quality user refers to number_of_compliments = 'Uber'; user of under ID 100 refers to user_id < 100 ;",
+    "sql": "SELECT T1.compliment_type, T3.user_fans FROM Compliments AS T1 INNER JOIN Users_Compliments AS T2 ON T1.compliment_id = T2.compliment_id INNER JOIN Users AS T3 ON T2.user_id = T3.user_id WHERE T2.number_of_compliments = 'Uber' AND T2.user_id < 100"
+  },
+  {
+    "question": "List all the businesses that closed at 8PM.",
+    "evidence": "closed at 8PM refers to closing_time = '8PM';",
+    "sql": "SELECT DISTINCT business_id FROM Business_Hours WHERE closing_time = '8PM'"
+  },
+  {
+    "question": "Calculate difference between business that have the highest number of reviews and business that have the lowest number of reviews.",
+    "evidence": "highest number of reviews refers to SUBTRACT(MAX(COUNT(business_id), MIN(COUNT(business_id))))",
+    "sql": "SELECT ( SELECT COUNT(business_id) FROM Reviews GROUP BY business_id ORDER BY COUNT(business_id) DESC LIMIT 1 ) - ( SELECT COUNT(business_id) FROM Reviews GROUP BY business_id ORDER BY COUNT(business_id) ASC LIMIT 1 ) AS DIFF"
+  },
+  {
+    "question": "How many business have low check-in on Sunday at 10AM?",
+    "evidence": "on Sunday refers to day_of_week = 'Sunday'; low check-in at 10AM refers to label_time_10 = 'Low'",
+    "sql": "SELECT COUNT(T2.business_id) FROM Days AS T1 INNER JOIN Checkins AS T2 ON T1.day_id = T2.day_id WHERE T1.day_of_week = 'Sunday' AND T2.label_time_10 = 'Low'"
+  },
+  {
+    "question": "Among the businesses without attribute, how many businesses located in Gilbert?",
+    "evidence": "without attribute refers to attribute_value = 'None'; in Gilbert refers to city = 'Gilbert'",
+    "sql": "SELECT COUNT(T2.business_id) FROM Business_Attributes AS T1 INNER JOIN Business AS T2 ON T1.business_id = T2.business_id WHERE T2.city = 'Gilbert' AND T1.attribute_value IN ('None', 'no', 'false')"
+  },
+  {
+    "question": "How many users have uber review votes for funny from the fans?",
+    "evidence": "users refer to user_id; review_votes_funny = 'uber';",
+    "sql": "SELECT COUNT(DISTINCT user_id) FROM Reviews WHERE review_votes_funny = 'Uber'"
+  },
+  {
+    "question": "What are the most common compliments types received by user with uber number of fans?",
+    "evidence": "the most common compliments types refer to MAX(COUNT(compliment_id)); user_fans = 'uber';",
+    "sql": "SELECT DISTINCT T3.compliment_type FROM Users AS T1 INNER JOIN Users_Compliments AS T2 ON T1.user_id = T2.user_id INNER JOIN Compliments AS T3 ON T2.compliment_id = T3.compliment_id WHERE T1.user_fans = 'Uber'"
+  },
+  {
+    "question": "Which user has done the most review on a business attributed to delivery?",
+    "evidence": "the most reviews refer to MAX(business_id) where attribute_name = 'Delivery';",
+    "sql": "SELECT T3.user_id FROM Attributes AS T1 INNER JOIN Business_Attributes AS T2 ON T1.attribute_id = T2.attribute_id INNER JOIN Reviews AS T3 ON T2.business_id = T3.business_id WHERE T1.attribute_name = 'Delivery' GROUP BY T3.user_id ORDER BY COUNT(T2.business_id) DESC LIMIT 1"
+  },
+  {
+    "question": "Indicate the business id and days which are opened from 8AM to 6PM.",
+    "evidence": "opened from 8AM to 6PM refers to Business_Hours where opening_time = '8AM' and closing_time = '6PM'; days refer to day_id;",
+    "sql": "SELECT DISTINCT day_id FROM Business_Hours WHERE opening_time = '8AM' AND closing_time = '6PM'"
+  },
+  {
+    "question": "How many businesses id are rated more than 4?",
+    "evidence": "rated more than 4 refers to stars > 4;",
+    "sql": "SELECT COUNT(business_id) FROM Business WHERE stars > 4"
+  },
+  {
+    "question": "Please indicate the business id have the closing time with the category of Arts & Entertainment on Sunday.",
+    "evidence": "Sunday refers to day_of_week = 'Sunday' where day_id = 1; category of Arts & Entertainment refers to category_name = 'Arts & Entertainment';",
+    "sql": "SELECT T1.business_id, T3.closing_time FROM Business_Categories AS T1 INNER JOIN Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business_Hours AS T3 ON T1.business_id = T3.business_id INNER JOIN Days AS T4 ON T3.day_id = T4.day_id WHERE T2.category_name = 'Arts & Entertainment' AND T4.day_of_week = 'Sunday'"
+  },
+  {
+    "question": "How many category id have low review count and rating more than 2?",
+    "evidence": "rating more than 2 refers to stars > 2;",
+    "sql": "SELECT COUNT(DISTINCT T1.category_id) FROM Categories AS T1 INNER JOIN Business_Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business AS T3 ON T2.business_id = T3.business_id WHERE T3.review_count = 'Low' AND T3.stars > 2"
+  },
+  {
+    "question": "Write down the number of running business with each review count in Cave Creek city.",
+    "evidence": "number of running business refers to COUNT(business_id) where active = 'true'; each review count includes review_count = 'High', review_count = 'Medium', review_count = 'Low';",
+    "sql": "SELECT SUM(CASE WHEN review_count = 'High' THEN 1 ELSE 0 END) AS high , SUM(CASE WHEN review_count = 'Medium' THEN 1 ELSE 0 END) AS Medium , SUM(CASE WHEN review_count = 'Low' THEN 1 ELSE 0 END) AS low FROM Business WHERE city = 'Cave Creek' AND active = 'true'"
+  },
+  {
+    "question": "What is the active and inactive ratio of the business with the review count of low.",
+    "evidence": "DIVIDE(COUNT(business_id where review_count = 'Low' and active = 'true'), COUNT(business_id where review_count = 'Low' and active = 'false'));",
+    "sql": "SELECT CAST(SUM(CASE WHEN active = 'true' THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN active = 'false' THEN 1 ELSE 0 END) AS radio FROM Business WHERE review_count = 'Low'"
+  },
+  {
+    "question": "List by ID the businesses with the reviews with the lowest veracity of Paradise Valley.",
+    "evidence": "ID of businesses refers to business_id; reviews with the lowest veracity refers to review_count = 'Low' AND stars > 3; Paradise Valley is a city",
+    "sql": "SELECT business_id FROM Business WHERE stars > 3 AND city = 'Paradise Valley' AND review_count = 'Low'"
+  },
+  {
+    "question": "How many reviews of businesses that are still open received an uber rating on the funny vote?",
+    "evidence": "businesses that still open refers to active = 'true'; business received an uber rating on the funny vote refers to review_votes_funny = 'Uber'",
+    "sql": "SELECT COUNT(T1.business_id) FROM Business AS T1 INNER JOIN Reviews AS T2 ON T1.business_id = T2.business_id WHERE T2.review_votes_funny = 'Uber' AND T1.active = 'true'"
+  },
+  {
+    "question": "What is the quantity of the closed or not running Yelp Businesses in 'AZ'?",
+    "evidence": "closed or not running refers to active = 'False'; AZ refers to state = 'AZ';",
+    "sql": "SELECT COUNT(business_id) FROM Business WHERE state LIKE 'AZ' AND active LIKE 'False'"
+  },
+  {
+    "question": "How many Yelp businesses are opened 24 hours?",
+    "evidence": "open 24 hours refers to attribute_name = 'Open 24 Hours' AND attribute_value = 'true';",
+    "sql": "SELECT COUNT(T2.business_id) FROM Attributes AS T1 INNER JOIN Business_Attributes AS T2 ON T1.attribute_id = T2.attribute_id WHERE T1.attribute_name LIKE 'Open 24 Hours' AND T2.attribute_value LIKE 'TRUE'"
+  },
+  {
+    "question": "Give the number of users who joined Yelp since \"2004\".",
+    "evidence": "joined yelp since 2004 refers to user_yelping_since_year = 2004;",
+    "sql": "SELECT COUNT(user_id) FROM Users WHERE user_yelping_since_year = 2004"
+  },
+  {
+    "question": "How many users who have joined Yelp since \"2005\" but have no fans?",
+    "evidence": "joined Yelp since 2005 refers to user_yelping_since_year = 2005; no fans refers to user_fans = 'None';",
+    "sql": "SELECT COUNT(user_id) FROM Users WHERE user_yelping_since_year = 2005 AND user_fans LIKE 'None'"
+  },
+  {
+    "question": "How many \"5\" star reviews does the Yelp business No. \"10682\" get?",
+    "evidence": "5 star reviews refers to review_stars = 5; business No. refers to business_id;",
+    "sql": "SELECT COUNT(review_length) FROM Reviews WHERE business_id = 10682 AND review_stars = 5"
+  },
+  {
+    "question": "Who has got the most number of \"funny\" type of compliments? Give the user ID.",
+    "evidence": "type of compliments refers to compliment_type; most number of funny type of compliments refers to MAX(COUNT(number of compliments = 'high' WHERE compliment_type = 'funny'));",
+    "sql": "SELECT user_id FROM Users_Compliments WHERE compliment_id IN ( SELECT compliment_id FROM Compliments WHERE compliment_type LIKE 'funny' )"
+  },
+  {
+    "question": "How many businesses are there in Phoenix city? Find the percentage of businesses in Phoenix city in the total city.",
+    "evidence": "percentage = MULTIPLY(DIVIDE(SUM(city = 'Phoenix' END), COUNT(category_id)), 1.0);",
+    "sql": "SELECT SUM(CASE WHEN T3.city LIKE 'Phoenix' THEN 1 ELSE 0 END) AS \"num\" , CAST(SUM(CASE WHEN T3.city LIKE 'Phoenix' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T3.city) FROM Business_Categories AS T1 INNER JOIN Categories AS T2 ON T1.category_id = T2.category_id INNER JOIN Business AS T3 ON T1.business_id = T3.business_id"
+  },
+  {
+    "question": "What percentage of businesses are in the Real Estate sector and have the rating of 5 out of all businesses in Chandler?",
+    "evidence": "Real Estate sector refers to category_name = 'Real Estate'; rating of 5 refers to stars = 5; Chandler refers to city = 'Chandler'; percentage = MULTIPLY(DIVIDE(SUM(category_name = 'Real Estate' and stars = 5), COUNT(business_id)), 100);",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.stars = 5 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.business_id) AS \"percentage\" FROM Business AS T1 INNER JOIN Business_Categories ON T1.business_id = Business_Categories.business_id INNER JOIN Categories AS T3 ON Business_Categories.category_id = T3.category_id WHERE T1.city LIKE 'Chandler' AND T3.category_name LIKE 'Real Estate'"
+  },
+  {
+    "question": "What is the number of useful votes that the user 52592 received when reviewed for business number 2?",
+    "evidence": "number of useful votes refers to review_votes_useful; business number refers to business_id;",
+    "sql": "SELECT review_votes_useful FROM Reviews WHERE user_id = 52592 AND business_id = 2"
+  },
+  {
+    "question": "How long was the review for business number 2 that user number 612 wrote?",
+    "evidence": "how long was the review refers to review_length; business number refers to business_id; user number refers to user_id;",
+    "sql": "SELECT review_length FROM Reviews WHERE user_id = 612 AND review_stars = 5 AND business_id = 2"
+  },
+  {
+    "question": "How many users have joined Yelp since the year 2012?",
+    "evidence": "since year 2012 refers to user_yelping_since_year = '2012'",
+    "sql": "SELECT COUNT(user_id) FROM Users WHERE user_yelping_since_year = 2012"
+  },
+  {
+    "question": "Please list the business IDs of all the Yelp_Businesses that are good for kids.",
+    "evidence": "good for kids refers to attribute_name = 'Good for Kids' and attribute_value = 'true'\n",
+    "sql": "SELECT T2.business_id FROM Attributes AS T1 INNER JOIN Business_Attributes AS T2 ON T1.attribute_id = T2.attribute_id WHERE T1.attribute_name LIKE 'Good for Kids' AND T2.attribute_value LIKE 'TRUE'"
+  },
+  {
+    "question": "What is the category of businesses with highest star rating?",
+    "evidence": "category refers to category_name; highest star rating refers to max(stars)",
+    "sql": "SELECT T3.category_name FROM Business AS T1 INNER JOIN Business_Categories AS T2 ON T1.business_id = T2.business_id INNER JOIN Categories AS T3 ON T2.category_id = T3.category_id ORDER BY T1.stars DESC LIMIT 1"
+  },
+  {
+    "question": "What is the closing and opening time of businesses located at Tempe with highest star rating?",
+    "evidence": "located at Tempe refers to city = 'Tempe'; highest star rating refers to max(stars)",
+    "sql": "SELECT T2.closing_time, T2.opening_time FROM Business AS T1 INNER JOIN Business_Hours AS T2 ON T1.business_id = T2.business_id WHERE T1.city LIKE 'Tempe' ORDER BY T1.stars DESC LIMIT 1"
+  },
+  {
+    "question": "How many businesses ID sell beer and wine?",
+    "evidence": "attribute_value = 'beer_and_wine'",
+    "sql": "SELECT COUNT(business_id) FROM Business_Attributes WHERE attribute_id = 1 AND attribute_value = 'beer_and_wine'"
+  },
+  {
+    "question": "Find out which business is opened for 24/7 and list out what is the business attribute.",
+    "evidence": "opened for 24/7 refers to Business_Hours WHERE opening_time = closing_time and business_id COUNT(day_id) = 7; business attribute refers to attribute_name",
+    "sql": "SELECT T5.attribute_name FROM Business_Hours AS T1 INNER JOIN Days AS T2 ON T1.day_id = T2.day_id INNER JOIN Business AS T3 ON T1.business_id = T3.business_id INNER JOIN Business_Attributes AS T4 ON T3.business_id = T4.business_id INNER JOIN Attributes AS T5 ON T4.attribute_id = T5.attribute_id WHERE T2.day_id LIKE '1' AND '2' AND '3' AND '4' AND '5' AND '6' AND '7' AND T1.opening_time = T1.closing_time GROUP BY T5.attribute_name"
+  },
+  {
+    "question": "In businesses with a category of automotive, how many of them has an star rating below 3?",
+    "evidence": "\"Automotive\" is the category of business; star rating below 3 refers to stars < 3",
+    "sql": "SELECT COUNT(T1.business_id) FROM Business AS T1 INNER JOIN Business_Categories ON T1.business_id = Business_Categories.business_id INNER JOIN Categories AS T3 ON Business_Categories.category_id = T3.category_id WHERE T3.category_name LIKE 'Automotive' AND T1.stars < 3"
+  },
+  {
+    "question": "Among the stopped businesses in San Tan Valley city, list down the user ID and review length of who had great experience.",
+    "evidence": "stop businesses refers to active = 'false'; great experience refers to review_stars = 5\n\n",
+    "sql": "SELECT T2.user_id, T2.review_length FROM Business AS T1 INNER JOIN Reviews AS T2 ON T1.business_id = T2.business_id WHERE T1.city = 'San Tan Valley' AND T1.active = 'false' AND T2.review_stars = 5"
+  },
+  {
+    "question": "How many businesses in Tempe are rated as 'Wonderful experience?",
+    "evidence": "in Tempe refers to city = 'Tempe'; rated as 'Wonderful experience refers to stars > 3",
+    "sql": "SELECT COUNT(business_id) FROM Business WHERE city = 'Phoenix' AND stars > 3"
+  },
+  {
+    "question": "What time does the business with ID no.12 open on Monday?",
+    "evidence": "open time refers to opening_time; on Monday refers to day_of_week = 'Monday'; business with ID no. refers to business_id \n\n",
+    "sql": "SELECT T1.opening_time FROM Business_Hours AS T1 INNER JOIN Days AS T2 ON T1.day_id = T2.day_id WHERE T1.business_id = 12 AND T2.day_of_week = 'Monday'"
+  },
+  {
+    "question": "Mention the number of businesses that have no any attribute.",
+    "evidence": "have no attribute refers to attribute_value in( 'none', 'no', 'false')",
+    "sql": "SELECT COUNT(business_id) FROM Business_Attributes WHERE attribute_value IN ('none', 'no', 'false')"
+  },
+  {
+    "question": "Calculate the percentage of medium tip length in the list. List out the time when users of medium tip length join Yelp.",
+    "evidence": "medium tip length refers to tip_length = 'Medium'; percentage = divide(count(tips where tip_length = 'Medium'), count(tips))*100%; the time when users join Yelp refers to user_yelping_since_year",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.tip_length = 'Medium' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.tip_length), T2.user_yelping_since_year FROM Tips AS T1 INNER JOIN Users AS T2 ON T1.user_id = T2.user_id"
+  },
+  {
+    "question": "How many business ids have opening hours from 8AM to 6PM?",
+    "evidence": "opening hours from 8AM to 6PM refer to Business_Hours where opening_time = '8AM' and closing_time = '6PM';",
+    "sql": "SELECT DISTINCT business_id FROM Business_Hours WHERE opening_time = '8AM' AND closing_time = '6PM'"
+  },
+  {
+    "question": "List any five of user ID who became elite user in 2006.",
+    "evidence": "year_id = '2006';",
+    "sql": "SELECT user_id FROM Elite WHERE year_id = 2006 LIMIT 5"
+  },
+  {
+    "question": "Provide the list of user ID along with review star of which has the review length of medium with business ID of 35.",
+    "evidence": ";",
+    "sql": "SELECT user_id, review_stars FROM Reviews WHERE business_id = 15 AND review_length = 'Medium'"
+  },
+  {
+    "question": "List the user ID, business ID with review length of the business which received the most likes in tips.",
+    "evidence": "business which received the most likes refers to business_id where MAX(likes);",
+    "sql": "SELECT T1.user_id, T1.business_id, T2.review_length FROM Tips AS T1 INNER JOIN Reviews AS T2 ON T1.business_id = T2.business_id ORDER BY T1.likes DESC LIMIT 1"
+  },
+  {
+    "question": "How many businesses in the city of Scottsdale open on Sunday at 12PM?",
+    "evidence": "businesses that opened on Sunday refers to day_of_week = 'Sunday'; businesses that opened at 12PM refers to opening_time = '12PM'",
+    "sql": "SELECT COUNT(DISTINCT T2.business_id) FROM Business AS T1 INNER JOIN Business_hours AS T2 ON T1.business_id = T2.business_id INNER JOIN Days AS T3 ON T2.day_id = T3.day_id WHERE T1.city = 'Scottsdale' AND T3.day_of_week = 'Sunday' AND T2.opening_time = '12PM'"
+  },
+  {
+    "question": "How many of the businesses are in Surprise?",
+    "evidence": "Surprise is a city",
+    "sql": "SELECT COUNT(business_id) FROM Business WHERE city = 'Surprise'"
+  },
+  {
+    "question": "What is the review length of user 11021 to business with business ID 3?",
+    "evidence": "review length refers to review_length; user 11021 refers to user_id = 11021; business ID 3 refers to business_id = 3",
+    "sql": "SELECT review_length FROM Reviews WHERE user_id = 11021 AND business_id = 3"
+  },
+  {
+    "question": "How many reviews made by user whose ID is 3 are long?",
+    "evidence": "long refers to review_length = 'Long';",
+    "sql": "SELECT COUNT(review_length) FROM Reviews WHERE user_id = 3 AND review_length LIKE 'Long'"
+  },
+  {
+    "question": "Among the Yelp_Businesses in Arizona, how many of them do not provide alcohol?",
+    "evidence": "Arizona refers to state = 'AZ'; do not provide alcohol refers to attribute_name = 'Alcohol' and attribute_value = 'none'",
+    "sql": "SELECT COUNT(T2.business_id) FROM Attributes AS T1 INNER JOIN Business_Attributes AS T2 ON T1.attribute_id = T2.attribute_id INNER JOIN Business AS T3 ON T2.business_id = T3.business_id WHERE T1.attribute_name LIKE 'Alcohol' AND T2.attribute_value LIKE 'none' AND T3.state LIKE 'AZ'"
+  },
+  {
+    "question": "Which Yelp_Business in Arizona gets the most number of reviews?",
+    "evidence": "Arizona refers to state = 'AZ'; gets the most number of reviews refers to max(count(Reviews.business_id))",
+    "sql": "SELECT T1.user_id FROM Reviews AS T1 INNER JOIN Business AS T2 ON T1.business_id = T2.business_id WHERE T2.state LIKE 'AZ' GROUP BY T1.user_id ORDER BY COUNT(T1.user_id) DESC LIMIT 1"
+  },
+  {
+    "question": "How many stars on average does a Yelp_Business in Anthem get from a user review?",
+    "evidence": "in Anthem refers to city = 'Anthem'; stars on average = avg(review_stars)",
+    "sql": "SELECT AVG(T2.review_stars) FROM Business AS T1 INNER JOIN Reviews AS T2 ON T1.business_id = T2.business_id WHERE T1.city LIKE 'Anthem'"
+  },
+  {
+    "question": "What is the total number of active businesses in AZ with a low review count?",
+    "evidence": "active businesses refers to active = 'true'; in AZ refers to state = 'AZ'\n",
+    "sql": "SELECT COUNT(business_id) FROM Business WHERE state LIKE 'AZ' AND active LIKE 'True' AND review_count LIKE 'low'"
+  },
+  {
+    "question": "Write down the ID, active status and city of the business which are in CA state.",
+    "evidence": "the ID refers to business_id; active status refers to active; active = 'true' means the business is still running; active = 'false' means the business is closed or not running now",
+    "sql": "SELECT business_id, active, city FROM Business WHERE state = 'CA' AND active = 'true'"
+  },
+  {
+    "question": "How many businesses in Glendale are reviewed by user with the ID of 20241?",
+    "evidence": "in Glendale refers to city = 'Glendale'",
+    "sql": "SELECT COUNT(T1.business_id) FROM Business AS T1 INNER JOIN Reviews AS T2 ON T1.business_id = T2.business_id WHERE T1.city = 'Glendale' AND T2.user_id = 20241"
+  },
+  {
+    "question": "What is the average year for a user to be upgraded to elite user?",
+    "evidence": "AVG(user_yelping_since_year) where user_id from Elite;",
+    "sql": "SELECT CAST(SUM(T2.year_id - T1.user_yelping_since_year) AS REAL) / COUNT(T1.user_id) FROM Users AS T1 INNER JOIN Elite AS T2 ON T1.user_id = T2.user_id"
+  },
+  {
+    "question": "In how many businesses have customers had a bad or terrible experience?",
+    "evidence": "stars = 2 means bad experience; stars = 1 means terrible experience; customers had a bad or terrible experience refers to stars = 2 OR stars = 1",
+    "sql": "SELECT COUNT(business_id) FROM Business WHERE stars IN (1, 2)"
+  }
+]

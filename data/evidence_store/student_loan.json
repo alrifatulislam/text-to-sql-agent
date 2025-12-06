@@ -1,0 +1,812 @@
+[
+  {
+    "question": "Among the students that have been absent from school for more than 5 months, how many of them are male?",
+    "evidence": "absent from school for more than 5 months refers to `month`\u00a0 > = 5;",
+    "sql": "SELECT COUNT(T1.name) FROM longest_absense_from_school AS T1 INNER JOIN male AS T2 ON T1.`name` = T2.`name` WHERE T1.`month` >= 5"
+  },
+  {
+    "question": "Among the students from the navy department, how many of them have payment due?",
+    "evidence": "from the navy department refers to organ = 'navy'; have payment due refers to bool = 'pos';",
+    "sql": "SELECT COUNT(T1.name) FROM enlist AS T1 INNER JOIN no_payment_due AS T2 ON T1.`name` = T2.`name` WHERE T1.organ = 'navy' AND T2.bool = 'pos'"
+  },
+  {
+    "question": "How many female students are disabled?",
+    "evidence": "females students are disabled refers to name that appeared in both disabled and male tables",
+    "sql": "SELECT COUNT(name) FROM disabled WHERE name NOT IN ( SELECT name FROM male )"
+  },
+  {
+    "question": "How many disabled students have never been absent from school?",
+    "evidence": "never been absent from school refers to month = 0",
+    "sql": "SELECT COUNT(T1.name) FROM longest_absense_from_school AS T1 INNER JOIN disabled AS T2 ON T1.`name` = T2.`name` WHERE T1.`month` = 0"
+  },
+  {
+    "question": "Please list the departments the students are absent from school for 9 months are in.",
+    "evidence": "absent from school for 9 months refers to month = 9",
+    "sql": "SELECT T2.organ FROM longest_absense_from_school AS T1 INNER JOIN enlist AS T2 ON T1.`name` = T2.`name` WHERE T1.`month` = 9"
+  },
+  {
+    "question": "Which department has the most disabled students?",
+    "evidence": "department refers to organ; most disabled students refers to MAX(disabled.name)",
+    "sql": "SELECT T2.organ, COUNT(T1.name) FROM disabled AS T1 INNER JOIN enlist AS T2 ON T1.`name` = T2.`name` GROUP BY T2.organ ORDER BY COUNT(T1.name) DESC LIMIT 1"
+  },
+  {
+    "question": "Please list all the female students that have filed for bankruptcy.",
+    "evidence": "females students have filed for bankruptcy refers to name that appeared in both filed_for_bankrupcy and male tables",
+    "sql": "SELECT name FROM filed_for_bankrupcy WHERE name NOT IN ( SELECT name FROM male )"
+  },
+  {
+    "question": "What is the percentage of male students in the navy department?",
+    "evidence": "in the navy department refers to organ = 'navy'; percentage refers to DIVIDE(COUNT(name where organ = 'navy'), COUNT(name))",
+    "sql": "SELECT CAST(COUNT(T2.name) AS REAL) * 100 / COUNT(T1.name) FROM enlist AS T1 LEFT JOIN male AS T2 ON T1.`name` = T2.`name` WHERE T1.organ = 'navy'"
+  },
+  {
+    "question": "Does student348 have a due payment?",
+    "evidence": "payment due refers to bool = 'pos' means the student has payment due , bool = 'neg' means the student does not have payment due;",
+    "sql": "SELECT bool FROM no_payment_due WHERE name = 'student348'"
+  },
+  {
+    "question": "Is student281 disabled and which school is the student enrolled in?",
+    "evidence": "",
+    "sql": "SELECT T2.name, T1.school FROM enrolled AS T1 INNER JOIN disabled AS T2 ON T1.`name` = T2.`name` WHERE T1.name = 'student281'"
+  },
+  {
+    "question": "Name 5 students with due payments that are enlisted alongside which organization they were enlisted.",
+    "evidence": "with due payments refers to bool = 'pos'; organization refers to organ",
+    "sql": "SELECT T2.organ, T1.name FROM no_payment_due AS T1 INNER JOIN enlist AS T2 ON T1.`name` = T2.`name` WHERE T1.bool = 'pos' LIMIT 5"
+  },
+  {
+    "question": "Name all disabled students that are enrolled in SMC.",
+    "evidence": "enrolled in SMC refers to school = 'smc';",
+    "sql": "SELECT T2.name FROM enrolled AS T1 INNER JOIN disabled AS T2 ON T1.`name` = T2.`name` WHERE T1.school = 'smc'"
+  },
+  {
+    "question": "How many male students have no due payments?",
+    "evidence": "have no due payments refers to bool = 'neg';",
+    "sql": "SELECT COUNT(T1.name) FROM no_payment_due AS T1 INNER JOIN male AS T2 ON T1.name = T2.name WHERE T1.bool = 'neg'"
+  },
+  {
+    "question": "Which students that are in the marines have been absent for 6 months?",
+    "evidence": "in the marines refers to organ = 'marines'; absent for 6 months refers to month = 6",
+    "sql": "SELECT T1.name FROM longest_absense_from_school AS T1 INNER JOIN enlist AS T2 ON T1.`name` = T2.`name` WHERE T2.organ = 'marines' AND T1.`month` = 6"
+  },
+  {
+    "question": "Count the number of students from UCSD enlisted in the peace corps.",
+    "evidence": "in the peace corps refers to organ = 'peace_corps'; from UCSD refers to school = 'ucsd';",
+    "sql": "SELECT COUNT(T1.name) FROM enlist AS T1 INNER JOIN enrolled AS T2 ON T1.`name` = T2.`name` WHERE T2.school = 'ucsd' AND T1.organ = 'peace_corps'"
+  },
+  {
+    "question": "What is the percentage ratio of students who are enlisted in foreign legions that have a due payment?",
+    "evidence": "have a due payment refers to bool = 'pos'; in foreign legions refers to organ = 'foreign_legion'; ratio refers to DIVIDE(COUNT(bool = 'pos'), COUNT(bool = 'neg'))",
+    "sql": "SELECT CAST(SUM(IIF(T1.bool = 'pos', 1, 0)) AS REAL) * 100 / SUM(IIF(T1.bool = 'neg', 1, 0)) FROM no_payment_due AS T1 INNER JOIN enlist AS T2 ON T1.`name` = T2.`name` WHERE T2.organ = 'foreign_legion'"
+  },
+  {
+    "question": "List out student IDs that have the longest absence duration from school.",
+    "evidence": "longest absence duration refers to MAX(month)",
+    "sql": "SELECT name FROM longest_absense_from_school WHERE `month` = ( SELECT MAX(month) FROM longest_absense_from_school )"
+  },
+  {
+    "question": "What is the longest students absence duration from school?",
+    "evidence": "longest students absence duration MAX(month)",
+    "sql": "SELECT name, month FROM longest_absense_from_school WHERE `month` = ( SELECT MAX(month) FROM longest_absense_from_school )"
+  },
+  {
+    "question": "How many students were absence for 4 month?",
+    "evidence": "absence for 4 month refers to month = 4;",
+    "sql": "SELECT COUNT(name) FROM longest_absense_from_school WHERE month = 4"
+  },
+  {
+    "question": "Does disable students join organization. If yes, please indicate the organization joined by the students.",
+    "evidence": "organization refers to organ",
+    "sql": "SELECT DISTINCT T2.organ FROM disabled AS T1 INNER JOIN enlist AS T2 ON T1.`name` = T2.`name`"
+  },
+  {
+    "question": "What is the employment, disability, gender and school debt status for student180 and student117?",
+    "evidence": "school debt status refers to bool; bool = 'pos' means has payment due; bool = 'neg' means doesn't has payment due; student appear in male.name means he is a male; student does not appear in male.name means she is a female;",
+    "sql": "SELECT ( SELECT COUNT(name) FROM disabled WHERE name IN ('student180', 'student117') ), ( SELECT COUNT(name) FROM unemployed WHERE name IN ('student180', 'student117') ), ( SELECT COUNT(name) FROM male WHERE name IN ('student180', 'student117') ), ( SELECT COUNT(name) FROM no_payment_due WHERE name IN ('student180', 'student117'))"
+  },
+  {
+    "question": "How many female students are not joining any of the organization?",
+    "evidence": "female students refers to enlist.name who are NOT in male.name",
+    "sql": "SELECT COUNT(name) FROM person WHERE name NOT IN ( SELECT name FROM male ) AND name NOT IN ( SELECT name FROM enrolled )"
+  },
+  {
+    "question": "Mention the name of disabled students who have never been absent from school.",
+    "evidence": "never been absent from school refers to month = 0",
+    "sql": "SELECT T1.name FROM disabled AS T1 INNER JOIN longest_absense_from_school AS T2 ON T1.name = T2.name WHERE T2.month = 0"
+  },
+  {
+    "question": "How many unemployed students are enlisted in the navy organization?",
+    "evidence": "enlisted in the navy organization refers to organ = 'navy';",
+    "sql": "SELECT COUNT(T1.name) FROM unemployed AS T1 INNER JOIN enlist AS T2 ON T1.name = T2.name WHERE T2.organ = 'navy'"
+  },
+  {
+    "question": "Count the number of male students who belong to foreign legion.",
+    "evidence": "belong to foreign legion refers to organ = 'foreign_legion';",
+    "sql": "SELECT COUNT(T1.name) FROM male AS T1 INNER JOIN enlist AS T2 ON T1.name = T2.name WHERE T2.organ = 'foreign_legion'"
+  },
+  {
+    "question": "List out the number of female students who enlisted in the air force.",
+    "evidence": "enlisted in the air force refers to organ = 'air_force';",
+    "sql": "SELECT COUNT(name) FROM enlist WHERE organ = 'air_force' AND name NOT IN ( SELECT name FROM male )"
+  },
+  {
+    "question": "State the unemployed students who enlisted in marines.",
+    "evidence": "enlisted in marines refers to organ = 'marines';",
+    "sql": "SELECT T1.name FROM unemployed AS T1 INNER JOIN enlist AS T2 ON T1.name = T2.name WHERE T2.organ = 'marines'"
+  },
+  {
+    "question": "State name of unemployed students who have the longest duration of absense from school.",
+    "evidence": "longest duration of absense refers to MAX(month)",
+    "sql": "SELECT T1.name FROM longest_absense_from_school AS T1 INNER JOIN unemployed AS T2 ON T1.name = T2.name ORDER BY T1.month DESC LIMIT 1"
+  },
+  {
+    "question": "Mention the name of unemployed students who have never been absent from school.",
+    "evidence": "have never been absent from school refers to month = 0",
+    "sql": "SELECT T1.name FROM longest_absense_from_school AS T1 INNER JOIN unemployed AS T2 ON T1.name = T2.name WHERE T1.month = 0"
+  },
+  {
+    "question": "How many disabled students have been absent for 3 months from school?",
+    "evidence": "have been absent for 3 months from school refers to month = 3",
+    "sql": "SELECT COUNT(T1.name) FROM longest_absense_from_school AS T1 INNER JOIN disabled AS T2 ON T1.name = T2.name WHERE T1.month = 3"
+  },
+  {
+    "question": "State name of students who filed for bankruptcy and have the longest duration of absense from school.",
+    "evidence": "longest duration of absense refers to MAX(month)",
+    "sql": "SELECT T1.name FROM longest_absense_from_school AS T1 INNER JOIN filed_for_bankrupcy AS T2 ON T1.name = T2.name ORDER BY T1.month DESC LIMIT 1"
+  },
+  {
+    "question": "What is the gender of student1000?",
+    "evidence": "student name appear in Male table means student is a male, student does not appear in Male table means student is a female",
+    "sql": "SELECT IIF(T.result = 0, 'female', 'male') AS re FROM ( SELECT COUNT(name) AS result FROM male WHERE name = 'studenT1000' ) T"
+  },
+  {
+    "question": "Which students have absents the most?",
+    "evidence": "absents the most refers to MAX(month)",
+    "sql": "SELECT name FROM longest_absense_from_school WHERE month = ( SELECT MAX(month) FROM longest_absense_from_school )"
+  },
+  {
+    "question": "Which school has the highest number of disabled students?",
+    "evidence": "highest number of disabled students refers to MAX(COUNT(disabled.name))",
+    "sql": "SELECT T.school FROM ( SELECT T2.school, COUNT(T2.name) AS num FROM disabled AS T1 INNER JOIN enrolled AS T2 ON T1.name = T2.name GROUP BY T2.school ) T ORDER BY T.num DESC LIMIT 1"
+  },
+  {
+    "question": "List all the organisations of students who filed for bankcrupcy.",
+    "evidence": "organization refers to organ; students who filed for bankrupcy refers to file_for_bankrupcy.name",
+    "sql": "SELECT T2.organ FROM filed_for_bankrupcy AS T1 INNER JOIN enlist AS T2 ON T1.name = T2.name"
+  },
+  {
+    "question": "How many SMC's students that absent for 7 months?",
+    "evidence": "SMC's students refers to school = 'smc'; absent for 7 months refers to month = 7",
+    "sql": "SELECT COUNT(T1.name) FROM enrolled AS T1 INNER JOIN longest_absense_from_school AS T2 ON T1.name = T2.name WHERE T1.school = 'smc' AND T2.month = 7"
+  },
+  {
+    "question": "Find the percentage of male students enlisted in the fire department.",
+    "evidence": "percentage refers to DIVIDE(COUNT(organ = 'fire_department'), COUNT(name))",
+    "sql": "SELECT CAST(COUNT(T2.name) AS REAL) * 100 / COUNT(T1.name) FROM enlist AS T1 LEFT JOIN male AS T2 ON T1.name = T2.name WHERE T1.organ = 'fire_department'"
+  },
+  {
+    "question": "How many male stuents do not have payment due?",
+    "evidence": "do not have payment due refers to bool = 'neg';",
+    "sql": "SELECT COUNT(T1.name) FROM male AS T1 INNER JOIN no_payment_due AS T2 ON T1.name = T2.name WHERE T2.bool = 'neg'"
+  },
+  {
+    "question": "How many students are enlisted in the Peace Corps organization are enrolled in UCSD school?",
+    "evidence": "enlisted in the Peace Corps refers to organ = 'peace_corps'; enrolled in UCSD school refers to school = 'ucsd';",
+    "sql": "SELECT COUNT(T1.name) FROM enlist AS T1 INNER JOIN enrolled AS T2 ON T1.name = T2.name WHERE T1.organ = 'peace_corps' AND T2.school = 'ucsd'"
+  },
+  {
+    "question": "Among the unemployed students, how many of them have no payment due?",
+    "evidence": "have no payment due refers to bool = 'neg';\n\n",
+    "sql": "SELECT COUNT(T1.name) FROM unemployed AS T1 INNER JOIN no_payment_due AS T2 ON T1.name = T2.name WHERE T2.bool = 'neg'"
+  },
+  {
+    "question": "How many female students have no payment due?",
+    "evidence": "have no payment due refers to bool = 'neg'; female students refers to name NOT in male table",
+    "sql": "SELECT COUNT(name) FROM no_payment_due WHERE name NOT IN ( SELECT name FROM male )"
+  },
+  {
+    "question": "How many female students are enlisted in the Navy organization?",
+    "evidence": "female students refers to enlist.name who are NOT in male.name; organization refers to organ; organ = 'navy';",
+    "sql": "SELECT COUNT(name) FROM enlist WHERE organ = 'navy' AND name NOT IN ( SELECT name FROM male )"
+  },
+  {
+    "question": "List at least 5 students who have payment due and are enlisted in Peace Corps organization?",
+    "evidence": "have payment due refers to bool = 'pos'; organization refers to organ; organ = 'Peace Corps';",
+    "sql": "SELECT T1.name FROM no_payment_due AS T1 INNER JOIN enlist AS T2 ON T2.name = T1.name WHERE T2.organ = 'peace_corps' AND T1.bool = 'pos' LIMIT 5"
+  },
+  {
+    "question": "How many disabled students are female?",
+    "evidence": "female refers to disabled.name who are NOT in male.name;",
+    "sql": "SELECT COUNT(name) FROM disabled WHERE name NOT IN ( SELECT name FROM male )"
+  },
+  {
+    "question": "Calculate the percentage of students who have never been absent.",
+    "evidence": "percentage = CONCAT(DIVIDE(MULTIPLY(COUNT(name WHERE month = 0), 100), COUNT(name)),'%'); never been absent refers to month = 0;",
+    "sql": "SELECT CAST(SUM(IIF(month = 0, 1, 0)) AS REAL) * 100 / COUNT(name) FROM longest_absense_from_school"
+  },
+  {
+    "question": "What is the ratio of students who have payment due and those who do not have payment due?",
+    "evidence": "ratio = \u00a0DIVIDE(COUNT(name WHERE `bool` = 'pos'), COUNT(name WHERE `bool` = 'neg')); have payment due refers to `bool` = 'pos'; no payment due refers to `bool` = 'neg';",
+    "sql": "SELECT CAST(SUM(IIF(`bool` = 'pos', 1, 0)) AS REAL) / SUM(IIF(`bool` = 'neg', 1, 0)) FROM no_payment_due"
+  },
+  {
+    "question": "Provide the students' names and schools who enrolled for 15 months.",
+    "evidence": "enrolled for 15 months refers to month = 15;",
+    "sql": "SELECT name, school FROM enrolled WHERE month = 15"
+  },
+  {
+    "question": "Among all students, calculate the percentage of disabled students.",
+    "evidence": "percentage = CONCAT(DIVIDE(MULTIPLY(COUNT(disabled.name), 100), (COUNT(person.name that is not in disabled.name))),'%');",
+    "sql": "SELECT CAST(COUNT(T2.name) AS REAL) * 100 / COUNT(T1.name) FROM person AS T1 LEFT JOIN disabled AS T2 ON T2.name = T1.name"
+  },
+  {
+    "question": "Among students who have been absent for nine months, how many of them are disabled?",
+    "evidence": "absent for 9 months refers to month = 9;",
+    "sql": "SELECT COUNT(T1.name) FROM disabled AS T1 LEFT JOIN longest_absense_from_school AS T2 ON T2.name = T1.name WHERE T2.month = 9"
+  },
+  {
+    "question": "List down the student names who did not file for bankruptcy.",
+    "evidence": "students name who did not file a bankruptcy refers to person.name who are NOT in filed_for_bankrupcy.name;",
+    "sql": "SELECT name FROM person WHERE name NOT IN ( SELECT name FROM filed_for_bankrupcy )"
+  },
+  {
+    "question": "Calculate the number of students who are not disabled.",
+    "evidence": "students who are not disabled refers to person.name who are NOT in disabled.name;",
+    "sql": "SELECT COUNT(CASE  WHEN T2.name IS NULL THEN T1.name END) AS \"number\" FROM person AS T1 LEFT JOIN disabled AS T2 ON T2.name = T1.name"
+  },
+  {
+    "question": "Define the gender of \"student995\" and his/her enrolled schools.",
+    "evidence": "male.name = 'student995' means student995's gender is male; if 'student995' can not be found in 'male.name', it means student995 is female;",
+    "sql": "SELECT IIF(T2.name IS NULL, 'female', 'male') AS gen , T1.school FROM enrolled AS T1 LEFT JOIN male AS T2 ON T2.name = T1.name WHERE T1.name = 'student995'"
+  },
+  {
+    "question": "Among the students with disabilities, list any five students' names who are unemployed.",
+    "evidence": "students with disabilities who are unemployed refers to disabled.name who are IN unemployed.name;",
+    "sql": "SELECT T1.name FROM disabled AS T1 INNER JOIN unemployed AS T2 ON T2.name = T1.name LIMIT 5"
+  },
+  {
+    "question": "Among the students with payment due, how many of them are unemployed?",
+    "evidence": "with payment due refers to bool = 'pos';",
+    "sql": "SELECT COUNT(T1.name) FROM no_payment_due AS T1 INNER JOIN unemployed AS T2 ON T2.name = T1.name WHERE T1.bool = 'pos'"
+  },
+  {
+    "question": "Calculate the percentage of female students.",
+    "evidence": "percentage = CONCAT(DIVIDE(MULTIPLY(COUNT(person.name which is not in male.name)), 100), COUNT(person.name that is IN male.name),'%'); female students refers to person.name who are NOT in male.name;",
+    "sql": "SELECT CAST(SUM(IIF(T2.name IS NULL, 1, 0)) AS REAL) * 100 / COUNT(T1.name) FROM person AS T1 LEFT JOIN male AS T2 ON T2.name = T1.name"
+  },
+  {
+    "question": "Which school have the highest student enrollment? How many of those students are filed for bankruptcy?",
+    "evidence": "highest student enrollment refers to MAX(COUNT(school));",
+    "sql": "SELECT T.school, num FROM ( SELECT T1.school, COUNT(T2.name) AS num FROM enrolled AS T1 LEFT JOIN filed_for_bankrupcy AS T2 ON T2.name = T1.name GROUP BY T1.school ) T ORDER BY T.num DESC LIMIT 1"
+  },
+  {
+    "question": "List out students that enrolled in occ school and enlisted in a fire department.",
+    "evidence": "occ school refers to school = 'occ'; department refers to organ; organ = 'fire_department';",
+    "sql": "SELECT T1.name FROM enlist AS T1 INNER JOIN enrolled AS T2 ON T2.name = T1.name WHERE T2.school = 'occ' AND T1.organ = 'fire_department'"
+  },
+  {
+    "question": "Which male students are unemployed, disable and were absent for 5 month?",
+    "evidence": "male students are mentioned in male.name; unemployed and disabled refers to unemployed.name = disabled.name; absent for 5 month refers to month = 5;",
+    "sql": "SELECT T1.name FROM unemployed AS T1 INNER JOIN disabled AS T2 ON T2.name = T1.name INNER JOIN longest_absense_from_school AS T3 ON T3.name = T2.name WHERE T3.month = 5"
+  },
+  {
+    "question": "List out female students that enrolled in occ school and ulca?",
+    "evidence": "female students refers to enrolled.name who are NOT in male.name; occ school and ulca refers to school IN('occ', 'ulca');",
+    "sql": "SELECT name FROM enrolled WHERE school IN ('occ', 'ulca') AND name NOT IN ( SELECT name FROM male )"
+  },
+  {
+    "question": "What is the school and organization enrolled by student211?",
+    "evidence": "organization refers to organ; student211 is a name of student;",
+    "sql": "SELECT T2.school, T1.organ FROM enlist AS T1 INNER JOIN enrolled AS T2 ON T2.name = T1.name WHERE T1.name = 'student211'"
+  },
+  {
+    "question": "What is the average absent month for a unemployed male students?",
+    "evidence": "average = DIVIDE(SUM(month), COUNT(unemployed.name who are in male.name)); unemployed male students refers to unemployed.name who are IN male.name;",
+    "sql": "SELECT AVG(T2.month) AS avg FROM unemployed AS T1 INNER JOIN longest_absense_from_school AS T2 ON T2.name = T1.name INNER JOIN male AS T3 ON T3.name = T2.name"
+  },
+  {
+    "question": "Calculate the ratio of unemployed students who have never been absent from school.",
+    "evidence": "ratio = CONCAT(DIVIDE(MULTIPLY(COUNT(unemployed.name WHERE month = 0), 100), COUNT(month)),'%'); unemployed students who have never been absent from school refers to (unemployed.name WHERE month = 0);",
+    "sql": "SELECT CAST(SUM(IIF(T2.month = 0, 1, 0)) AS REAL) * 100 / COUNT(T1.name) FROM unemployed AS T1 INNER JOIN longest_absense_from_school AS T2 ON T2.name = T1.name"
+  },
+  {
+    "question": "State the number of male students who do not have payment due.",
+    "evidence": "do not have payment due refers to bool = 'neg';",
+    "sql": "SELECT COUNT(T1.name) FROM no_payment_due AS T1 INNER JOIN male AS T2 ON T2.name = T1.name WHERE T1.bool = 'pos'"
+  },
+  {
+    "question": "State the number of students who filed for bankruptcy and have payment due.",
+    "evidence": "have payment due refers to bool = 'pos';",
+    "sql": "SELECT COUNT(T1.name) FROM filed_for_bankrupcy AS T1 INNER JOIN no_payment_due AS T2 ON T2.name = T1.name WHERE T2.bool = 'pos'"
+  },
+  {
+    "question": "State the number of disabled students who have payment due.",
+    "evidence": "have payment due refers to bool = 'pos';",
+    "sql": "SELECT COUNT(T1.name) FROM no_payment_due AS T1 INNER JOIN disabled AS T2 ON T1.name = T2.name WHERE T1.bool = 'neg'"
+  },
+  {
+    "question": "State name of students who have been absent for 5 months from school and do not have payment due.",
+    "evidence": "absent for 5 months refers to month = 5; do not have payment due refers to bool = 'neg';",
+    "sql": "SELECT T1.name FROM longest_absense_from_school AS T1 INNER JOIN no_payment_due AS T2 ON T1.name = T2.name WHERE T1.month = 5 AND T2.bool = 'neg'"
+  },
+  {
+    "question": "Give the number of students who enlisted in marines and have payment due.",
+    "evidence": "marines refers to organ = 'marines'; have payment due refers to bool = 'pos';",
+    "sql": "SELECT COUNT(T1.name) FROM no_payment_due AS T1 INNER JOIN enlist AS T2 ON T1.name = T2.name WHERE T1.bool = 'pos' AND T2.organ = 'marines'"
+  },
+  {
+    "question": "Count the number of female students who belong to marines organization.",
+    "evidence": "female students refers to enlist.name who are NOT in male.name; organization refers to organ; organ = 'marines';",
+    "sql": "SELECT COUNT(*) FROM person AS T1 INNER JOIN enlist AS T2 ON T1.name = T2.name LEFT JOIN male AS T3 ON T1.name = T3.name WHERE T2.organ = 'marines' AND T3.name IS NULL"
+  },
+  {
+    "question": "Calculate the average duration of absense of female students.",
+    "evidence": "average duration = DIVIDE(SUM(month), COUNT(longest_absence_from_school.name which are NOT in male.name)); female students refers to longest_absence_from_school.name who are NOT in male.name;",
+    "sql": "SELECT AVG(T2.month) FROM person AS T1 INNER JOIN longest_absense_from_school AS T2 ON T1.name = T2.name LEFT JOIN male AS T3 ON T1.name = T3.name WHERE T3.name IS NULL"
+  },
+  {
+    "question": "How many disabled students have payment due?",
+    "evidence": "payment due refers to bool = 'pos';",
+    "sql": "SELECT COUNT(T1.name) FROM no_payment_due AS T1 INNER JOIN disabled AS T2 ON T1.name = T2.name WHERE T1.bool = 'pos'"
+  },
+  {
+    "question": "Among the students that filed for bankruptcy, how many of them have been enrolled in OCC?",
+    "evidence": "OCC refers to school = 'occ';",
+    "sql": "SELECT COUNT(T1.name) FROM filed_for_bankrupcy AS T1 INNER JOIN enrolled AS T2 ON T1.name = T2.name WHERE T2.school = 'occ'"
+  },
+  {
+    "question": "How many disabled students are male?",
+    "evidence": "male students are mentioned in male.name;",
+    "sql": "SELECT COUNT(T1.name) FROM male AS T1 INNER JOIN disabled AS T2 ON T1.name = T2.name"
+  },
+  {
+    "question": "List the names of disabled students enlisted in the navy.",
+    "evidence": "navy refers to organ = 'navy';",
+    "sql": "SELECT T1.name FROM enlist AS T1 INNER JOIN disabled AS T2 ON T1.name = T2.name WHERE T1.organ = 'navy'"
+  },
+  {
+    "question": "Among all students, calculate the percentage of male students.",
+    "evidence": "percentage = MULTIPLY(DIVIDE(COUNT(male.name), COUNT(person.name)), 100); male students are mentioned in male.name;",
+    "sql": "SELECT CAST(COUNT(T2.name) AS REAL) * 100 / COUNT(T1.name) FROM person AS T1 LEFT JOIN male AS T2 ON T1.name = T2.name"
+  },
+  {
+    "question": "Provide the name of disabled male students that are unemployed.",
+    "evidence": "disabled male students that are unemployed refers to unemployed.name = male.name = disabled.name;",
+    "sql": "SELECT T2.NAME FROM unemployed AS T1 INNER JOIN male AS T2 ON T1.name = T2.name INNER JOIN disabled AS T3 ON T3.name = T2.name"
+  },
+  {
+    "question": "How many male students are enrolled at OCC?",
+    "evidence": "male students are mentioned in male.name; OCC refers to school = 'occ';",
+    "sql": "SELECT COUNT(T1.name) FROM enrolled AS T1 INNER JOIN male AS T2 ON T1.name = T2.name WHERE T1.school = 'occ'"
+  },
+  {
+    "question": "Among the students enrolled in UCLA, what is the percentage of male students in the air force department?",
+    "evidence": "UCLA refers to school = 'ucla'; percentage = MULTIPLY(DIVIDE(COUNT(male.name), COUNT(person.name)), 100); male students are mentioned in male.name; department refers to organ; organ = 'air_force';",
+    "sql": "SELECT CAST(COUNT(T4.name) AS REAL) * 100 / COUNT(T2.name) FROM enlist AS T1 INNER JOIN person AS T2 ON T1.name = T2.name INNER JOIN enrolled AS T3 ON T3.name = T2.name LEFT JOIN male AS T4 ON T2.name = T4.name WHERE T3.school = 'ucla' AND T1.organ = 'air_force'"
+  },
+  {
+    "question": "Calculate the average number of disabled female students enrolled in UCI.",
+    "evidence": "average = DIVIDE(SUM(disabled.name who are not in male.name WHERE school = 'uci'), COUNT(enrolled.name)); female students refers to disabled.name who are NOT in male.name; UCI refers to school = 'uci';",
+    "sql": "SELECT CAST(SUM(IIF(T1.school = 'uci' AND T4.name IS NULL, 1, 0)) AS REAL) / COUNT(T1.name) FROM enrolled AS T1 INNER JOIN disabled AS T2 ON T1.name = T2.name INNER JOIN person AS T3 ON T1.name = T3.name LEFT JOIN male AS T4 ON T3.name = T4.name"
+  },
+  {
+    "question": "What is the name of the student with the longest duration of absence?",
+    "evidence": "longest duration of absence refers to MAX(month);",
+    "sql": "SELECT name FROM longest_absense_from_school WHERE month = ( SELECT MAX(month) FROM longest_absense_from_school )"
+  },
+  {
+    "question": "What is the name of the organization which most of the students are enlisted in?",
+    "evidence": "name of the organization refers to organ; organization which most of the students are enlisted in refers to MAX(COUNT(organ));",
+    "sql": "SELECT organ FROM ( SELECT organ, COUNT(organ) AS num FROM enlist GROUP BY organ ) T ORDER BY T.num DESC LIMIT 1"
+  },
+  {
+    "question": "Among the students that have a payment due, how many students are unemployed?",
+    "evidence": "students that have a payment due refers to bool = 'pos';",
+    "sql": "SELECT COUNT(T1.name) FROM no_payment_due AS T1 INNER JOIN unemployed AS T2 ON T1.name = T2.name WHERE T1.bool = 'pos'"
+  },
+  {
+    "question": "How many female students have enlisted for the Army?",
+    "evidence": "female students refers to enlist.name who are NOT in male.name; Army refers to organ = 'army';",
+    "sql": "SELECT SUM(IIF(T3.name IS NULL, 1, 0)) AS \"result\" FROM enlist AS T1 INNER JOIN person AS T2 ON T1.name = T2.name LEFT JOIN male AS T3 ON T2.name = T3.name WHERE T1.organ = 'army'"
+  },
+  {
+    "question": "List the names of the disabled students who were absent from school for more than 5 months.",
+    "evidence": "absent for more than 5 months refers to month > 5;",
+    "sql": "SELECT T1.name FROM longest_absense_from_school AS T1 INNER JOIN disabled AS T2 ON T1.name = T2.name WHERE T1.month > 5"
+  },
+  {
+    "question": "How many bankrupt students are there in the Marines?",
+    "evidence": "Marines refers to organ = 'marines';",
+    "sql": "SELECT COUNT(T1.name) FROM filed_for_bankrupcy AS T1 INNER JOIN enlist AS T2 ON T1.name = T2.name WHERE T2.organ = 'marines'"
+  },
+  {
+    "question": "Among the students who filed for bankruptcy, how many students are disabled?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T1.name) FROM disabled AS T1 INNER JOIN filed_for_bankrupcy AS T2 ON T1.name = T2.name"
+  },
+  {
+    "question": "How many months did a student in the Air Force miss school the most?",
+    "evidence": "Air Force refers to organ = 'air_force'; number of months a student miss school the most refers to MAX(COUNT(month));",
+    "sql": "SELECT T1.month FROM longest_absense_from_school AS T1 INNER JOIN enlist AS T2 ON T1.name = T2.name ORDER BY T1.month DESC LIMIT 1"
+  },
+  {
+    "question": "Among the students who filed for bankruptcy with an absence in school of no more than 6 months, how many students enlisted for the fire department?",
+    "evidence": "absence of no more than 6 months refers to month < 6; department refers to organ; organ = 'fire_department';",
+    "sql": "SELECT COUNT(T1.name) FROM longest_absense_from_school AS T1 INNER JOIN filed_for_bankrupcy AS T2 ON T1.name = T2.name INNER JOIN enlist AS T3 ON T3.name = T2.name WHERE T3.organ = 'fire_department'"
+  },
+  {
+    "question": "For the students who have been absent from school for the longest time, how many months have they been absent?",
+    "evidence": "absent from school for the longest time refers to MAX(month)",
+    "sql": "SELECT MAX(month) FROM longest_absense_from_school"
+  },
+  {
+    "question": "How many students belong to the navy department?",
+    "evidence": "belong to the navy department refers to organ = 'navy';",
+    "sql": "SELECT COUNT(name) FROM enlist WHERE organ = 'navy'"
+  },
+  {
+    "question": "What is the longest time for a student from the navy department to be absent from school?",
+    "evidence": "navy department refers to organ = 'navy'; longest time to be absent from school refers to MAX(month)",
+    "sql": "SELECT T1.month FROM longest_absense_from_school AS T1 INNER JOIN enlist AS T2 ON T1.`name` = T2.`name` WHERE T2.organ = 'navy' ORDER BY T1.`month` DESC LIMIT 1"
+  },
+  {
+    "question": "What is the average time for a disabled student to be absent from school?",
+    "evidence": "average time refers to DIVIDE(SUM(`month`), COUNT(name))",
+    "sql": "SELECT AVG(T1.month) FROM longest_absense_from_school AS T1 INNER JOIN disabled AS T2 ON T1.`name` = T2.`name`"
+  },
+  {
+    "question": "Name all students enlisted in the foreign legion.",
+    "evidence": "in the foreign legion organ = 'foreign_legion';",
+    "sql": "SELECT name FROM enlist WHERE organ = 'foreign_legion'"
+  },
+  {
+    "question": "What percentage of students who enlisted in the navy make up the number of students enrolled in OCC?",
+    "evidence": "in the navy refers to organ = 'navy'; enrolled in OCC refers to school = 'occ'",
+    "sql": "SELECT CAST(SUM(IIF(T1.school = 'occ', 1.0, 0)) AS REAL) * 100 / COUNT(T1.name) FROM enrolled AS T1 INNER JOIN enlist AS T2 ON T1.`name` = T2.`name` WHERE T2.organ = 'navy'"
+  },
+  {
+    "question": "How many unemployed and bankrupt students that have payment dues?",
+    "evidence": "have payment dues refers to bool = 'pos'",
+    "sql": "SELECT COUNT(T1.name) FROM unemployed AS T1 INNER JOIN filed_for_bankrupcy AS T2 ON T1.name = T2.name INNER JOIN no_payment_due AS T3 ON T2.name = T3.name WHERE T3.bool = 'pos'"
+  },
+  {
+    "question": "Please check if student 124 is disabled male.",
+    "evidence": "if student name appear in disabled then student is disabled and vice versa; if student name appear in male then student is male and vice versa",
+    "sql": "SELECT IIF(T2.name IS NULL, 'female', 'male') FROM male AS T1 LEFT JOIN disabled AS T2 ON T1.name = T2.name WHERE T1.name = 'student124'"
+  },
+  {
+    "question": "How many female students joined a marines and air force organization?",
+    "evidence": "joined a marines refers to organ = 'marines'; air force organization refers to organ = 'air_force';",
+    "sql": "SELECT COUNT(name) FROM enlist WHERE organ IN ('marines', 'air_force') AND name NOT IN ( SELECT name FROM male )"
+  },
+  {
+    "question": "What is the average of absence for an employed students?",
+    "evidence": "average refers to DIVIDE(SUM(month), COUNT(name))",
+    "sql": "SELECT AVG(month) FROM longest_absense_from_school WHERE name NOT IN ( SELECT name FROM unemployed )"
+  },
+  {
+    "question": "What is the average absence period of a disabled student?",
+    "evidence": "average refers to DIVIDE(SUM(month), COUNT(name))",
+    "sql": "SELECT AVG(T1.month) FROM longest_absense_from_school AS T1 INNER JOIN disabled AS T2 ON T1.name = T2.name"
+  },
+  {
+    "question": "How many students enlisted in the fire-department?",
+    "evidence": "enlisted in the fire-department refers to organ = 'fire_department';",
+    "sql": "SELECT COUNT(name) FROM enlist WHERE organ = 'fire_department'"
+  },
+  {
+    "question": "State the number of students do not have payment due.",
+    "evidence": "do not have payment due refers to bool = 'neg';",
+    "sql": "SELECT COUNT(name) FROM no_payment_due WHERE bool = 'neg'"
+  },
+  {
+    "question": "Give the number of students who have payment due.",
+    "evidence": "who have payment due refers to bool = 'pos';",
+    "sql": "SELECT COUNT(name) FROM no_payment_due WHERE bool = 'pos'"
+  },
+  {
+    "question": "Calculate the average duration of absense of disabled students.",
+    "evidence": "average refers to DIVIDE(SUM(month), COUNT(name))",
+    "sql": "SELECT AVG(T1.month) FROM longest_absense_from_school AS T1 INNER JOIN disabled AS T2 ON T1.name = T2.name"
+  },
+  {
+    "question": "What is the percentage of unemployed students who have been absent for 5 months from school?",
+    "evidence": "percentage refers to DIVIDE(COUNT(month > 5), COUNT(month))",
+    "sql": "SELECT CAST(SUM(IIF(T1.month > 5, 1, 0)) AS REAL) * 100 / COUNT(T1.month) FROM longest_absense_from_school AS T1 INNER JOIN unemployed AS T2 ON T1.name = T2.name"
+  },
+  {
+    "question": "How many unemployed disabled students have been absent for 8 months from school?",
+    "evidence": "absent for 8 months refers to month = 8;",
+    "sql": "SELECT COUNT(T1.name) FROM longest_absense_from_school AS T1 INNER JOIN unemployed AS T2 ON T1.name = T2.name INNER JOIN disabled AS T3 ON T2.name = T3.name WHERE T1.month = 8"
+  },
+  {
+    "question": "Among the students enlisted in marines, how many of them are disabled?",
+    "evidence": "enlisted in marines refers to organ = 'marines';",
+    "sql": "SELECT COUNT(T1.name) FROM enlist AS T1 INNER JOIN disabled AS T2 ON T1.name = T2.name WHERE T1.organ = 'marines'"
+  },
+  {
+    "question": "How many unemployed students still have payment due?",
+    "evidence": "still have payment due refers to bool = 'pos'",
+    "sql": "SELECT COUNT(T1.name) FROM unemployed AS T1 INNER JOIN no_payment_due AS T2 ON T1.name = T2.name WHERE T2.bool = 'pos'"
+  },
+  {
+    "question": "List all the disabled female students.",
+    "evidence": "",
+    "sql": "SELECT T1.name FROM disabled AS T1 INNER JOIN male AS T2 ON T1.name <> T2.name"
+  },
+  {
+    "question": "Calculate the ratio between unemployed students and disabled students.",
+    "evidence": "ratio refers to DIVIDE(COUNT(name from unemployed), COUNT(name from disabled))",
+    "sql": "SELECT CAST(( SELECT COUNT(name) FROM unemployed ) AS REAL ) / ( SELECT COUNT(name) FROM disabled )"
+  },
+  {
+    "question": "How many students are enlisted in the Army organization?",
+    "evidence": "enlisted in the army refers to organ = 'army';",
+    "sql": "SELECT COUNT(name) FROM enlist WHERE organ = 'army'"
+  },
+  {
+    "question": "How many students are enrolled in UCLA school?",
+    "evidence": "enrolled in UCLA refers to school = 'ucla';",
+    "sql": "SELECT COUNT(name) FROM enrolled WHERE school = 'ucla'"
+  },
+  {
+    "question": "How many students are enlisted in the Navy organization?",
+    "evidence": "enlisted in the navy organization refers to organ = 'navy';",
+    "sql": "SELECT COUNT(name) FROM enlist WHERE organ = 'navy'"
+  },
+  {
+    "question": "How many unemployed students have never been absent?",
+    "evidence": "never been absent refers to month = 0;",
+    "sql": "SELECT COUNT(T2.name) FROM longest_absense_from_school AS T1 INNER JOIN unemployed AS T2 ON T2.name = T1.name WHERE T1.month = 0"
+  },
+  {
+    "question": "List at least 10 students who have no payment due and are enlisted in Fire Department organization.",
+    "evidence": "no payment due refers to bool = 'neg'; organization refers to organ; organ = 'fire_department';",
+    "sql": "SELECT T1.name FROM no_payment_due AS T1 INNER JOIN enlist AS T2 ON T2.name = T1.name WHERE T1.bool = 'neg' AND T2.organ = 'fire_department' LIMIT 10"
+  },
+  {
+    "question": "How many unemployed students have payment due?",
+    "evidence": "have payment due refers to bool = 'pos';",
+    "sql": "SELECT COUNT(T1.name) FROM no_payment_due AS T1 INNER JOIN unemployed AS T2 ON T2.name = T1.name WHERE T1.bool = 'pos'"
+  },
+  {
+    "question": "Calculate the ratio in percentage between the average number of female and male students who joined Fire Department organization.",
+    "evidence": "ratio = CONCAT(MULTIPLY(DIVIDE(COUNT(enlist.name WHERE organ = 'fire_department' which is NOT in male.name), COUNT(enlist.name WHERE organ = 'fire_department),'%'))) AS FEMALE; ratio = CONCAT(MULTIPLY(DIVIDE(COUNT(enlist.name WHERE organ = 'fire_department' which is IN male.name), COUNT(enlist.name WHERE organ = 'fire_department), 100))) AS MALE; female students refers to enlist.name who are NOT in male.name; male students refers to enlist.name who are IN male.name; organization refers to organ; organ = 'fire_department';",
+    "sql": "SELECT CAST(SUM(IIF(T2.name IS NULL, 1, 0)) AS REAL) * 100 / COUNT(T1.name), CAST(SUM(IIF(T2.name IS NOT NULL, 1, 0)) AS REAL) * 100 / COUNT(T1.name) FROM enlist AS T1 LEFT JOIN male AS T2 ON T2.name = T1.name WHERE T1.organ = 'fire_department'"
+  },
+  {
+    "question": "How many students enlisted in the navy?",
+    "evidence": "navy refers to organ = 'navy';",
+    "sql": "SELECT COUNT(name) FROM enlist WHERE organ = 'navy'"
+  },
+  {
+    "question": "How many unemployed students filed for bankruptcy?",
+    "evidence": "unemployed students who filed for bankruptcy refers to unemployed.name who are IN filed_for_bankrupcy.name;",
+    "sql": "SELECT COUNT(T1.name) FROM unemployed AS T1 INNER JOIN filed_for_bankrupcy AS T2 ON T2.name = T1.name"
+  },
+  {
+    "question": "List any ten male students who enlisted for foreign legion.",
+    "evidence": "male students are mentioned in male.name; foreign legion refers to organ = 'foreign_legion';",
+    "sql": "SELECT T1.name FROM enlist AS T1 INNER JOIN male AS T2 ON T2.name = T1.name WHERE T1.organ = 'foreign_legion' LIMIT 10"
+  },
+  {
+    "question": "How many students are enrolled in smc during month 1?",
+    "evidence": "smc refers to school = 'smc';",
+    "sql": "SELECT COUNT(name) FROM enrolled WHERE school = 'smc' AND month = 1"
+  },
+  {
+    "question": "List out student names that enrolled in two schools and two organizations?",
+    "evidence": "enrolled in two schools refers to COUNT(school) = 2; two organizations refers to COUNT(organ) = 2;",
+    "sql": "SELECT T.name FROM ( SELECT T1.name, COUNT(T1.organ) AS num FROM enlist AS T1 INNER JOIN enrolled AS T2 ON T1.name = T2.name GROUP BY T1.name ) T WHERE T.num = 2"
+  },
+  {
+    "question": "How many students is disabled and unemployed at the same time?",
+    "evidence": "students who are disabled and unemployed at the same time refers to disabled.name = unemployed.name;",
+    "sql": "SELECT COUNT(T1.name) FROM disabled AS T1 INNER JOIN unemployed AS T2 ON T2.name = T1.name"
+  },
+  {
+    "question": "How many male students filed for bankruptcy as compare to female students?",
+    "evidence": "difference = SUBTRACT(COUNT(filed_for_bankrupcy.name who are In male.name), COUNT(filed_for_bankrupcy.name who are NOT in male.name)); male students are mentioned in male.name; female students refers to filed_for_bankrupy.name who are NOT in male.name;",
+    "sql": "SELECT COUNT(T2.name) - SUM(IIF(T2.name IS NULL, 1, 0)) AS num FROM filed_for_bankrupcy AS T1 LEFT JOIN male AS T2 ON T2.name = T1.name"
+  },
+  {
+    "question": "List out the number of disabled students who enlisted in marines.",
+    "evidence": "marines refers to organ = 'marines';",
+    "sql": "SELECT COUNT(T1.name) FROM disabled AS T1 INNER JOIN enlist AS T2 ON T1.name = T2.name WHERE T2.organ = 'marines'"
+  },
+  {
+    "question": "List out the number of students who have the longest duration of absense from school and enlisted in the peace corps.",
+    "evidence": "longest duration of absence refers to MAX(month); peace corps refers to organ = 'peace_corps';",
+    "sql": "SELECT COUNT(T1.NAME) FROM longest_absense_from_school AS T1 INNER JOIN enlist AS T2 ON T1.name = T2.name WHERE T2.organ = 'peace_corps' ORDER BY T1.month DESC LIMIT 1"
+  },
+  {
+    "question": "How many students in the Air Force?",
+    "evidence": "Air Force refers to organ = 'air_force';",
+    "sql": "SELECT COUNT(name) FROM enlist WHERE organ = 'air_force'"
+  },
+  {
+    "question": "How many students have been absent less than 4 months?",
+    "evidence": "absent less than 4 months refers to month < 4;",
+    "sql": "SELECT COUNT(name) FROM longest_absense_from_school WHERE month < 4"
+  },
+  {
+    "question": "State name of female students who filed for bankruptcy.",
+    "evidence": "female students refers to filed_for_bankrupcy.name who are NOT in male.name;",
+    "sql": "SELECT T1.name FROM person AS T1 INNER JOIN filed_for_bankrupcy AS T2 ON T1.name = T2.name LEFT JOIN male AS T3 ON T1.name = T3.name WHERE T3.name IS NULL"
+  },
+  {
+    "question": "How many students have absent from school?",
+    "evidence": "have absent from school refers to month > 1;",
+    "sql": "SELECT COUNT(name) FROM longest_absense_from_school WHERE month > 1"
+  },
+  {
+    "question": "Among the male students, list down the names of students with payment due.",
+    "evidence": "male students are mentioned in male.name; with payment due refers to bool = 'pos';",
+    "sql": "SELECT T1.name FROM male AS T1 INNER JOIN no_payment_due AS T2 ON T1.name = T2.name WHERE T2.bool = 'pos'"
+  },
+  {
+    "question": "Among students with 1 month of absenses, how many of them are enlisted in the air force department?",
+    "evidence": "1 month of absences refers to month = 1; department refers to organ; organ = 'air_force';",
+    "sql": "SELECT COUNT(T1.name) FROM longest_absense_from_school AS T1 INNER JOIN enlist AS T2 ON T1.name = T2.name WHERE T1.month = 1 AND T2.organ = 'air_force'"
+  },
+  {
+    "question": "What are the names of the students who joined the Marines?",
+    "evidence": "Marines refers to organ = 'marines';",
+    "sql": "SELECT name FROM enlist WHERE organ = 'marines'"
+  },
+  {
+    "question": "How many students enlisted in the Navy?",
+    "evidence": "Navy refers to organ = 'navy';",
+    "sql": "SELECT COUNT(name) FROM enlist WHERE organ = 'navy'"
+  },
+  {
+    "question": "Which organization has the least number of male students?",
+    "evidence": "organization refers to organ; male students are mentioned in male.name; least number of male students refers to MIN(male.name);",
+    "sql": "SELECT T.organ FROM ( SELECT T2.organ, COUNT(T1.name) AS num FROM male AS T1 INNER JOIN enlist AS T2 ON T1.name = T2.name GROUP BY T2.organ ) T ORDER BY T.num LIMIT 1"
+  },
+  {
+    "question": "Among the students that have filed for bankruptcy, how many of them have been absent from school for over 5 months?",
+    "evidence": "absent from school for over 5 months refers to `month` > 5;",
+    "sql": "SELECT COUNT(T1.name) FROM filed_for_bankrupcy AS T1 INNER JOIN longest_absense_from_school AS T2 ON T1.`name` = T2.`name` WHERE T2.`month` > 5"
+  },
+  {
+    "question": "How many months has student217 been absent?",
+    "evidence": "",
+    "sql": "SELECT month FROM longest_absense_from_school WHERE name = 'student217'"
+  },
+  {
+    "question": "Which organization did student285 enlist?",
+    "evidence": "",
+    "sql": "SELECT organ FROM enlist WHERE name = 'student285'"
+  },
+  {
+    "question": "List all students in the air force and which school they were enrolled at.",
+    "evidence": "in the air force refers to organ = 'air_force';",
+    "sql": "SELECT T1.name, T1.school FROM enrolled AS T1 INNER JOIN enlist AS T2 ON T1.`name` = T2.`name` WHERE T2.organ = 'air_force'"
+  },
+  {
+    "question": "What is the total number of students in the school?",
+    "evidence": "",
+    "sql": "SELECT COUNT(name) FROM person"
+  },
+  {
+    "question": "What is the number of unemployed and bankrupt students?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T1.name) FROM unemployed AS T1 INNER JOIN filed_for_bankrupcy AS T2 ON T1.name = T2.name"
+  },
+  {
+    "question": "What is the average absence period of a student?",
+    "evidence": "average refers to DIVIDE(SUM(month), COUNT(name))",
+    "sql": "SELECT AVG(month) FROM longest_absense_from_school"
+  },
+  {
+    "question": "How many students have been absent above 2 months?",
+    "evidence": "absent above 2 months refers to month > 2;",
+    "sql": "SELECT COUNT(name) FROM longest_absense_from_school WHERE month > 2"
+  },
+  {
+    "question": "Mention the name of students who filed for bankruptcy and have never been absent from school.",
+    "evidence": "have never been absent refers to month = 0;",
+    "sql": "SELECT T1.name FROM longest_absense_from_school AS T1 INNER JOIN filed_for_bankrupcy AS T2 ON T1.name = T2.name WHERE T1.month = 0"
+  },
+  {
+    "question": "How many students have been absents for more than 6 months?",
+    "evidence": "absents for more than 6 months refers to month > 6",
+    "sql": "SELECT COUNT(name) FROM longest_absense_from_school WHERE month > 6"
+  },
+  {
+    "question": "How many students has the longest absense from school for 5 months?",
+    "evidence": "absense from school for 5 month refers to month = 5",
+    "sql": "SELECT COUNT(name) FROM longest_absense_from_school WHERE month = 5"
+  },
+  {
+    "question": "Calculate the average enlisted students per organization.",
+    "evidence": "average = DIVIDE(FLOOR(COUNT(NAME), COUNT(DISTINCT organ)));",
+    "sql": "SELECT CAST(COUNT(NAME) AS REAL) * 100 / COUNT(DISTINCT organ) FROM enlist"
+  },
+  {
+    "question": "List any five female students' names who enlisted for the air force.",
+    "evidence": "female students refers to enlist.name who are NOT in male.name; air force refers to organ = 'air_force';",
+    "sql": "SELECT T1.name FROM enlist AS T1 LEFT JOIN male AS T2 ON T2.name = T1.name WHERE T2.name IS NULL AND T1.organ = 'air_force' LIMIT 5"
+  },
+  {
+    "question": "How many students are filed for bankruptcy?",
+    "evidence": "",
+    "sql": "SELECT COUNT(name) FROM filed_for_bankrupcy"
+  },
+  {
+    "question": "What is the organization enlisted by student168?",
+    "evidence": "organization refers to organ; student168 is a name of student;",
+    "sql": "SELECT organ FROM enlist WHERE name = 'student168'"
+  },
+  {
+    "question": "What is the percentage difference between the attendence of disabled and non-disable students? Do the disable students show better attendance than non-disable students?",
+    "evidence": "difference = MULTIPLY(DIVIDE(SUBTRACT(COUNT(longest_absense_from_school.name that is in disabled.name), COUNT(longest _absense_from_school.name that is NOT in disabled.name), longest _absense_from_school.name), 100)); IF COUNT(longest_absense_from_school.name that is in disabled.name) < COUNT(longest _absense_from_school.name that is NOT in disabled.name), it means, the disabled students have better attendance than non-disabled students; IF COUNT(longest_absense_from_school.name that is in disabled.name) > COUNT(longest _absense_from_school.name that is NOT in disabled.name), it means the disabled students do not have a better attendance than non-disabled students;",
+    "sql": "SELECT CAST((SUM(IIF(T2.name IS NOT NULL AND T1.month = 0, 1, 0)) - SUM(IIF(T2.name IS NULL AND T1.month = 0, 1, 0))) AS REAL) * 100 / COUNT(T1.name), IIF(SUM(IIF(T2.name IS NOT NULL AND T1.month = 0, 1, 0)) - SUM(IIF(T2.name IS NULL AND T1.month = 0, 1, 0)) > 0, 'YES', 'NO') AS isHigh FROM longest_absense_from_school AS T1 LEFT JOIN disabled AS T2 ON T2.name = T1.name"
+  },
+  {
+    "question": "What is the status of payment of student 124?",
+    "evidence": "status of payment is mentioned in no_payment_due; bool = 'pos' means the student has payment due; bool = 'neg' means the student has no payment due; student124 is a name of student;",
+    "sql": "SELECT `bool` FROM no_payment_due WHERE name = 'student124'"
+  },
+  {
+    "question": "Mention the status of payment of student 299.",
+    "evidence": "status of payment is mentioned in no_payment_due; bool = 'pos' means the student has payment due; bool = 'neg' means the student has no payment due; student299 is a name of student;",
+    "sql": "SELECT bool FROM no_payment_due WHERE name = 'student299'"
+  },
+  {
+    "question": "How many students have never been absent in school?",
+    "evidence": "never been absent in school refers to month = 0;",
+    "sql": "SELECT COUNT(name) FROM longest_absense_from_school WHERE month = 0"
+  },
+  {
+    "question": "How many disabled students have zero absences?",
+    "evidence": "zero absences refers to month = 0;",
+    "sql": "SELECT COUNT(T1.name) FROM disabled AS T1 INNER JOIN longest_absense_from_school AS T2 ON T1.name = T2.name WHERE T2.month = 0"
+  },
+  {
+    "question": "How many employed disabled students have zero absences?",
+    "evidence": "employed students refers to disabled.name who are NOT in unemployed.name; zero absences refers to month = 0;",
+    "sql": "SELECT COUNT(T1.name) FROM longest_absense_from_school AS T1 INNER JOIN disabled AS T2 ON T1.name = T2.name INNER JOIN unemployed AS T3 ON T3.name = T2.name WHERE T1.month = 0"
+  },
+  {
+    "question": "How many students are disabled?",
+    "evidence": "",
+    "sql": "SELECT COUNT(name) FROM disabled"
+  },
+  {
+    "question": "How many students are enlisted in the army?",
+    "evidence": "enlisted in the army refers to organ = 'army';",
+    "sql": "SELECT COUNT(name) FROM enlist WHERE organ = 'army'"
+  },
+  {
+    "question": "How many male students join more than one organization?",
+    "evidence": "more than one organization refers to COUNT(organ) > 1",
+    "sql": "SELECT COUNT(T.a) FROM ( SELECT COUNT(DISTINCT T1.name) AS a, COUNT(T2.organ) AS num FROM male AS T1 INNER JOIN enlist AS T2 ON T1.name = T2.name GROUP BY T1.name ) T WHERE T.num > 1"
+  },
+  {
+    "question": "How many unemployed students are enlisted in the Army organization?",
+    "evidence": "organization refers to organ; organ = 'army';",
+    "sql": "SELECT COUNT(T1.name) FROM enlist AS T1 INNER JOIN unemployed AS T2 ON T2.name = T1.name WHERE T1.organ = 'army'"
+  },
+  {
+    "question": "Calculate the average number of female students who are disabled and who joined Foreign Legion organization.",
+    "evidence": "average = DIVIDE(COUNT(disabled.name who are not in male.name WHERE organ = 'foreign_legion'), COUNT(disabled.name)); female students who are disabled refers to disabled.name who are NOT in male.name; organization refers to organ; organ = 'Foreign Legion';",
+    "sql": "SELECT CAST(SUM(IIF(T3.name IS NULL, 1, 0)) AS REAL) / COUNT(T1.name) FROM disabled AS T1 INNER JOIN enlist AS T2 ON T1.name = T2.name LEFT JOIN male AS T3 ON T2.name = T3.name WHERE T2.organ = 'foreign_legion'"
+  },
+  {
+    "question": "List down the enrolled schools and duration of student214.",
+    "evidence": "enrolled schools refers to school; duration refers to month; student214 is a name of student;",
+    "sql": "SELECT school, month FROM enrolled WHERE name = 'student214'"
+  },
+  {
+    "question": "How many disabled male students joined an organization?",
+    "evidence": "organization refers to organ; disabled male students refers to disabled.name who are IN male.name;",
+    "sql": "SELECT COUNT(T1.name) FROM disabled AS T1 LEFT JOIN male AS T2 ON T2.name = T1.name INNER JOIN enlist AS T3 ON T3.name = T2.name"
+  },
+  {
+    "question": "List out the number of students who filed for bankruptcy and enlisted in navy.",
+    "evidence": "navy refers to organ = 'navy';",
+    "sql": "SELECT COUNT(T1.name) FROM enlist AS T1 INNER JOIN filed_for_bankrupcy AS T2 ON T1.name = T2.name WHERE T1.organ = 'navy'"
+  }
+]

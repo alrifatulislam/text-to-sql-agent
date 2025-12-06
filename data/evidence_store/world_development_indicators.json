@@ -1,0 +1,527 @@
+[
+  {
+    "question": "What's the description of the series code SM.POP.TOTL for Aruba?",
+    "evidence": "Aruba is the name of the country where ShortName = 'Aruba'",
+    "sql": "SELECT T2.Description FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T1.ShortName = 'Aruba' AND T2.Seriescode = 'SM.POP.TOTL'"
+  },
+  {
+    "question": "Please list the countries in Latin America & Caribbean with a note on the series code SM.POP.TOTL.",
+    "evidence": "Countries refer to the ShortName; Latin America & Caribbean is the name of the region",
+    "sql": "SELECT T1.SHORTNAME, T2.Description FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T1.Region = 'Latin America & Caribbean' AND T2.Seriescode = 'SM.POP.TOTL'"
+  },
+  {
+    "question": "Among the countries with note on the series code SM.POP.TOTL, how many of them are in the low-income group?",
+    "evidence": "countries refer to Countrycode; low-income group refers to incomegroup = 'Low income'; with notes refers to description IS NOT NULL; series code SM.POP.TOTL refers to Seriescode = 'SM.POP.TOTL'",
+    "sql": "SELECT COUNT(T1.Countrycode) FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T2.Seriescode = 'SM.POP.TOTL' AND T1.IncomeGroup = 'Low income'"
+  },
+  {
+    "question": "How many low-income countries under the lending category of the International Development Associations have a note on the series code SM.POP.TOTL?",
+    "evidence": "low-income countries are where the incomegroup = Low income",
+    "sql": "SELECT COUNT(T1.Countrycode) FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T1.LendingCategory = 'IDA' AND T2.Seriescode = 'SM.POP.TOTL' AND IncomeGroup = 'Low income'"
+  },
+  {
+    "question": "Among the countries in the High income: OECD group whose currency unit is Euro, how many of them have a note on the series code SP.DYN.AMRT.FE?",
+    "evidence": "countries refer to Countrycode; in the high income refers to incomegroup = 'High'; with notes refers to description IS NOT NULL; series code SP.DYN.AMRT.FE refers to Seriescode = 'SP.DYN.AMRT.FE'",
+    "sql": "SELECT COUNT(T1.Countrycode) FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T1.IncomeGroup = 'High income: OECD' AND T1.CurrencyUnit = 'Euro' AND T2.Seriescode = 'SP.DYN.AMRT.FE'"
+  },
+  {
+    "question": "What is the description of the footnote on the series code AG.LND.FRST.K2 in 1990 for Aruba?",
+    "evidence": "Year = 1990; Aruba is the name of country where ShortName = 'Aruba'",
+    "sql": "SELECT T2.Description FROM Country AS T1 INNER JOIN FootNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T1.ShortName = 'Aruba' AND T2.Seriescode = 'AG.LND.FRST.K2' AND T2.Year = 'YR1990'"
+  },
+  {
+    "question": "On which years did Aruba got a footnote on the series code AG.LND.FRST.K2?",
+    "evidence": "Aruba is the name of country where ShortName = 'Aruba'",
+    "sql": "SELECT T2.Year FROM Country AS T1 INNER JOIN FootNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T1.ShortName = 'Aruba' AND T2.Seriescode = 'AG.LND.FRST.K2'"
+  },
+  {
+    "question": "What is the average adolescent fertility rate of the country whose Alpha2Code is 1A over the years this indicator was calculated.",
+    "evidence": "the average adolescent fertility rate is DIVIDE(SUM(value), SUM(IndicatorName like 'adolescent fertility rate%'))",
+    "sql": "SELECT AVG(T2.Value) FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.Countrycode WHERE T1.Alpha2Code = '1A' AND T2.IndicatorName LIKE 'adolescent fertility rate%'"
+  },
+  {
+    "question": "List down the series codes in which the topic is about Environment: Emissions and the license type is restricted. Please include their alpha code.",
+    "evidence": "",
+    "sql": "SELECT SeriesCode FROM Series WHERE Topic = 'Environment: Emissions' AND LicenseType = 'Restricted'"
+  },
+  {
+    "question": "What is the series note description of the series \"SP.DYN.TO65.MA.ZS\" which covers the topic \"Health: Mortality\" in 1967?",
+    "evidence": "in 1967 refers to Year = 'YR1967'",
+    "sql": "SELECT T2.Description FROM Series AS T1 INNER JOIN SeriesNotes AS T2 ON T1.SeriesCode = T2.Seriescode WHERE T1.SeriesCode = 'SP.DYN.TO65.MA.ZS' AND T1.Topic = 'Health: Mortality' AND T2.Year = 'YR1967'"
+  },
+  {
+    "question": "List the sources for the Net Migration in South American countries in 2002.",
+    "evidence": "South American is the name of the region; Year contains '2002'; sources refer to Description; IndicatorName = 'Net migration';",
+    "sql": "SELECT T2.Source FROM CountryNotes AS T1 INNER JOIN Series AS T2 ON T1.Seriescode = T2.SeriesCode INNER JOIN Country AS T3 ON T1.Countrycode = T3.CountryCode INNER JOIN SeriesNotes AS T4 ON T2.SeriesCode = T4.Seriescode WHERE T4.Year LIKE '%2002%' AND T2.IndicatorName = 'Net migration'"
+  },
+  {
+    "question": "Please calculate the percentage of Sub-Saharan African countries which are in the Special trade system.",
+    "evidence": "Sub-Saharan African is the name of the region; SystemOfTrade = 'Special trade system'; countries refer to CountryCode; DIVIDE(COUNT (CountryCode where SystemOfTrade = 'Special trade system' and Region = 'Sub-Saharan Africa'), COUNT(CountryCode where Region = 'Sub-Saharan Africa')) as percentage;",
+    "sql": "SELECT  CAST(SUM(CASE WHEN Region = 'Sub-Saharan Africa' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(CountryCode) FROM Country WHERE SystemOfTrade = 'Special trade system'"
+  },
+  {
+    "question": "Mention the series code of countries using pound sterling as their currency unit. Which country belongs to high income group among them.",
+    "evidence": "",
+    "sql": "SELECT DISTINCT T1.CountryCode, T1.CurrencyUnit, T1.IncomeGroup FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T1.CurrencyUnit = 'Pound sterling' AND T1.IncomeGroup LIKE '%high income%'"
+  },
+  {
+    "question": "Which low income country has a series code of DT.DOD.DECT.CD? Name the country code of it.",
+    "evidence": "IncomeGroup = 'Low income';",
+    "sql": "SELECT T1.CountryCode FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T1.IncomeGroup = 'Low income' AND T2.Seriescode = 'DT.DOD.DECT.CD'"
+  },
+  {
+    "question": "List the series code of country with country notes description as \"Data sources : Eurostat\" and state the Wb2Code of these countries.",
+    "evidence": "",
+    "sql": "SELECT T2.seriescode, T1.Wb2Code FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T2.Description = 'Data sources : Eurostat'"
+  },
+  {
+    "question": "What is the percentage of countries in the Middle East and North Africa that have finished reporting on their real external debt?",
+    "evidence": "percentage = divide(count(countrycode where\u00a0 ExternalDebtReportingStatus = 'Actual' ), count(countrycode))*100%; in the Middle East and North Africa refers to region = 'Middle East & North Africa'; have finished reporting on their real external debt refers to ExternalDebtReportingStatus = 'Actual'",
+    "sql": "SELECT CAST(SUM(CASE WHEN ExternalDebtReportingStatus = 'Actual' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(CountryCode) FROM Country WHERE region = 'Middle East & North Africa'"
+  },
+  {
+    "question": "What proportion of Sub-Saharan Africa's countries have lower middle incomes?",
+    "evidence": "proportion = divide(count(countrycode where incomegroup = 'Low income'), count(countrycode))*100%; Sub-Saharan Africa's countries refers to region = 'Sub-Saharan Africa'; have lower middle incomes refers to incomegroup = 'Low income'",
+    "sql": "SELECT SUM(CASE WHEN IncomeGroup = 'Lower middle income' THEN 1 ELSE 0 END) * 100.0 / COUNT(CountryCode) persentage FROM Country WHERE Region = 'Sub-Saharan Africa'"
+  },
+  {
+    "question": "Please provide the subject of series of Austria.",
+    "evidence": "subject refers to topic; Austria refers to shortname = 'Austria'",
+    "sql": "SELECT DISTINCT T3.Topic FROM CountryNotes AS T1 INNER JOIN Country AS T2 ON T1.Countrycode = T2.CountryCode INNER JOIN Series AS T3 ON T1.Seriescode = T3.SeriesCode WHERE T2.ShortName = 'Austria'"
+  },
+  {
+    "question": "Please list the notes for Aruba on the indicators under the topic of Environment: Energy production & use.",
+    "evidence": "note refers to Description; for Aruba refers to ShortName = 'Aruba'",
+    "sql": "SELECT T2.Description FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode INNER JOIN Series AS T3 ON T2.Seriescode = T3.SeriesCode WHERE T1.ShortName = 'Aruba' AND T3.Topic = 'Environment: Energy production & use'"
+  },
+  {
+    "question": "For the country that has notes on the indicator Inflation, consumer prices, in which region is it in?",
+    "evidence": "indicator Inflation, consumer prices refers to IndicatorName = 'Inflation, consumer prices (annual %)'",
+    "sql": "SELECT T1.Region FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode INNER JOIN Series AS T3 ON T2.Seriescode = T3.SeriesCode WHERE T3.IndicatorName = 'Inflation, consumer prices (annual %)'"
+  },
+  {
+    "question": "How many countries have notes on the indicator Stocks traded, turnover ratio of domestic shares?",
+    "evidence": "indicator Stocks traded, turnover ratio of domestic shares refers to IndicatorName = 'Stocks traded, turnover ratio of domestic shares (%)'",
+    "sql": "SELECT COUNT(T1.Countrycode)  FROM CountryNotes AS T1 INNER JOIN Series AS T2 ON T1.Seriescode = T2.SeriesCode WHERE T2.IndicatorName = 'Stocks traded, turnover ratio of domestic shares (%)'"
+  },
+  {
+    "question": "Among the countries in the group of Heavily Indebted Poor Countries, how many of them are under the lending category of the International Development Associations?",
+    "evidence": "group of Heavily Indebted Poor Countries is OtherGroups = 'HIPC'; International Development Associations refers to lendingcategory = 'IDA'",
+    "sql": "SELECT COUNT(CountryCode) FROM Country WHERE LendingCategory = 'IDA' AND OtherGroups = 'HIPC'"
+  },
+  {
+    "question": "Please list the descriptions of the series code SM.POP.TOTL for all the countries that are under the lending category of the International Development Associations.",
+    "evidence": "Countries are the Countrycode; International Development Associations refers to lendingcategory = 'IDA'",
+    "sql": "SELECT T2.Description FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T1.LendingCategory = 'IDA' AND T2.Seriescode = 'SM.POP.TOTL'"
+  },
+  {
+    "question": "List the East Asia & Pacific countries which are under the High income: nonOECD group. Please include their alpha code.",
+    "evidence": "the East Asia & Pacific countries are where Region = 'East Asia & Pacific'; High income: nonOECD group is where IncomeGroup = 'High income: nonOECD'",
+    "sql": "SELECT CountryCode, Alpha2Code FROM Country WHERE Region = 'East Asia & Pacific' AND IncomeGroup = 'High income: nonOECD'"
+  },
+  {
+    "question": "What are the Indicator names and aggregation methods when the topic is Economic Policy & Debt: Balance of payments: Capital & financial account?",
+    "evidence": "",
+    "sql": "SELECT IndicatorName, AggregationMethod FROM Series WHERE Topic = 'Economic Policy & Debt: Balance of payments: Capital & financial account'"
+  },
+  {
+    "question": "List down the World Bank code of the countries whose country note has described \"Data source : Human Mortality Database by University of California, Berkeley, and Max Planck Institute for Demographic Research.\"? Please include their lending category.",
+    "evidence": "World Bank code refers to Wb2code; Data source refers to Description",
+    "sql": "SELECT DISTINCT T1.Wb2code, T1.LendingCategory FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T2.Description = 'Data source : Human Mortality Database by University of California, Berkeley, and Max Planck Institute for Demographic Research.' AND T1.LendingCategory != ''"
+  },
+  {
+    "question": "Find the countries in south Asia which are in the low-income group. What is the source of their recent income and expenditure data? List it alongside the table name of the countries.",
+    "evidence": "South Asia is the name of the region; IncomeGroup = 'Low income';",
+    "sql": "SELECT TableName, SourceOfMostRecentIncomeAndExpenditureData FROM Country WHERE Region = 'South Asia' AND IncomeGroup = 'Low income'"
+  },
+  {
+    "question": "List down 10 country codes and it's short names.",
+    "evidence": "",
+    "sql": "SELECT CountryCode, ShortName FROM Country LIMIT 10"
+  },
+  {
+    "question": "Which countries use Euro as their currency? List down the table name.",
+    "evidence": "CurrencyUnit = 'Euro';",
+    "sql": "SELECT TableName FROM Country WHERE CurrencyUnit = 'Euro'"
+  },
+  {
+    "question": "Which high income group countries are from Asia?",
+    "evidence": "Asia is the name of the region;",
+    "sql": "SELECT CountryCode, Region FROM Country WHERE (IncomeGroup = 'High income: OECD' OR IncomeGroup = 'High income: nonOECD') AND Region LIKE '%Asia%'"
+  },
+  {
+    "question": "Which country have completed vital registration? List all the countries.",
+    "evidence": "have completed vital registration refers to VitalRegistrationComplete = Yes; country name refers to ShortName",
+    "sql": "SELECT ShortName FROM Country WHERE VitalRegistrationComplete = 'Yes'"
+  },
+  {
+    "question": "Which form of government has more countries that have completed the actual external debt reporting between the two types of government accounting concepts, budgetary central government vs. consolidated central government?",
+    "evidence": "have completed the actual external debt reporting refers to ExternalDebtReportingStatus = 'Actual'",
+    "sql": "SELECT SUM(CASE WHEN GovernmentAccountingConcept = 'Budgetary central government' THEN 1 ELSE 0 END), SUM(CASE WHEN GovernmentAccountingConcept = 'Consolidated central government' THEN 1 ELSE 0 END) central_nums FROM country WHERE ExternalDebtReportingStatus = 'Actual'"
+  },
+  {
+    "question": "Please list the full names of any three countries that have their series code with a description of UN Energy Statistics (2014).",
+    "evidence": "full name refers to longname",
+    "sql": "SELECT DISTINCT T2.LongName FROM CountryNotes AS T1 INNER JOIN Country AS T2 ON T1.Countrycode = T2.CountryCode WHERE T1.Description = 'Sources: UN Energy Statistics (2014)' LIMIT 3"
+  },
+  {
+    "question": "What is the series code for Germany and what is its description?",
+    "evidence": "Germany refers to shortname = 'Germany'",
+    "sql": "SELECT T1.Seriescode, T1.Description FROM CountryNotes AS T1 INNER JOIN Country AS T2 ON T1.CountryCode = T2.CountryCode WHERE T2.ShortName = 'Germany'"
+  },
+  {
+    "question": "Please list the countries under the lending category of the International Development Associations and have a external debt reporting finished by estimation.",
+    "evidence": "countries refer to the ShortName; International Development Associations refers to lendingcategory = 'IDA'; have a external debt reporting finished by estimation refers to ExternalDebtReportingStatus = 'Estimate'",
+    "sql": "SELECT ShortName, ExternalDebtReportingStatus FROM Country WHERE LendingCategory = 'IDA'"
+  },
+  {
+    "question": "How many footnotes did Aruba got on different series code in the year 2002?",
+    "evidence": "Aruba is the name of country where ShortName = 'Aruba'",
+    "sql": "SELECT COUNT(T2.SeriesCode) FROM Country AS T1 INNER JOIN FootNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T1.ShortName = 'Aruba' AND T2.Year = 'YR2002'"
+  },
+  {
+    "question": "List out the series code and country code of the poor countries that located in Latin American & Carribbean.",
+    "evidence": "Latin American & Carribbean is the name of the region; poor countries refers to IncomeGroup = 'Low income';",
+    "sql": "SELECT T2.SeriesCode, T2.CountryCode FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T1.Region = 'Latin America & Caribbean' AND t1.incomegroup = 'Low income'"
+  },
+  {
+    "question": "Mention the series code of countries using Australian dollar as their currency unit. Which country belongs to middle income group among them.",
+    "evidence": "middle income group refers to IncomeGroup = 'Low middle income';",
+    "sql": "SELECT T1.CountryCode, T2.SeriesCode FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T1.CurrencyUnit = 'Australian dollar' AND T1.IncomeGroup = 'Lower middle income'"
+  },
+  {
+    "question": "List out the country code and country name of the rich countries using Euro as their currency unit",
+    "evidence": "Non-OECD and OECD countries can be regarded as rich countries for those that are part of the High Income Group;",
+    "sql": "SELECT DISTINCT T1.CountryCode, T2.CountryName FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.CurrencyUnit = 'Euro' AND (T1.IncomeGroup = 'High income: OECD' OR T1.IncomeGroup = 'High income: nonOECD')"
+  },
+  {
+    "question": "List out the table name and currency unit of countries using series code as FP.CPI.TOTL",
+    "evidence": "",
+    "sql": "SELECT T1.TableName, T1.CurrencyUnit FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T2.SeriesCode = 'FP.CPI.TOTL'"
+  },
+  {
+    "question": "State the table name of country with description of \"Covers mainland Tanzania only\".",
+    "evidence": "",
+    "sql": "SELECT DISTINCT T1.TableName FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T2.Description = 'Covers mainland Tanzania only.'"
+  },
+  {
+    "question": "Write down the description and series code of Benin in year 2005.",
+    "evidence": "Benin is the short name of the country; year 2005 refers to Year = 'YR2005';",
+    "sql": "SELECT T2.Description, T2.Seriescode FROM Country AS T1 INNER JOIN FootNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T1.TableName = 'Benin' AND T2.Year = 'YR2005'"
+  },
+  {
+    "question": "How many countries are using the same type of currency? Please list the short names of any 3 countries.",
+    "evidence": "any 3 countries refers to count(shortname)>3",
+    "sql": "SELECT ShortName FROM country WHERE currencyunit = 'U.S. dollar' LIMIT 3"
+  },
+  {
+    "question": "What South Asian nations have low incomes? Please include the entire names of the nations in your answer.",
+    "evidence": "South Asian nations refers to region = 'South Asia'; have low incomes refers to incomegroup = 'Low income'; the entire names refers to longname",
+    "sql": "SELECT LongName FROM Country WHERE IncomeGroup = 'Low income' AND Region = 'South Asia'"
+  },
+  {
+    "question": "Please provide full name of any two countries using special trade system.",
+    "evidence": "full name refers to longname; using special trade system refers to systemoftrade = 'Special trade system'",
+    "sql": "SELECT LongName FROM Country WHERE SystemOfTrade = 'Special trade system' LIMIT 2"
+  },
+  {
+    "question": "Please list the countries that got the footnote \"Data are classified as official aid.\" on the series code DC.DAC.AUSL.CD in 2002.",
+    "evidence": "countries are the Countrycode; footnote refers to Description = 'Data are classified as official aid'",
+    "sql": "SELECT T1.SHORTNAME FROM Country AS T1 INNER JOIN FootNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T2.Description = 'Data are classified as official aid.' AND T2.Seriescode = 'DC.DAC.AUSL.CD' AND T2.Year LIKE '%2002%'"
+  },
+  {
+    "question": "For how many consecutive years did Aruba get a footnote on the series code BX.KLT.DINV.CD.WD?",
+    "evidence": "Aruba is the name of country where ShortName = 'Aruba'",
+    "sql": "SELECT COUNT(T2.Year) FROM Country AS T1 INNER JOIN FootNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T1.ShortName = 'Aruba' AND T2.Seriescode = 'BX.KLT.DINV.CD.WD'"
+  },
+  {
+    "question": "What is the average value of Adjusted net enrolment rate, primary, both sexes (%) indicator in Algeria from 1975 to 1980?",
+    "evidence": "the average value of Adjusted net enrolment rate, primary, both sexes (%) is DIVIDE(SUM(Value), SUM(IndicatorName = 'Adjusted net enrolment rate, primary, both sexes (%)')); Year BETWEEN 1975 AND 1980; Algeria is the name of country where CountryName = 'Algeria'",
+    "sql": "SELECT CAST(SUM(Value) AS REAL) / COUNT(CountryCode) FROM Indicators WHERE CountryName = 'Algeria' AND Year > 1974 AND Year < 1981 AND IndicatorName = 'Adjusted net enrolment rate, primary, both sexes (%)'"
+  },
+  {
+    "question": "In 1970, how many Middle Eastern & North African countries whose value for CO2 emissions from gaseous fuel consumption (kt) indicator is more than 600?",
+    "evidence": "Year = 1970; Middle East & North Africa is the name of the region where Region = 'Middle East & North Africa'; CO2 emissions from gaseous fuel consumption (kt) is the name of indicator where IndicatorName = 'CO2 emissions from gaseous fuel consumption (kt)'",
+    "sql": "SELECT COUNT(T2.CountryCode)  FROM Indicators AS T1 INNER JOIN Country AS T2 ON T1.CountryCode = T2.CountryCode WHERE T2.Region = 'Middle East & North Africa' AND T1.IndicatorName = 'CO2 emissions FROM gaseous fuel consumption (kt)' AND T1.Year = 1970 AND T1.Value > 600"
+  },
+  {
+    "question": "Please write down the footnote descriptions of Albania in 1981.",
+    "evidence": "Albania is the name of country where Country = 'Albania'",
+    "sql": "SELECT DISTINCT T1.Description FROM FootNotes AS T1 INNER JOIN Country AS T2 ON T1.Countrycode = T2.CountryCode WHERE T1.Year = 'YR1981' AND T2.ShortName = 'Albania'"
+  },
+  {
+    "question": "Enumerate the footnote narratives of The Bahamas under the series code SH.DTH.IMRT in the year 1984.",
+    "evidence": "narratives is Description; The Bahamas is the name of the country where Country = 'The Bahamas'",
+    "sql": "SELECT DISTINCT T1.Description FROM FootNotes AS T1 INNER JOIN Country AS T2 ON T1.Countrycode = T2.CountryCode WHERE T1.Year = 'YR1984' AND T2.ShortName = 'The Bahamas' AND T1.Seriescode = 'SH.DTH.IMRT'"
+  },
+  {
+    "question": "What is the topic of the series when the Total reserves minus gold (current US$) indicator of Haiti hit the value of 3,000,000 in 1961? Please include its series code and license type.",
+    "evidence": "Total reserves minus gold (current US$) is the IndicatorName; Haiti is the CountryName; Year = 1961",
+    "sql": "SELECT T2.Topic, T2.Seriescode, T2.LicenseType FROM Indicators AS T1 INNER JOIN Series AS T2 ON T1.IndicatorName = T2.IndicatorName WHERE T1.Year = 1961 AND T1.CountryName = 'Haiti' AND T1.IndicatorName = 'Total reserves minus gold (current US$)' AND T1.Value = 3000000"
+  },
+  {
+    "question": "What are the sources for the data of children who finished primary school education in Latin America & Caribbean countries?",
+    "evidence": "Latin America & Caribbean is the name of the region; children who finished primary school education refer to IndicatorName = 'Out-of-school children of primary school age, both sexes (number)'; sources refer to Description;",
+    "sql": "SELECT DISTINCT T2.Source FROM Footnotes AS T1 INNER JOIN Series AS T2 ON T1.Seriescode = T2.SeriesCode INNER JOIN Country AS T3 ON T1.Countrycode = T3.CountryCode WHERE T3.Region = 'Latin America & Caribbean' AND T2.IndicatorName = 'Children out of school, primary'"
+  },
+  {
+    "question": "In the countries for which the latest trade data are from 2013, what was the GDP growth in 2014? List them in the ascending order of GDP.",
+    "evidence": "IndicatorName = 'GDP growth (annual %)'; Year = 2014;",
+    "sql": "SELECT DISTINCT T1.CountryCode, T2.Value FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.LatestTradeData = 2013 AND T2.IndicatorName LIKE 'GDP growth (annual %)' AND T2.year = 2014 AND T2.Value > 0 ORDER BY T2.Value ASC"
+  },
+  {
+    "question": "How many low income countries are there in South Asia?",
+    "evidence": "South Asia is the name of the region; IncomeGroup = 'Low income';",
+    "sql": "SELECT COUNT(CountryCode) FROM Country WHERE Region = 'South Asia' AND IncomeGroup = 'Low income'"
+  },
+  {
+    "question": "Which upper middle income country has the lowest value of CO2 emissions (kt)?",
+    "evidence": "IncomeGroup = 'Upper middle income'; IndicatorName = 'CO2 emissions (kt); the lowest value refers to MIN(Value);",
+    "sql": "SELECT T1.CountryCode FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.IncomeGroup = 'Upper middle income' AND T2.IndicatorName = 'CO2 emissions (kt)' ORDER BY T2.Value ASC LIMIT 1"
+  },
+  {
+    "question": "What is the minimum of International migrant stock, total of heavily indebted poor countries?",
+    "evidence": "IndicatorName = 'International migrant stock, total'; heavily indebted poor countries referred to by its abbreviated 'HIPC' = OtherGroups; MIN(Value);",
+    "sql": "SELECT MIN(T2.Value) FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.OtherGroups = 'HIPC' AND T2.IndicatorName = 'International migrant stock, total'"
+  },
+  {
+    "question": "Please list the indicator names belonging to Education: Inputs topic in 2000.",
+    "evidence": "Year = 'YR2000';",
+    "sql": "SELECT DISTINCT T2.IndicatorName FROM Footnotes AS T1 INNER JOIN Series AS T2 ON T1.Seriescode = T2.SeriesCode WHERE T1.Year = 'YR2000' AND T2.Topic = 'Education: Inputs'"
+  },
+  {
+    "question": "What percentage of countries in South Asia have the Life expectancy at birth, female (years) greater than 50?",
+    "evidence": "South Asia is the name of the region; IndicatorName = 'Life expectancy at birth, female (years)'; greater than 50 refers to Value>50; DIVIDE(COUNT(CountryCode where IndicatorName = 'Life expectancy at birth, female (years)'; Value>50; Region = 'South Asia'), COUNT(CountryCode where Region = 'South Asia')) as percentage;",
+    "sql": "SELECT CAST(SUM(CASE WHEN T2.value > 50 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.CountryCode) FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.Region = 'South Asia' AND T2.IndicatorName = 'Life expectancy at birth, female (years)'"
+  },
+  {
+    "question": "From 1960 to 1965, which country had the highest Death rate, crude (per 1,000 people)?",
+    "evidence": "IndicatorName = 'Death rate, crude (per 1,000 people)'; the highest refers to MAX(Value); from 1960 to 1965 refers to Year between '1960' and '1965'; country refers to CountryName;",
+    "sql": "SELECT CountryName FROM Indicators WHERE Year BETWEEN 1960 AND 1965 AND IndicatorName = 'Death rate, crude (per 1,000 people)' ORDER BY Value DESC LIMIT 1"
+  },
+  {
+    "question": "Please list the indicator names of Arab World whose values are higher than 50 in 1960.",
+    "evidence": "Arab World refers to CountryName; Year = '1960'; values are higher than 50 refers to Value>50;",
+    "sql": "SELECT IndicatorName FROM Indicators WHERE CountryName = 'Arab World' AND Year = 1960 AND Value > 50"
+  },
+  {
+    "question": "Which country has the highest value of Merchandise imports by the reporting economy (current US$)?",
+    "evidence": "country refers to CountryName; the highest value implies MAX(Value); IndicatorName = 'Merchandise imports by the reporting economy (current US$)';",
+    "sql": "SELECT CountryName FROM Indicators WHERE IndicatorName = 'Merchandise imports by the reporting economy (current US$)' ORDER BY Value DESC LIMIT 1"
+  },
+  {
+    "question": "Please list annual indicator names which have values of more than 100 in 1965.",
+    "evidence": "Annual refers to Periodicity; values of more than 100 implies Value>100; Year = '1965';",
+    "sql": "SELECT DISTINCT T2.IndicatorName FROM Indicators AS T1 INNER JOIN Series AS T2 ON T1.IndicatorName = T2.IndicatorName WHERE T1.Year = 1965 AND T1.Value > 100 AND T2.Periodicity = 'Annual'"
+  },
+  {
+    "question": "From 1968 to 1970, what are indicator names whose license type is open and values are less than 100?",
+    "evidence": "From 1968 to 1970 refers to Year between '1968' and '1970'; values are less than 100 imply Value<100;",
+    "sql": "SELECT DISTINCT T1.IndicatorName FROM Indicators AS T1 INNER JOIN Series AS T2 ON T1.IndicatorName = T2.IndicatorName WHERE T1.Year >= 1968 AND T1.Year < 1971 AND T2.LicenseType = 'Open' AND T1.Value < 100"
+  },
+  {
+    "question": "Please list out all annual indicator names of Sudan in 1961?",
+    "evidence": "Sudan is the name of the country; Periodicity = 'Annual'; Year = '1961'",
+    "sql": "SELECT T1.IndicatorName FROM Indicators AS T1 INNER JOIN Series AS T2 ON T1.IndicatorName = T2.IndicatorName WHERE T1.CountryName = 'Sudan' AND T1.Year = 1961 AND T2.Periodicity = 'Annual'"
+  },
+  {
+    "question": "List out the series code of countries using Euro as their currency unit.",
+    "evidence": "",
+    "sql": "SELECT DISTINCT T2.SeriesCode FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T1.CurrencyUnit = 'Euro'"
+  },
+  {
+    "question": "Mention the series code of countries using Hong Kong dollar as their currency unit.",
+    "evidence": "",
+    "sql": "SELECT T2.SeriesCode FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T1.CurrencyUnit = 'Hong Kong dollar'"
+  },
+  {
+    "question": "List out the country name of lower earning countries",
+    "evidence": "lower earning countries refer to IncomeGroup = 'Low income';",
+    "sql": "SELECT DISTINCT T2.CountryName FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.IncomeGroup = 'Low income'"
+  },
+  {
+    "question": "How many of the countries name start with alphabet A? List down the Alpha2Code of them.",
+    "evidence": "countries name starts with alphabet A refers to shortname like 'A%';",
+    "sql": "SELECT COUNT(ShortName) FROM Country WHERE ShortName LIKE 'A%' UNION SELECT alpha2code FROM country WHERE shortname LIKE 'A%'"
+  },
+  {
+    "question": "Name the countries' long name with national accounts base year prior to 1980.",
+    "evidence": "national accounts base year prior to 1980 means before 1980 and refers to NationalAccountsBaseYear<1980;",
+    "sql": "SELECT LongName FROM Country WHERE NationalAccountsBaseYear < '1980' AND NationalAccountsBaseYear != ''"
+  },
+  {
+    "question": "What are the footnote description of Finland in year 2000?",
+    "evidence": "Finland is the short name of the country; year 2000 refers to Year = 'YR2000';",
+    "sql": "SELECT DISTINCT T2.Description FROM Country AS T1 INNER JOIN FootNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T1.TableName = 'Finland' AND T2.Year = 'YR2000'"
+  },
+  {
+    "question": "List the long name of countries with indicator name in 1980.",
+    "evidence": "with any indicator name implies IndicatorName is not NULL; Year = '1980';",
+    "sql": "SELECT DISTINCT T1.LongName FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode WHERE T2.Year = 1980 AND T2.IndicatorName IS NOT NULL"
+  },
+  {
+    "question": "State the currency of Malaysia and what are the indicator code used by this country in 1970?",
+    "evidence": "Malaysia is the name of the country; currency refers to CurrencyUnit; Year = '1970';",
+    "sql": "SELECT T1.currencyunit, T2.IndicatorCode FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.TableName = 'Malaysia' AND T2.Year = 1970"
+  },
+  {
+    "question": "How many footnotes have been made in year 1980 and what are the table names of these countries that made the footnotes?",
+    "evidence": "year 1980 refers to Year = 'YR1980';",
+    "sql": "SELECT COUNT(T2.Description) FROM Country AS T1 INNER JOIN FootNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T2.Year = 'YR1980' UNION ALL SELECT DISTINCT T1.TableName FROM Country AS T1 INNER JOIN FootNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T2.Year = 'YR1980'"
+  },
+  {
+    "question": "Among the low income countries, which country has the lowest fertility rate?",
+    "evidence": "fertility rate refers to IndicatorName = 'Adolescent fertility rate (births per 1,000 women ages 15-19)'; lowest refers to MIN(Value); IncomeGroup = 'Low income';",
+    "sql": "SELECT T2.CountryName FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.IncomeGroup = 'Low income' AND T2.IndicatorName = 'Adolescent fertility rate (births per 1,000 women ages 15-19)' ORDER BY T2.Value LIMIT 1"
+  },
+  {
+    "question": "How much is the total urban population of middle income countries in 1960?",
+    "evidence": "IncomeGroup = 'Middle income'; Year = 1960; urban population refers to IndicatorName;",
+    "sql": "SELECT SUM(T2.Value) FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.IncomeGroup LIKE '%middle income' AND T2.Year = 1960 AND T2.IndicatorName = 'Urban population'"
+  },
+  {
+    "question": "How many countries using the 1993 System of National Accounts methodology?",
+    "evidence": "use the 1993 System of National Accounts methodology refers to SystemOfNationalAccounts = '1993 System of National Accounts methodology.'",
+    "sql": "SELECT COUNT(CountryCode) FROM Country WHERE SystemOfNationalAccounts = 'Country uses the 1993 System of National Accounts methodology.'"
+  },
+  {
+    "question": "Which country have conducted population census from 2010 until 2012 and have completed vital registration?",
+    "evidence": "from 2010 until 2012 refers to LatestPopulationCensus between '2010' and '2012'; have completed vital registration refers to VitalRegistrationComplete = 'Yes'; CountryName = ShortName + LongName",
+    "sql": "SELECT ShortName, LongName FROM Country WHERE LatestPopulationCensus >= 2010 AND LatestPopulationCensus < 2013 AND VitalRegistrationComplete = 'Yes'"
+  },
+  {
+    "question": "Which country have the highest CO2 emissions in 1960?",
+    "evidence": "which country refers to countryname; the highest CO2 emissions refers to max(value where indicatorname = 'CO2 emissions (metric tons per capita)'); in 1960 refers to year = '1970'",
+    "sql": "SELECT CountryName FROM Indicators WHERE Year = 1960 AND IndicatorName = 'CO2 emissions (metric tons per capita)' ORDER BY Value DESC LIMIT 1"
+  },
+  {
+    "question": "What country have the series code of SP.DYN.CBRT.IN?",
+    "evidence": "what country refers to ShortName",
+    "sql": "SELECT T1.ShortName FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T2.SeriesCode = 'SP.DYN.CBRT.IN'"
+  },
+  {
+    "question": "Which country have data classified as official aid?",
+    "evidence": "which country refers to ShortName; have data classified as official aid refers to description = 'Data are classified as official aid.'",
+    "sql": "SELECT DISTINCT T1.CountryCode FROM Country AS T1 INNER JOIN FootNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T2.Description = 'Data are classified as official aid.'"
+  },
+  {
+    "question": "What country have its data estimated based on regression?",
+    "evidence": "what country refers to LongName; have its data estimated based on regression refers to description = 'Estimates are based on regression.'",
+    "sql": "SELECT DISTINCT T1.ShortName FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T2.Description = 'Estimates are based on regression.'"
+  },
+  {
+    "question": "In 1960, what is largest population for country with upper middle income?",
+    "evidence": "in 1960 refers to year = '1960'; the largest population refers to max(value where IndicatorName = 'Population, total'); country with upper middle income refers to incomegroup = 'Upper middle income'",
+    "sql": "SELECT MAX(T2.Value) FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.IncomeGroup = 'Upper middle income' AND T2.Year = 1960 AND T2.IndicatorName = 'Population, total'"
+  },
+  {
+    "question": "How many countries uses the 1968 System of National Accounts methodology?",
+    "evidence": "uses the 1968 System of National Accounts methodology refers to SystemOfNationalAccounts = '1968 System of National Accounts methodology'",
+    "sql": "SELECT COUNT(CountryCode)  FROM Country WHERE SystemOfNationalAccounts = 'Country uses the 1968 System of National Accounts methodology.'"
+  },
+  {
+    "question": "What upper middle income country under East Asia & Pacific region which covers the topic about Social Protection & Labor: Migration\n? Indicate the short name of the said country.",
+    "evidence": "upper middle income country refers to incomegroup = 'Upper middle income'",
+    "sql": "SELECT DISTINCT T1.ShortName FROM Country AS T1 INNER JOIN footnotes AS T2 ON T1.CountryCode = T2.CountryCode INNER JOIN Series AS T3 ON T2.Seriescode = T3.SeriesCode WHERE T1.IncomeGroup = 'Upper middle income' AND T1.Region = 'East Asia & Pacific' AND T3.Topic = 'Social Protection & Labor: Migration'"
+  },
+  {
+    "question": "Name the country in which the topic is about Poverty: Shared Prosperity. Indicate the long name of the country.",
+    "evidence": "",
+    "sql": "SELECT DISTINCT T1.LongName FROM Country AS T1 INNER JOIN footnotes AS T2 ON T1.CountryCode = T2.Countrycode INNER JOIN Series AS T3 ON T2.Seriescode = T3.SeriesCode WHERE T3.Topic = 'Poverty: Shared prosperity'"
+  },
+  {
+    "question": "What country has the latest trade data with a series code of \"SP.DYN.CDRT.IN\n\"? List the table name of the country.",
+    "evidence": "the latest trade data refers to LatestTradeData = '2013'; with a series code of \"SP.DYN.CDRT.IN\n\" refers to indicatorcode = 'SP.DYN.CDRT.IN'",
+    "sql": "SELECT DISTINCT T1.TableName FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.LatestTradeData = 2013 AND T2.IndicatorCode = 'SP.DYN.CDRT.IN'"
+  },
+  {
+    "question": "Which country has the lowest percentage of arable land?",
+    "evidence": "which country refers to countryname; the lowest percentage of arable land refers to min(value where indicatorname = 'Arable land (% of land area)')",
+    "sql": "SELECT CountryName FROM Indicators WHERE IndicatorName LIKE 'Arable land (% of land area)' ORDER BY Value DESC LIMIT 1"
+  },
+  {
+    "question": "What are the subjects of series that have a restricted type of license?",
+    "evidence": "subjects refers to topic; a restricted type of license refers to\u00a0 licenseType = 'Restricted'",
+    "sql": "SELECT DISTINCT Topic FROM Series WHERE LicenseType = 'Restricted'"
+  },
+  {
+    "question": "Which countries in the upper middle income category still have unfinished external debt reporting? Please provide the country codes in your answer.",
+    "evidence": "in the upper middle income category refers to incomegroup = 'Upper middle income'; still have unfinished external debt reporting refers to ExternalDebtReportingStatus = 'Preliminary'",
+    "sql": "SELECT CountryCode FROM Country WHERE IncomeGroup = 'Upper middle income' AND ExternalDebtReportingStatus = 'Preliminary'"
+  },
+  {
+    "question": "From 1961 to 1980, what was the highest percentage of land used for agriculture in the Republic of Benin?",
+    "evidence": "from 1961 to 1980 refers to year between '1961' and '1980'; the highest percentage of land used for agriculture refers to max(value where IndicatorName = 'Agricultural land (% of land area)'); in the Republic of Benin refers to longname = 'Republic of Benin'",
+    "sql": "SELECT MAX(T1.Value) FROM Indicators AS T1 INNER JOIN Country AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.Year >= 1961 AND T1.Year < 1981 AND T1.IndicatorName LIKE 'Agricultural land (% of land area)' AND T2.LongName = 'Republic of Benin'"
+  },
+  {
+    "question": "What was the deposit interest rate in the Commonwealth of Australia in 1979 in percentage?",
+    "evidence": "deposit interest rate refers to value where IndicatorName = 'Deposit interest rate (%)'; in the Commonwealth of Australia refers to\u00a0 LongName = 'Commonwealth of Australia'; in 1979 refers to Year = '1979'",
+    "sql": "SELECT T1.Value FROM Indicators AS T1 INNER JOIN Country AS T2 ON T1.CountryCode = T2.CountryCode WHERE T2.LongName = 'Commonwealth of Australia' AND T1.IndicatorName = 'Deposit interest rate (%)' AND T1.Year = 1979"
+  },
+  {
+    "question": "Which nation completed its external debt reporting in 1980 and had a Land under cereal production value of 3018500?",
+    "evidence": "completed its external debt reporting refers to ExternalDebtReportingStatus = 'Actual'; in 1980 refers to year = 1980; Land under cereal production value of 3018500 refers to value = 3018500",
+    "sql": "SELECT T2.CountryCode FROM Indicators AS T1 INNER JOIN Country AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.IndicatorName LIKE 'Land under cereal production%' AND T1.Value = 3018500 AND T1.Year = 1980 AND T2.ExternalDebtReportingStatus = 'Actual'"
+  },
+  {
+    "question": "What portion of the nations in Latin America and the Caribbean had more than 50% of their land used for agriculture in 1961?",
+    "evidence": "portion = divide(count(CountryName where Year = '1961' and Value>50), count(CountryName))*100%; nations in Latin America and the Caribbean refers to region = 'Latin America & Caribbean';\u00a0 more than 50% of their land used for agriculture refers to value where indicatorname = 'Agricultural land (% of land area)'>50; in 1961 refers to Year = '1961'",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.Value > 50 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.CountryCode) FROM Indicators AS T1 INNER JOIN Country AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.Year = 1961 AND T2.Region = 'Latin America & Caribbean' AND indicatorname = 'Agricultural land (% of land area)'"
+  },
+  {
+    "question": "What are the full names of the countries in South Asia that belongs to the low income group?",
+    "evidence": "full name refers to longname; the countries in South Asia refer to region = 'South Asia'; belongs to the low income group refers to incomegroup = 'Low income'",
+    "sql": "SELECT LongName FROM Country WHERE IncomeGroup = 'Low income' AND Region = 'South Asia'"
+  },
+  {
+    "question": "What is the indicator code for Mobile Cellular Subscriptions of Brazil?",
+    "evidence": "Mobile Cellular Subscriptions refers to indicatorname = 'Mobile cellular subscriptions'; Brazil refers to CountryName = 'Brazil'",
+    "sql": "SELECT DISTINCT IndicatorCode FROM Indicators WHERE CountryName = 'Brazil' AND IndicatorName = 'Mobile cellular subscriptions'"
+  },
+  {
+    "question": "In Sub-Saharan Africa, how many female out-of-school children of primary school age are there in the country with the higest number of female out-of-school children of primary school age? Indicate the year of when it was recorded.",
+    "evidence": "in Sub-Saharan Africa refers to Region = 'Sub-Saharan Africa'; the higest number of female out-of-school children of primary school age refers to max(value where IndicatorName = 'Out-of-school children of primary school age, female (number)')",
+    "sql": "SELECT MAX(T1.value), T1.year FROM indicators AS T1 INNER JOIN country AS T2 ON T1.CountryCode = T2.CountryCode WHERE T2.Region = 'Sub-Saharan Africa' AND T1.IndicatorName = 'Out-of-school children of primary school age, female (number)'"
+  },
+  {
+    "question": "What is the series code for number of infant deaths in year 1965 for the country whose full name is Islamic State of Afghanistan?",
+    "evidence": "number of infant deaths refers to IndicatorName = 'Number of infant deaths'; in year 1965 refers to Year = '1965'; full name is Islamic State of Afghanistan refers to LongName = 'Islamic State of Afghanistan'",
+    "sql": "SELECT DISTINCT T3.Seriescode FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode INNER JOIN CountryNotes AS T3 ON T2.CountryCode = T3.Countrycode WHERE T2.IndicatorName = 'Number of infant deaths' AND T1.LongName = 'Islamic State of Afghanistan' AND T2.Year = 1965"
+  },
+  {
+    "question": "What are the indicator codes for the Republic of Albania in the year 1960?",
+    "evidence": "the Republic of Albania refers to LongName = 'Republic of Albania'; in the year 1960 refers to Year = '1960'",
+    "sql": "SELECT DISTINCT T1.IndicatorCode FROM Indicators AS T1 INNER JOIN Country AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.Year = 1960 AND T2.LongName = 'Republic of Albania'"
+  },
+  {
+    "question": "What is the lending category of the country with a cereal production of 6140000 metric tons for the year 1966?",
+    "evidence": "cereal production of 6140000 metric tons refers value where IndicatorName = 'Cereal production (metric tons)'> 6140000; the year 1966 refers to Year = '1966'",
+    "sql": "SELECT T1.LendingCategory FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode WHERE T2.IndicatorName = 'Cereal production (metric tons)' AND T2.Value = 6140000 AND T2.Year = 1966"
+  },
+  {
+    "question": "In which years does the country whose Alpha2Code is 1A have a result of the indicator Adolescent fertility rate?",
+    "evidence": "indicator Adolescent fertility rate refers to IndicatorName = 'Adolescent fertility rate (births per 1,000 women ages 15-19)'\n\n",
+    "sql": "SELECT T2.Year FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.Alpha2Code = '1A' AND T2.IndicatorName = 'Adolescent fertility rate (births per 1,000 women ages 15-19)'"
+  },
+  {
+    "question": "What's the long name of the country that got 3000000 on the indicator Arms exports in 1960?",
+    "evidence": "long name refers to CountryName; got 3000000 on the indicator Arms exports refers to value where IndicatorName = 'Arms exports (SIPRI trend indicator values)' = 3000000; in 1960 refers to Year = 1960",
+    "sql": "SELECT T1.LongName FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode WHERE T2.IndicatorName = 'Arms exports (SIPRI trend indicator values)' AND T2.Year = 1960 AND T2.Value = 3000000"
+  },
+  {
+    "question": "Please list the Alpha2Codes of all the countries that have an indicator on Rural population in 1960.",
+    "evidence": "in 1960 refers to year = '1960'",
+    "sql": "SELECT T1.Alpha2Code FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode WHERE T2.IndicatorName = 'Rural population' AND T2.Year = 1960"
+  },
+  {
+    "question": "What is the note for Australia on the indicator SP.ADO.TFRT?",
+    "evidence": "note refers to Description; for Australia refers to ShortName = 'Australia'; indicator SP.ADO.TFRT refers to Seriescode = 'SP.ADO.TFRT'",
+    "sql": "SELECT T2.Description FROM Country AS T1 INNER JOIN CountryNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T2.Seriescode = 'SP.ADO.TFRT' AND T1.ShortName = 'Australia'"
+  },
+  {
+    "question": "What's the value of the indicator whose long definition is \"Adolescent fertility rate is the number of births per 1,000 women ages 15-19.\" for the Arab World in 1960?",
+    "evidence": "in 1960 refers to Year = 1960; for the Arab World refers to CountryName = 'Arab World'",
+    "sql": "SELECT T1.Value FROM Indicators AS T1 INNER JOIN Series AS T2 ON T1.IndicatorName = T2.IndicatorName INNER JOIN Country AS T3 ON T1.CountryCode = T3.CountryCode WHERE T2.LongDefinition = 'Adolescent fertility rate is the number of births per 1,000 women ages 15-19.' AND T3.ShortName = 'Arab World' AND T1.Year = 1960"
+  }
+]

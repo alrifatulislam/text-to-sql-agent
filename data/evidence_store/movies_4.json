@@ -1,0 +1,717 @@
+[
+  {
+    "question": "Please list the names of the production company of the movie \"Four Rooms\".",
+    "evidence": "names of the production company refers to movie_company; movie \"Four Rooms\" refers to title = 'Four Rooms'",
+    "sql": "SELECT T1.company_name FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id INNER JOIN movie AS T3 ON T2.movie_id = T3.movie_id WHERE T3.title = 'Four Rooms'"
+  },
+  {
+    "question": "Please list the titles of all the movie produced by production company \"Universal Pictures\".",
+    "evidence": "\"Universal Pictures\" refers to company_name = 'Universal Pictures'",
+    "sql": "SELECT T3.title FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id INNER JOIN movie AS T3 ON T2.movie_id = T3.movie_id WHERE T1.company_name = 'Universal Pictures'"
+  },
+  {
+    "question": "What is the title of the latest released movie produced by production company \"Universal Pictures\"?",
+    "evidence": "\"Universal Pictures\" refers to company_name = 'Universal Pictures'; latest released refers to max(release_date)",
+    "sql": "SELECT T3.title FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id INNER JOIN movie AS T3 ON T2.movie_id = T3.movie_id WHERE T1.company_name = 'Universal Pictures' ORDER BY T3.release_date DESC LIMIT 1"
+  },
+  {
+    "question": "What is the name of the director of photography of the movie \"Pirates of the Caribbean: At World's End\"?",
+    "evidence": "name of the director of photography refers to person_name where job = 'Director of Photography'; \"Pirates of the Caribbean: At World's End\" refers to title = 'Pirates of the Caribbean: At World''s End'",
+    "sql": "SELECT T3.person_name FROM movie AS T1 INNER JOIN movie_crew AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T1.title LIKE 'Pirates of the Caribbean: At World%s End' AND T2.job = 'Director of Photography'"
+  },
+  {
+    "question": "What was the job of Dariusz Wolski in the movie \"Pirates of the Caribbean: At World's End\"?",
+    "evidence": "movie \"Pirates of the Caribbean: At World's End\" refers to title = 'Pirates of the Caribbean: At World''s End'",
+    "sql": "SELECT T2.job FROM movie AS T1 INNER JOIN movie_crew AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T1.title LIKE 'Pirates of the Caribbean: At World%s End' AND T3.person_name = 'Dariusz Wolski'"
+  },
+  {
+    "question": "Please list the names of all the crew members of the movie \"Pirates of the Caribbean: At World's End\".",
+    "evidence": "names refers to person_name; \"Pirates of the Caribbean: At World's End\" refers to title = 'Pirates of the Caribbean: At World''s End'",
+    "sql": "SELECT T3.person_name FROM movie AS T1 INNER JOIN movie_crew AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T1.title LIKE 'Pirates of the Caribbean: At World%s End'"
+  },
+  {
+    "question": "How many crew members worked as producer in the movie \"Pirates of the Caribbean: At World's End\"?",
+    "evidence": "worked as producer refers to job = 'Producer'; \"Pirates of the Caribbean: At World's End\" refers to title = 'Pirates of the Caribbean: At World''s End'",
+    "sql": "SELECT COUNT(T3.person_id) FROM movie AS T1 INNER JOIN movie_crew AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T1.title LIKE 'Pirates of the Caribbean: At World%s End' AND T2.job = 'Producer'"
+  },
+  {
+    "question": "In how many movie does Dariusz Wolski work as the director of photography?",
+    "evidence": "director of photography refers to job = 'Director of Photography'",
+    "sql": "SELECT COUNT(T2.movie_id) FROM person AS T1 INNER JOIN movie_crew AS T2 ON T1.person_id = T2.person_id WHERE T1.person_name = 'Dariusz Wolski' AND T2.job = 'Director of Photography'"
+  },
+  {
+    "question": "Among the movie in which Dariusz Wolski works as the director of photography, what is the title of the one with the highest average vote?",
+    "evidence": "director of photography refers to job = 'Director of Photography'; highest average vote refers to max(vote_average)",
+    "sql": "SELECT T1.title FROM movie AS T1 INNER JOIN movie_crew AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T3.person_name = 'Dariusz Wolski' AND T2.job = 'Director of Photography' ORDER BY T1.vote_average DESC LIMIT 1"
+  },
+  {
+    "question": "When was the release date of the latest movie in which Dariusz Wolski worked as a crew member?",
+    "evidence": "release date of the latest movie refers to max(release_date)",
+    "sql": "SELECT T1.release_date FROM movie AS T1 INNER JOIN movie_crew AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T3.person_name = 'Dariusz Wolski' ORDER BY T1.release_date DESC LIMIT 1"
+  },
+  {
+    "question": "Among the movie in which Dariusz Wolski works as the director of photography, what is the percentage of those movie whose vote average is over 5.0?",
+    "evidence": "director of photography refers to job = 'Director of Photography'; vote average is over 8.0 refers to vote_average > 5; percentage = divide(sum(movie_id) when vote_average > 5, count(movie_id)) as percentage",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T1.vote_average > 5 THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(T1.vote_average) FROM movie AS T1 INNER JOIN movie_crew AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T3.person_name = 'Dariusz Wolski' AND T2.job = 'Director of Photography'"
+  },
+  {
+    "question": "What is the average revenue of the movie in which Dariusz Wolski works as the director of photography?",
+    "evidence": "director of photography refers to job = 'Director of Photography'; average revenue = divide(sum(revenue), count(movie_id))",
+    "sql": "SELECT CAST(SUM(T1.revenue) AS REAL) / COUNT(T1.movie_id) FROM movie AS T1 INNER JOIN movie_crew AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T3.person_name = 'Dariusz Wolski' AND T2.job = 'Director of Photography'"
+  },
+  {
+    "question": "What was David Rubin's job in the movie \"Days of Thunder\"?",
+    "evidence": "\"Days of Thunder\" refers to title = 'Days of Thunder'",
+    "sql": "SELECT T2.job FROM movie AS T1 INNER JOIN movie_crew AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T3.person_name = 'David Rubin' AND T1.title = 'Days of Thunder'"
+  },
+  {
+    "question": "How many movies were directed by Michael Bay?",
+    "evidence": "directed by refers to job = 'Director'",
+    "sql": "SELECT COUNT(T2.movie_id) FROM person AS T1 INNER JOIN movie_crew AS T2 ON T1.person_id = T2.person_id WHERE T1.person_name = 'Michael Bay' AND T2.job = 'Director'"
+  },
+  {
+    "question": "Show the total number of keywords of the movie \"I Hope They Serve Beer in Hell\".",
+    "evidence": "\"I Hope They Serve Beer in Hell\" refers to title = 'I Hope They Serve Beer in Hell';",
+    "sql": "SELECT COUNT(T2.keyword_id) FROM movie AS T1 INNER JOIN movie_keywords AS T2 ON T1.movie_id = T2.movie_id WHERE T1.title = 'I Hope They Serve Beer in Hell'"
+  },
+  {
+    "question": "Tell the number of movies made by Paramount Animation.",
+    "evidence": "Paramount Animation refers to company_name = 'Paramount Animation'",
+    "sql": "SELECT COUNT(T2.movie_id) FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id WHERE T1.company_name = 'Paramount Animation'"
+  },
+  {
+    "question": "How many female characters are there in the movie \"Spider-Man 3\"?",
+    "evidence": "female characters refer to gender = 'Female'; \"Spider-Man 3\" refers to title = 'Spider-Man 3'",
+    "sql": "SELECT COUNT(*) FROM movie AS T1 INNER JOIN movie_cast AS T2 ON T1.movie_id = T2.movie_id INNER JOIN gender AS T3 ON T2.gender_id = T3.gender_id WHERE T1.title = 'Spider-Man 3' AND T3.gender = 'Female'"
+  },
+  {
+    "question": "Provide the most used keyword in the movies.",
+    "evidence": "most used keyword refers to keyword_name where max(count(keyword_name))",
+    "sql": "SELECT T1.keyword_name FROM keyword AS T1 INNER JOIN movie_keywords AS T2 ON T1.keyword_id = T2.keyword_id GROUP BY T1.keyword_name ORDER BY COUNT(T1.keyword_name) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the production company of the movie \"Crazy Heart\"?",
+    "evidence": "movie \"Crazy Heart\" refers to title = 'Crazy Heart'; production company refers to company_name",
+    "sql": "SELECT T1.company_name FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id INNER JOIN movie AS T3 ON T2.movie_id = T3.movie_id WHERE T3.title = 'Crazy Heart'"
+  },
+  {
+    "question": "Give the number of movies with \"saving the world\" as the keyword.",
+    "evidence": "\"saving the world\" as the keyword refers to keyword_name = 'saving the world'",
+    "sql": "SELECT COUNT(T2.movie_id) FROM keyword AS T1 INNER JOIN movie_keywords AS T2 ON T1.keyword_id = T2.keyword_id WHERE keyword_name = 'saving the world'"
+  },
+  {
+    "question": "For all the movies which were produced by Cruel and Unusual Films, which one has the most popularity?",
+    "evidence": "produced by Cruel and Unusual Films refers to company_name = 'Cruel and Unusual Films'; most popularity refers to max(popularity)",
+    "sql": "SELECT T3.title FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id INNER JOIN movie AS T3 ON T2.movie_id = T3.movie_id WHERE T1.company_name = 'Cruel and Unusual Films' ORDER BY T3.popularity DESC LIMIT 1"
+  },
+  {
+    "question": "For the movie \"Reign of Fire\", which department was Marcia Ross in?",
+    "evidence": "movie \"Reign of Fire\" refers to title = 'Reign of Fire'; which department refers to department_name",
+    "sql": "SELECT T4.department_name FROM movie AS T1 INNER JOIN movie_crew AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id INNER JOIN department AS T4 ON T2.department_id = T4.department_id WHERE T3.person_name = 'Marcia Ross' AND T1.title = 'Reign of Fire'"
+  },
+  {
+    "question": "Calculate the average budget of the movies directed by Jaume Collet-Serra.",
+    "evidence": "directed by refers to job = 'Director'; average budget = AVG(budget)",
+    "sql": "SELECT CAST(SUM(T1.budget) AS REAL) / COUNT(T1.movie_id) FROM movie AS T1 INNER JOIN movie_crew AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T3.person_name = 'Jaume Collet-Serra' AND T2.job = 'Director'"
+  },
+  {
+    "question": "What is the percentage of male characters in the movie \"Bride Wars\"?",
+    "evidence": "male refers to gender = 'Male'; \"Bride Wars\" refers to title = 'Bride Wars'; percentage = divide(sum(gender = 'Male'), count(gender)) * 100 as percentage",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T3.gender = 'Male' THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(T3.gender) FROM movie AS T1 INNER JOIN movie_cast AS T2 ON T1.movie_id = T2.movie_id INNER JOIN gender AS T3 ON T2.gender_id = T3.gender_id WHERE T1.title = 'Bride Wars'"
+  },
+  {
+    "question": "What is the name of the production company that made the most movies?",
+    "evidence": "name of the production company refers to company_name; most movies refers to max(count(company_name))",
+    "sql": "SELECT T1.company_name FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id GROUP BY T1.company_id ORDER BY COUNT(T2.movie_id) DESC LIMIT 1"
+  },
+  {
+    "question": "Who played Captain Jack Sparrow in all of the Pirates of the Caribbean movies?",
+    "evidence": "Captain Jack Sparrow refers to character_name = 'Captain Jack Sparrow'; Pirates of the Caribbean movies refers to title LIKE 'Pirates of the Carribbean%'",
+    "sql": "SELECT DISTINCT T3.person_name FROM movie AS T1 INNER JOIN movie_cast AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T2.character_name = 'Captain Jack Sparrow' AND T1.title LIKE 'Pirates of the Caribbean%'"
+  },
+  {
+    "question": "What is Walt Disney Pictures' most popular movie?",
+    "evidence": "Walt Disney Pictures refers to company_name = 'Walt Disney Pictures'; most popular movie refers to max(popularity)",
+    "sql": "SELECT T3.title FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id INNER JOIN movie AS T3 ON T2.movie_id = T3.movie_id WHERE T1.company_name = 'Walt Disney Pictures' ORDER BY T3.popularity DESC LIMIT 1"
+  },
+  {
+    "question": "How many movies did Universal Studios release?",
+    "evidence": "Universal Studios refers to company_name = 'Universal Studios'",
+    "sql": "SELECT COUNT(T2.movie_id) FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id WHERE T1.company_name = 'Universal Studios'"
+  },
+  {
+    "question": "Which production company produced the movie that made the most money at the box office?",
+    "evidence": "Which production company refers to company_name; most money at the box office refers to max(revenue)",
+    "sql": "SELECT T1.company_name FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id INNER JOIN movie AS T3 ON T2.movie_id = T3.movie_id GROUP BY T1.company_id ORDER BY SUM(T3.revenue) DESC LIMIT 1"
+  },
+  {
+    "question": "How many female crews are in the movie \"Mr. Smith Goes to Washington\"?",
+    "evidence": "female crews refers to gender = 'Female'; \"Mr. Smith Goes to Washington\" refers to title = 'Mr. Smith Goes to Washington'",
+    "sql": "SELECT COUNT(T3.gender) FROM movie AS T1 INNER JOIN movie_cast AS T2 ON T1.movie_id = T2.movie_id INNER JOIN gender AS T3 ON T2.gender_id = T3.gender_id WHERE T1.title = 'Mr. Smith Goes to Washington' AND T3.gender = 'Female'"
+  },
+  {
+    "question": "List the names of the production companies that made at least 200 movies.",
+    "evidence": "names of the production companies refers to company_name; at least 200 movies refers to COUNT(company_name) > = 200",
+    "sql": "SELECT T1.company_name FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id GROUP BY T1.company_id HAVING COUNT(T2.movie_id) > 200"
+  },
+  {
+    "question": "How many movies did Harrison Ford appear in total?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T2.movie_id) FROM person AS T1 INNER JOIN movie_cast AS T2 ON T1.person_id = T2.person_id WHERE T1.person_name = 'Harrison Ford'"
+  },
+  {
+    "question": "What is the title of Jamie Foxx's most recent movie?",
+    "evidence": "most recent movie refers to max(release_date)",
+    "sql": "SELECT T1.title FROM movie AS T1 INNER JOIN movie_cast AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T3.person_name = 'Jamie Foxx' ORDER BY T1.release_date DESC LIMIT 1"
+  },
+  {
+    "question": "How many movies released in 1995 did Quentin Tarantino appear in?",
+    "evidence": "released in 1995 refers to release_date LIKE '1995%'",
+    "sql": "SELECT COUNT(T1.movie_id) FROM movie AS T1 INNER JOIN movie_cast AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T3.person_name = 'Quentin Tarantino' AND CAST(STRFTIME('%Y', T1.release_date) AS INT) = 1995"
+  },
+  {
+    "question": "What is the title of the first crime movie ever released?",
+    "evidence": "first crime movie ever released refers to min(release_date) and genre_name = 'Crime'",
+    "sql": "SELECT T1.title FROM movie AS T1 INNER JOIN movie_genres AS T2 ON T1.movie_id = T2.movie_id INNER JOIN genre AS T3 ON T2.genre_id = T3.genre_id WHERE T3.genre_name = 'Crime' ORDER BY T1.release_date LIMIT 1"
+  },
+  {
+    "question": "List the person IDs of the second film editors in Movie No. 12.",
+    "evidence": "second film editors refers to job = 'Second Film Editor'; Movie No. 12 refers to movie_id = 12",
+    "sql": "SELECT person_id FROM movie_crew WHERE movie_id = 12 AND job = 'Second Film Editor'"
+  },
+  {
+    "question": "In Movie No. 19, how many people are there in Department No. 7? Please give me their job.",
+    "evidence": "Movie No. 19 refers to movie_id = 19; Department No. 7 refers to department_id = 7",
+    "sql": "SELECT COUNT(DISTINCT job) FROM movie_crew WHERE movie_id = 19 AND department_id = 7"
+  },
+  {
+    "question": "How many times did Bob Peterson appear in the movie credits?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T2.movie_id) FROM person AS T1 INNER JOIN movie_cast AS T2 ON T1.person_id = T2.person_id WHERE T1.person_name = 'Bob Peterson'"
+  },
+  {
+    "question": "Tally the movie ID and character name in the movie starring Jim Carrey.",
+    "evidence": "",
+    "sql": "SELECT T2.movie_id, T2.character_name FROM person AS T1 INNER JOIN movie_cast AS T2 ON T1.person_id = T2.person_id WHERE T1.person_name = 'Jim Carrey'"
+  },
+  {
+    "question": "Give the names of the female cast in Movie No. 1865.",
+    "evidence": "female cast refers to gender = 'Female'; name of cast refers to person_name; Movie No. 1865 refers to movie_id = 1865",
+    "sql": "SELECT T2.person_name FROM movie_cast AS T1 INNER JOIN person AS T2 ON T1.person_id = T2.person_id INNER JOIN gender AS T3 ON T1.gender_id = T3.gender_id WHERE T1.movie_id = 1865 AND T3.gender = 'Female'"
+  },
+  {
+    "question": "Write me the titles of the movies starring Jim Carrey.",
+    "evidence": "Jim Carrey is the person_name;",
+    "sql": "SELECT T1.title FROM movie AS T1 INNER JOIN movie_cast AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T3.person_name = 'Jim Carrey'"
+  },
+  {
+    "question": "How many films released between 1/2/1990 and 12/30/2000 starred Uma Thurman?",
+    "evidence": "released between 1/2/1990 and 12/30/2000 refers to release_date BETWEEN '1990-01-02' AND '2000-12-30'; film has the same meaning as movie; starred Uma Thurman refers to person_name = 'Uma Thurman'",
+    "sql": "SELECT COUNT(T1.movie_id) FROM movie AS T1 INNER JOIN movie_cast AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T3.person_name = 'Uma Thurman' AND T1.release_date BETWEEN '1990-01-01' AND '2000-12-31'"
+  },
+  {
+    "question": "Write the titles of horror films with a vote average of more than 7.",
+    "evidence": "horror films refers to genre_name = 'Horror'; vote average of more than 7 refers to vote_average > 7",
+    "sql": "SELECT T1.title FROM movie AS T1 INNER JOIN movie_genres AS T2 ON T1.movie_id = T2.movie_id INNER JOIN genre AS T3 ON T2.genre_id = T3.genre_id WHERE T3.genre_name = 'Horror' AND vote_average > 7"
+  },
+  {
+    "question": "Give the genre and popularity of movies whose revenue is at least 120,000,000 between 2012 and 2015.",
+    "evidence": "genre refers to genre_name; revenue is at least 120,000,000 refers to revenue > = 120000000; between 2012 and 2015 refers to release_date BETWEEN '2012-01-01' AND '2015-12-31'",
+    "sql": "SELECT T3.genre_name, T1.popularity FROM movie AS T1 INNER JOIN movie_genres AS T2 ON T1.movie_id = T2.movie_id INNER JOIN genre AS T3 ON T2.genre_id = T3.genre_id WHERE T1.revenue > 120000000 AND T1.release_date BETWEEN '2012-01-01' AND '2015-12-31'"
+  },
+  {
+    "question": "What is the title of the highest-budget film to date? Please include the revenue and name the country.",
+    "evidence": "highest-budget film refers to max(budget); name the country refers to country_name",
+    "sql": "SELECT T1.title, T1.revenue, T3.COUNTry_name FROM movie AS T1 INNER JOIN production_COUNTry AS T2 ON T1.movie_id = T2.movie_id INNER JOIN COUNTry AS T3 ON T2.COUNTry_id = T3.COUNTry_id ORDER BY T1.budget DESC LIMIT 1"
+  },
+  {
+    "question": "List the title of movies in Latin released between 1/01/1990 and 12/31/1995.",
+    "evidence": "movies in Latin refers to language_name = 'Latin'; released between 1/01/1990 and 12/31/1995 refers to release_date BETWEEN '1990-01-01' AND '1995-12-31'",
+    "sql": "SELECT T1.title FROM movie AS T1 INNER JOIN movie_languages AS T2 ON T1.movie_id = T2.movie_id INNER JOIN language AS T3 ON T2.language_id = T3.language_id WHERE T3.language_name = 'Latin' AND T1.release_date BETWEEN '1990-01-01' AND '1995-12-31'"
+  },
+  {
+    "question": "What is the average revenue of American movies in 2006?",
+    "evidence": "American movies refers to country_name = 'United States of America'; in 2006 refers to release_date LIKE '2006%'; average revenue = AVG(revenue)",
+    "sql": "SELECT AVG(T1.revenue) FROM movie AS T1 INNER JOIN production_COUNTry AS T2 ON T1.movie_id = T2.movie_id INNER JOIN COUNTry AS T3 ON T2.COUNTry_id = T3.COUNTry_id WHERE T3.COUNTry_name = 'United States of America' AND CAST(STRFTIME('%Y', T1.release_date) AS INT) = 2006"
+  },
+  {
+    "question": "Which actor plays Optimus Prime?",
+    "evidence": "Which actor refers to person_name; Optimus Prime refers to character_name = 'Optimus Prime (voice)'",
+    "sql": "SELECT DISTINCT T1.person_name FROM person AS T1 INNER JOIN movie_cast AS T2 ON T1.person_id = T2.person_id WHERE T2.character_name = 'Optimus Prime (voice)'"
+  },
+  {
+    "question": "List all companies who worked in the movie 'Ultramarines: A Warhammer 40,000 Movie.'",
+    "evidence": "all companies refers to company_name; movie 'Ultramarines: A Warhammer 40,000 Movie' refers to title = 'Ultramarines: A Warhammer 40,000 Movie'",
+    "sql": "SELECT T1.company_name FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id INNER JOIN movie AS T3 ON T2.movie_id = T3.movie_id WHERE T3.title = 'Ultramarines: A Warhammer 40,000 Movie'"
+  },
+  {
+    "question": "Which movie did the company 'Radiant Film GmbH' work on?",
+    "evidence": "Which movie refers to title; company 'Radiant Film GmbH' refers to company_name = 'Radiant Film GmbH'",
+    "sql": "SELECT T3.title FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id INNER JOIN movie AS T3 ON T2.movie_id = T3.movie_id WHERE T1.company_name = 'Radiant Film GmbH'"
+  },
+  {
+    "question": "What are the genres of Sky Captain and the World of Tomorrow?",
+    "evidence": "genres refers to genre_name; Sky Captain and the World of Tomorrow refers to title = 'Sky Captain and the World of Tomorrow'",
+    "sql": "SELECT T3.genre_name FROM movie AS T1 INNER JOIN movie_genres AS T2 ON T1.movie_id = T2.movie_id INNER JOIN genre AS T3 ON T2.genre_id = T3.genre_id WHERE T1.title = 'Sky Captain and the World of Tomorrow'"
+  },
+  {
+    "question": "Write all the keywords belonging to the movie 'Sky Captain and the World of Tomorrow.'",
+    "evidence": "keywords refers to keyword_name; movie 'Sky Captain and the World of Tomorrow' refers to title = 'Sky Captain and the World of Tomorrow'",
+    "sql": "SELECT T3.keyword_name FROM movie AS T1 INNER JOIN movie_keywords AS T2 ON T1.movie_id = T2.movie_id INNER JOIN keyword AS T3 ON T2.keyword_id = T3.keyword_id WHERE T1.title = 'Sky Captain and the World of Tomorrow'"
+  },
+  {
+    "question": "The movie 'Gojira ni-sen mireniamu' is from which country?",
+    "evidence": "movie 'Gojira ni-sen mireniamu' refers to title = 'Gojira ni-sen mireniamu'; which country refers to country_name",
+    "sql": "SELECT T3.COUNTry_name FROM movie AS T1 INNER JOIN production_COUNTry AS T2 ON T1.movie_id = T2.movie_id INNER JOIN COUNTry AS T3 ON T2.COUNTry_id = T3.COUNTry_id WHERE T1.title = 'Gojira ni-sen mireniamu'"
+  },
+  {
+    "question": "Which movie has the keyword 'extremis?'",
+    "evidence": "Which movie refers to title; keyword 'extremis' refers to keyword_name = 'extremis'",
+    "sql": "SELECT T1.title FROM movie AS T1 INNER JOIN movie_keywords AS T2 ON T1.movie_id = T2.movie_id INNER JOIN keyword AS T3 ON T2.keyword_id = T3.keyword_id WHERE T3.keyword_name = 'extremis'"
+  },
+  {
+    "question": "Who is the director for the movie 'Transformers?'",
+    "evidence": "the director refers to person_name where job = 'Director'; movie 'Transformers' refers to title = 'Transformers'",
+    "sql": "SELECT T3.person_name FROM movie AS T1 INNER JOIN movie_crew AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T1.title = 'Transformers' AND T2.job = 'Director'"
+  },
+  {
+    "question": "What is the ratio between male and female cast members of the movie 'Iron Man?' Count how many have unspecified genders.",
+    "evidence": "male refers to gender = 'Male'; female refers to gender = 'Female'; movie 'Iron Man' refers to title = 'Iron Man'; ratio = divide(sum(gender = 'Female'), sum(gender = 'Male'))",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T3.gender = 'Male' THEN 1 ELSE NULL END) AS REAL) / COUNT(CASE WHEN T3.gender = 'Female' THEN 1 ELSE NULL END) AS RATIO , COUNT(CASE WHEN T3.gender = 'Unspecified' THEN 1 ELSE NULL END) AS UNGENDERS FROM movie AS T1 INNER JOIN movie_cast AS T2 ON T1.movie_id = T2.movie_id INNER JOIN gender AS T3 ON T2.gender_id = T3.gender_id WHERE T1.title = 'Iron Man'"
+  },
+  {
+    "question": "List down five movie titles that were released before 2000.",
+    "evidence": "released before 2000 refers to release_date < '2000-01-01'",
+    "sql": "SELECT title FROM movie WHERE CAST(STRFTIME('%Y', release_date) AS INT) < 2000 LIMIT 5"
+  },
+  {
+    "question": "What is the keyword ID of the movie with the title of \"Sin City\"?",
+    "evidence": "title of \"Sin City\" refers to title = 'Sin City'",
+    "sql": "SELECT T2.keyword_id FROM movie AS T1 INNER JOIN movie_keywords AS T2 ON T1.movie_id = T2.movie_id WHERE T1.title = 'Sin City'"
+  },
+  {
+    "question": "Look for the movie title with the keyword of \"angel\".",
+    "evidence": "keyword of \"angel\" refers to keyword_name = 'angel'",
+    "sql": "SELECT T1.title FROM movie AS T1 INNER JOIN movie_keywords AS T2 ON T1.movie_id = T2.movie_id INNER JOIN keyword AS T3 ON T2.keyword_id = T3.keyword_id WHERE T3.keyword_name = 'angel'"
+  },
+  {
+    "question": "Which keywords belong to the movie titles with the highest popularity?",
+    "evidence": "Which keywords refers to keyword_name; highest popularity refers to max(popularity)",
+    "sql": "SELECT T3.keyword_name FROM movie AS T1 INNER JOIN movie_keywords AS T2 ON T1.movie_id = T2.movie_id INNER JOIN keyword AS T3 ON T2.keyword_id = T3.keyword_id ORDER BY T1.popularity DESC LIMIT 1"
+  },
+  {
+    "question": "Provide the genre ID of the movie with the title of \"The Dark Knight\".",
+    "evidence": "movie with the title of \"The Dark Knight\" refers to title = 'The Dark Knight'",
+    "sql": "SELECT T2.genre_id FROM movie AS T1 INNER JOIN movie_genres AS T2 ON T1.movie_id = T2.movie_id WHERE T1.title = 'The Dark Knight'"
+  },
+  {
+    "question": "List down the movie titles within the genre of thriller.",
+    "evidence": "genre of thriller refers to genre_name = 'Thriller'",
+    "sql": "SELECT T1.title FROM movie AS T1 INNER JOIN movie_genres AS T2 ON T1.movie_id = T2.movie_id INNER JOIN genre AS T3 ON T2.genre_id = T3.genre_id WHERE T3.genre_name = 'Thriller'"
+  },
+  {
+    "question": "What is the genre of the movie title with the lowest revenue generated?",
+    "evidence": "genre refers to genre_name; lowest revenue refers to min(revenue)",
+    "sql": "SELECT T3.genre_name FROM movie AS T1 INNER JOIN movie_genres AS T2 ON T1.movie_id = T2.movie_id INNER JOIN genre AS T3 ON T2.genre_id = T3.genre_id ORDER BY T1.revenue LIMIT 1"
+  },
+  {
+    "question": "State the genre of the movie title with a runtime of only 14 minutes.",
+    "evidence": "genre refers to genre_name; runtime of only 14 minutes refers to runtime = 14",
+    "sql": "SELECT T3.genre_name FROM movie AS T1 INNER JOIN movie_genres AS T2 ON T1.movie_id = T2.movie_id INNER JOIN genre AS T3 ON T2.genre_id = T3.genre_id WHERE T1.runtime = 14"
+  },
+  {
+    "question": "What is the genre of the movie title which was well-received by the audiences but made the lowest revenue?",
+    "evidence": "genre refers to genre_name; well-received by the audiences refers to max(vote_average); lowest revenue refers to min(revenue)",
+    "sql": "SELECT T3.genre_name FROM movie AS T1 INNER JOIN movie_genres AS T2 ON T1.movie_id = T2.movie_id INNER JOIN genre AS T3 ON T2.genre_id = T3.genre_id ORDER BY T1.vote_average DESC, T1.revenue LIMIT 1"
+  },
+  {
+    "question": "Provide the genre of a movie title with a tagline of \"A long time ago in a galaxy far, far away\u2026\".",
+    "evidence": "genre refers to genre_name; tagline of \"A long time ago in a galaxy far, far away\u2026\" refers to tagline = 'A long time ago in a galaxy far, far away\u2026'",
+    "sql": "SELECT T3.genre_name FROM movie AS T1 INNER JOIN movie_genres AS T2 ON T1.movie_id = T2.movie_id INNER JOIN genre AS T3 ON T3.genre_id = T2.genre_id WHERE T1.tagline = 'A long time ago in a galaxy far, far away...'"
+  },
+  {
+    "question": "List down the movie titles that were produced in Canada.",
+    "evidence": "produced in Canada refers to country_name = 'Canada'",
+    "sql": "SELECT T1.title FROM movie AS T1 INNER JOIN production_COUNTry AS T2 ON T1.movie_id = T2.movie_id INNER JOIN COUNTry AS T3 ON T2.COUNTry_id = T3.COUNTry_id WHERE T3.COUNTry_name = 'Canada'"
+  },
+  {
+    "question": "Accumulate the budget of the movie titles with the keyword of \"video game\".",
+    "evidence": "keyword of \"video game\" refers to keyword_name = 'video game'",
+    "sql": "SELECT SUM(T1.budget) FROM movie AS T1 INNER JOIN movie_keywords AS T2 ON T1.movie_id = T2.movie_id INNER JOIN keyword AS T3 ON T2.keyword_id = T3.keyword_id WHERE T3.keyword_name = 'video game'"
+  },
+  {
+    "question": "For movies with the keyword of \"civil war\", calculate the average revenue generated by these movies.",
+    "evidence": "keyword of \"civil war\" refers to keyword_name = 'civil war'; average revenue = AVG(revenue)",
+    "sql": "SELECT AVG(T1.revenue) FROM movie AS T1 INNER JOIN movie_keywords AS T2 ON T1.movie_id = T2.movie_id INNER JOIN keyword AS T3 ON T2.keyword_id = T3.keyword_id WHERE T3.keyword_name = 'civil war'"
+  },
+  {
+    "question": "Among the zero-budget movie titles, which one has made the highest revenue?",
+    "evidence": "zero-budget refers to budget = 0; highest revenue refers to max(revenue)",
+    "sql": "SELECT title FROM movie WHERE budget = 0 ORDER BY revenue DESC LIMIT 1"
+  },
+  {
+    "question": "List down the IDs of the production companies that released the movies in 1916.",
+    "evidence": "IDs of the production companies refers to company_id; movies in 1916 refers to release_date LIKE '1916%'",
+    "sql": "SELECT T2.company_id FROM movie AS T1 INNER JOIN movie_company AS T2 ON T1.movie_id = T2.movie_id WHERE CAST(STRFTIME('%Y', T1.release_date) AS INT) = 1916"
+  },
+  {
+    "question": "List down the movies produced by Lucasfilm.",
+    "evidence": "movies refers to title; produced by Lucasfil refers to company_name = 'Lucasfilm'",
+    "sql": "SELECT T3.title FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id INNER JOIN movie AS T3 ON T2.movie_id = T3.movie_id WHERE T1.company_name = 'Lucasfilm'"
+  },
+  {
+    "question": "Among Warner Bros. Pictures' movies, which title made the highest revenue?",
+    "evidence": "Warner Bros. Pictures' movies refers to company_name = 'Warner Bros. Pictures'; highest revenue refers to max(revenue)",
+    "sql": "SELECT T3.title FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id INNER JOIN movie AS T3 ON T2.movie_id = T3.movie_id WHERE T1.company_name = 'Warner Bros. Pictures' ORDER BY T3.revenue DESC LIMIT 1"
+  },
+  {
+    "question": "Write down the release date of the movies produced by Twentieth Century Fox Film Corporation.",
+    "evidence": "produced by Twentieth Century Fox Film Corporation refers to company_name = 'Twentieth Century Fox Film Corporation'",
+    "sql": "SELECT T3.release_date FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id INNER JOIN movie AS T3 ON T2.movie_id = T3.movie_id WHERE T1.company_name = 'Twentieth Century Fox Film Corporation'"
+  },
+  {
+    "question": "What is the language ID of the movie \"Walk the Line\"?",
+    "evidence": "movie \"Walk the Line\" refers to title = 'Walk the Line'",
+    "sql": "SELECT T2.language_id FROM movie AS T1 INNER JOIN movie_languages AS T2 ON T1.movie_id = T2.movie_id WHERE T1.title = 'Walk the Line'"
+  },
+  {
+    "question": "Find out the language ID of the movie with the highest popularity.",
+    "evidence": "highest popularity refers to max(popularity)",
+    "sql": "SELECT T2.language_id FROM movie AS T1 INNER JOIN movie_languages AS T2 ON T1.movie_id = T2.movie_id ORDER BY T1.popularity DESC LIMIT 1"
+  },
+  {
+    "question": "Are there any post-production movies in Nederlands?",
+    "evidence": "post-production movies refers to movie_status = 'Post Production'; Nederlands refers to language_name = 'Nederlands';",
+    "sql": "SELECT DISTINCT CASE WHEN T1.movie_status = 'Post Production' THEN 'YES' ELSE 'NO' END AS YORN FROM movie AS T1 INNER JOIN movie_languages AS T2 ON T1.movie_id = T2.movie_id INNER JOIN language AS T3 ON T2.language_id = T3.language_id WHERE T3.language_name = 'Nederlands'"
+  },
+  {
+    "question": "List down the tagline of the Polski movies.",
+    "evidence": "Polski movies refers to language_name = 'Polski'",
+    "sql": "SELECT DISTINCT T1.tagline FROM movie AS T1 INNER JOIN movie_languages AS T2 ON T1.movie_id = T2.movie_id INNER JOIN language AS T3 ON T2.language_id = T3.language_id WHERE T3.language_name = 'Polski'"
+  },
+  {
+    "question": "Calculate the revenues made by Fantasy Films and Live Entertainment.",
+    "evidence": "made by Fantasy Films refers to company_name = 'Fantasy Films'; Live Entertainment refers to company_name = 'Live Entertainment'",
+    "sql": "SELECT SUM(T3.revenue) FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id INNER JOIN movie AS T3 ON T2.movie_id = T3.movie_id WHERE T1.company_name IN ('Fantasy Films', 'Live Entertainment')"
+  },
+  {
+    "question": "What is the most common first name?",
+    "evidence": "most common first name refers to max(count(person_name))",
+    "sql": "SELECT person_name FROM person GROUP BY person_name ORDER BY COUNT(person_name) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the average number of crews for a movie?",
+    "evidence": "average number of crews = divide(count(person_id), COUNT(movie_id))",
+    "sql": "SELECT CAST(SUM(CD) AS REAL) / COUNT(movie_id) FROM ( SELECT movie_id, COUNT(person_id) AS CD FROM movie_crew GROUP BY movie_id )"
+  },
+  {
+    "question": "What is the iso code of \"Kyrgyz Republic\"?",
+    "evidence": "iso code refers to country_iso_code; \"Kyrgyz Republic\" refers to country_name = 'Kyrgyz Republic'",
+    "sql": "SELECT COUNTry_iso_code FROM COUNTry WHERE COUNTry_name = 'Kyrgyz Republic'"
+  },
+  {
+    "question": "List all the actors who have played characters with \"captain\" in their names.",
+    "evidence": "List all the actors refers to person_name; characters with \"captain\" in their names refers to character_name LIKE '%captain%';",
+    "sql": "SELECT DISTINCT T1.person_name FROM person AS T1 INNER JOIN movie_cast AS T2 ON T1.person_id = T2.person_id WHERE T2.character_name LIKE '%captain%'"
+  },
+  {
+    "question": "What is the most common keyword among all the movies released in 2006?",
+    "evidence": "most common keyword refers to max(count(keyword_name)); movies released in 2006 refers to release_date LIKE '%2006%'",
+    "sql": "SELECT T3.keyword_name FROM movie AS T1 INNER JOIN movie_keywords AS T2 ON T1.movie_id = T2.movie_id INNER JOIN keyword AS T3 ON T2.keyword_id = T3.keyword_id WHERE T1.release_date LIKE '2006%' GROUP BY T3.keyword_name ORDER BY COUNT(T3.keyword_name) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the third least common genre?",
+    "evidence": "least common genre refers to min(count(genre_name))",
+    "sql": "SELECT T2.genre_name FROM movie_genres AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.genre_id GROUP BY T2.genre_id ORDER BY COUNT(T1.movie_id) LIMIT 2, 1"
+  },
+  {
+    "question": "Provide the average revenue of all the French movies.",
+    "evidence": "French movies refers to country_name = 'France'; average revenue = AVG(revenue)",
+    "sql": "SELECT AVG(T1.revenue) FROM movie AS T1 INNER JOIN production_COUNTry AS T2 ON T1.movie_id = T2.movie_id INNER JOIN COUNTry AS T3 ON T2.COUNTry_id = T3.COUNTry_id WHERE T3.COUNTry_name = 'France'"
+  },
+  {
+    "question": "List all the unspecified gender characters.",
+    "evidence": "characters refers to character_name; gender = 'Unspecified'",
+    "sql": "SELECT T1.character_name FROM movie_cast AS T1 INNER JOIN gender AS T2 ON T1.gender_id = T2.gender_id WHERE T2.gender = 'Unspecified'"
+  },
+  {
+    "question": "Which department has the most people?",
+    "evidence": "department refers to department_name; most people refers to max(count(department_id))",
+    "sql": "SELECT T1.department_name FROM department AS T1 INNER JOIN movie_crew AS T2 ON T1.department_id = T2.department_id GROUP BY T1.department_id ORDER BY COUNT(T2.department_id) DESC LIMIT 1"
+  },
+  {
+    "question": "What percentage of films are made in the US?",
+    "evidence": "films' and 'movies' are synonyms; made in the US refers to country_iso_code = 'US'; percentage = divide(sum(country_id) when country_iso_code = 'US', count(country_id)) * 100 as percentage",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T3.COUNTry_iso_code = 'US' THEN T1.movie_id ELSE NULL END) AS REAL) * 100 / COUNT(T1.movie_id) FROM movie AS T1 INNER JOIN production_COUNTry AS T2 ON T1.movie_id = T2.movie_id INNER JOIN COUNTry AS T3 ON T2.COUNTry_id = T3.COUNTry_id"
+  },
+  {
+    "question": "What is the average ratio between female and male actors in a movie?",
+    "evidence": "female refers to gender = 'Female'\uff1bmale refers to gender = 'Male'; average ratio = divide(divide(sum(gender_id) when gender = 'Female', sum(gender_id) when gender = 'Male'), count(movie_id)) as percentage",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T2.gender = 'Female' THEN T1.person_id ELSE NULL END) AS REAL) / COUNT(CASE WHEN T2.gender = 'Male' THEN T1.person_id ELSE NULL END) FROM movie_cast AS T1 INNER JOIN gender AS T2 ON T1.gender_id = T2.gender_id"
+  },
+  {
+    "question": "Provide the ID and ISO code of Belgium.",
+    "evidence": "ID refers to country_id; ISO code refers to country_iso_code; Belgium refers to country_name = 'Belgium'",
+    "sql": "SELECT COUNTry_id, COUNTry_iso_code FROM COUNTry WHERE COUNTry_name = 'Belgium'"
+  },
+  {
+    "question": "List the character names played by Catherine Deneuve.",
+    "evidence": "",
+    "sql": "SELECT T2.character_name FROM person AS T1 INNER JOIN movie_cast AS T2 ON T1.person_id = T2.person_id WHERE T1.person_name = 'Catherine Deneuve'"
+  },
+  {
+    "question": "List the movies in the Somali language.",
+    "evidence": "List the movies refers to title; Somali language refers to language_name = 'Somali'",
+    "sql": "SELECT T1.title FROM movie AS T1 INNER JOIN movie_languages AS T2 ON T1.movie_id = T2.movie_id INNER JOIN language AS T3 ON T2.language_id = T3.language_id WHERE T3.language_name = 'Somali'"
+  },
+  {
+    "question": "Provide the release date and language of the most popular movie.",
+    "evidence": "language refers to langauge_name; most popular movie refers to max(popularity)",
+    "sql": "SELECT T1.release_date, T3.language_name FROM movie AS T1 INNER JOIN movie_languages AS T2 ON T1.movie_id = T2.movie_id INNER JOIN language AS T3 ON T2.language_id = T3.language_id ORDER BY T1.popularity DESC LIMIT 1"
+  },
+  {
+    "question": "List the character names in the \"Open Water\" movie.",
+    "evidence": "\"Open Water\" movie refers to title = 'Open Water'",
+    "sql": "SELECT T2.character_name FROM movie AS T1 INNER JOIN movie_cast AS T2 ON T1.movie_id = T2.movie_id WHERE T1.title = 'Open Water'"
+  },
+  {
+    "question": "List the names of camera supervisors in the crew.",
+    "evidence": "names refers to person_name; camera supervisors refers to job = 'Camera Supervisor';",
+    "sql": "SELECT T1.person_name FROM person AS T1 INNER JOIN movie_crew AS T2 ON T1.person_id = T2.person_id WHERE T2.job = 'Camera Supervisor'"
+  },
+  {
+    "question": "List the job titles of Sally Menke in the crew.",
+    "evidence": "job titles refers to job",
+    "sql": "SELECT DISTINCT T2.job FROM person AS T1 INNER JOIN movie_crew AS T2 ON T1.person_id = T2.person_id WHERE T1.person_name = 'Sally Menke'"
+  },
+  {
+    "question": "Provide the names and departments of the person who worked as a music editor in the \"Pirates of the Caribbean: At World's End\" movie.",
+    "evidence": "names refers to person_name; departments refers to department_name; worked as a music editor refers to job = 'Music Editor'; \"Pirates of the Caribbean: At World's End\" refers to title = 'Pirates of the Caribbean: At World''s End'",
+    "sql": "SELECT T3.person_name, T4.department_name FROM movie AS T1 INNER JOIN movie_crew AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id INNER JOIN department AS T4 ON T2.department_id = T4.department_id WHERE T1.title LIKE 'Pirates of the Caribbean: At World%s End' AND T2.job = 'Music Editor'"
+  },
+  {
+    "question": "Provide the titles and revenues of the movies produced by the DreamWorks company.",
+    "evidence": "produced by the DreamWorks company refers to company_name = 'DreamWorks'",
+    "sql": "SELECT T1.title, T1.revenue FROM movie AS T1 INNER JOIN movie_company AS T2 ON T1.movie_id = T2.movie_id INNER JOIN production_company AS T3 ON T2.company_id = T3.company_id WHERE T3.company_name = 'DreamWorks'"
+  },
+  {
+    "question": "List the genres of Forrest Gump movie.",
+    "evidence": "genres refers to genre_name; Forrest Gump movie refers to title = 'Forrest Gump'",
+    "sql": "SELECT T3.genre_name FROM movie AS T1 INNER JOIN movie_genres AS T2 ON T1.movie_id = T2.movie_id INNER JOIN genre AS T3 ON T2.genre_id = T3.genre_id WHERE T1.title = 'Forrest Gump'"
+  },
+  {
+    "question": "Find the difference in percentage of the movies under keywords of \"woman director\" and \"independent film\".",
+    "evidence": "under keywords of \"woman director\" and \"independent film\" refers to keyword_name = 'woman director' and keyword_name = 'independent film'; difference in percentage = divide(subtract(count(movie_id) when keyword_name = 'woman director', count(movie_id) when keyword_name = 'independent film'), count(movie_id)) as percentage",
+    "sql": "SELECT CAST((SUM(CASE WHEN T1.keyword_name = 'woman director' THEN 1 ELSE 0 END) - SUM(CASE WHEN T1.keyword_name = 'independent film' THEN 1 ELSE 0 END)) AS REAL) * 100 / SUM(CASE WHEN T1.keyword_name = 'independent film' THEN 1 ELSE 0 END) FROM keyword AS T1 INNER JOIN movie_keywords AS T2 ON T1.keyword_id = T2.keyword_id"
+  },
+  {
+    "question": "Which genre does the movie Dancer in the Dark belong to?",
+    "evidence": "genre refers to genre_name; movie Dancer in the Dark refers to title = 'Dancer in the Dark'",
+    "sql": "SELECT T3.genre_name FROM movie AS T1 INNER JOIN movie_genres AS T2 ON T1.movie_id = T2.movie_id INNER JOIN genre AS T3 ON T2.genre_id = T3.genre_id WHERE T1.title = 'Dancer in the Dark'"
+  },
+  {
+    "question": "How many adventure movies are there that were released in 2000?",
+    "evidence": "adventure movies refers to genre_name = 'Adventure'; released in 2000 refers to release_date LIKE '2000%'",
+    "sql": "SELECT COUNT(T1.movie_id) FROM movie AS T1 INNER JOIN movie_genres AS T2 ON T1.movie_id = T2.movie_id INNER JOIN genre AS T3 ON T2.genre_id = T3.genre_id WHERE T3.genre_name = 'Adventure' AND CAST(STRFTIME('%Y', T1.release_date) AS INT) = 2000"
+  },
+  {
+    "question": "Which movies did the company Paramount Pictures produce in 2000?",
+    "evidence": "Which movies refers to title; company Paramount Pictures refers to company_name = 'Paramount Pictures'; in 2000 refers to release_date LIKE '2000%'",
+    "sql": "SELECT T3.title FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id INNER JOIN movie AS T3 ON T2.movie_id = T3.movie_id WHERE T1.company_name = 'Paramount Pictures' AND CAST(STRFTIME('%Y', T3.release_date) AS INT) = 2000"
+  },
+  {
+    "question": "What keyword can the user use to search for the movie Finding Nemo?",
+    "evidence": "What keyword refers to keyword_name; Finding Nemo refers to title = 'Finding Nemo'",
+    "sql": "SELECT T3.keyword_name FROM movie AS T1 INNER JOIN movie_keywords AS T2 ON T1.movie_id = T2.movie_id INNER JOIN keyword AS T3 ON T2.keyword_id = T3.keyword_id WHERE T1.title = 'Finding Nemo'"
+  },
+  {
+    "question": "Name the horror movies with positive ratings greater than 7.",
+    "evidence": "Name the horror movies refers to title where genre_name = 'horror'; positive ratings greater than 7 refers to vote_average > 7",
+    "sql": "SELECT T1.title FROM movie AS T1 INNER JOIN movie_genres AS T2 ON T1.movie_id = T2.movie_id INNER JOIN genre AS T3 ON T2.genre_id = T3.genre_id WHERE T3.genre_name = 'Horror' AND T1.vote_average > 7"
+  },
+  {
+    "question": "How many production companies made more than 150 movies?",
+    "evidence": "more than 150 movies refers to COUNT(company_name) > 150",
+    "sql": "SELECT COUNT(*) FROM ( SELECT T1.company_name AS CNAME FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id GROUP BY T1.company_id HAVING COUNT(T1.company_name) > 150 )"
+  },
+  {
+    "question": "What is the role of Mark Hammel?",
+    "evidence": "role refers to job",
+    "sql": "SELECT T2.job FROM person AS T1 INNER JOIN movie_crew AS T2 ON T1.person_id = T2.person_id WHERE T1.person_name = 'Mark Hammel'"
+  },
+  {
+    "question": "Which movies have the participation of actor Harrison Ford?",
+    "evidence": "Which movies refers to title; actor refers to person_name",
+    "sql": "SELECT T1.title FROM movie AS T1 INNER JOIN movie_cast AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T3.person_name = 'Harrison Ford'"
+  },
+  {
+    "question": "Which character did Orlando Bloom play in the movie Pirates of the Caribbean: The Curse of the Black Pearl?",
+    "evidence": "Which character refers to character_name; movie Pirates of the Caribbean: The Curse of the Black Pearl refers to title = 'Pirates of the Caribbean: The Curse of the Black Pearl'",
+    "sql": "SELECT T2.character_name FROM movie AS T1 INNER JOIN movie_cast AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T1.title = 'Pirates of the Caribbean: The Curse of the Black Pearl' AND T3.person_name = 'Orlando Bloom'"
+  },
+  {
+    "question": "What is the average number of horror movies among all movies genre?",
+    "evidence": "horror movies refers to genre_name = 'horror'; average number = divide(sum(movie_id) when genre_name = 'horror', count(movie_id))",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T3.genre_name = 'Horror' THEN T1.movie_id ELSE NULL END) AS REAL) / COUNT(T1.movie_id) FROM movie AS T1 INNER JOIN movie_genres AS T2 ON T1.movie_id = T2.movie_id INNER JOIN genre AS T3 ON T2.genre_id = T3.genre_id"
+  },
+  {
+    "question": "Calculate the average income made by movies using the keyword \"paris\". List the title of the movies.",
+    "evidence": "income refers to revenue; keyword \"paris\" refers to keyword_name = 'paris'; average income = AVG(revenue)",
+    "sql": "SELECT AVG(T1.revenue), T1.title FROM movie AS T1 INNER JOIN movie_keywords AS T2 ON T1.movie_id = T2.movie_id INNER JOIN keyword AS T3 ON T2.keyword_id = T3.keyword_id WHERE T3.keyword_name = 'paris'"
+  },
+  {
+    "question": "How many production companies does the movie \"Four Rooms\" have?",
+    "evidence": "movie \"Four Rooms\" refers to title = 'Four Rooms'",
+    "sql": "SELECT COUNT(CNAME) FROM ( SELECT T1.company_name AS CNAME FROM production_company AS T1 INNER JOIN movie_company AS T2 ON T1.company_id = T2.company_id INNER JOIN movie AS T3 ON T2.movie_id = T3.movie_id WHERE T3.title = 'Four Rooms' )"
+  },
+  {
+    "question": "Please list the names of all the producers in the movie \"Pirates of the Caribbean: At World's End\".",
+    "evidence": "names refers to person_name; producers refers to job = 'Producer'; \"Pirates of the Caribbean: At World's End\" refers to title = 'Pirates of the Caribbean: At World''s End'",
+    "sql": "SELECT T3.person_name FROM movie AS T1 INNER JOIN movie_crew AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T1.title LIKE 'Pirates of the Caribbean: At World%s End' AND T2.job = 'Producer'"
+  },
+  {
+    "question": "For the movie \"Land of the Dead\", who is its director?",
+    "evidence": "\"Land of the Dead\" refers to title = 'Land of the Dead'; director refers to person_name where job = 'Director'",
+    "sql": "SELECT T3.person_name FROM movie AS T1 INNER JOIN movie_crew AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T1.title = 'Land of the Dead' AND T2.job = 'Director'"
+  },
+  {
+    "question": "How many producers does the movie \"The Amityville Horror\" have?",
+    "evidence": "producers refers to job = 'Producer'; \"The Amityville Horror\" refers to title = 'The Amityville Horror'",
+    "sql": "SELECT COUNT(T2.person_id) FROM movie AS T1 INNER JOIN movie_crew AS T2 ON T1.movie_id = T2.movie_id WHERE T1.title = 'The Amityville Horror' AND T2.job = 'Producer'"
+  },
+  {
+    "question": "When was the first movie released?",
+    "evidence": "when the first movie refers to release_date where min(release_date)",
+    "sql": "SELECT MIN(release_date) FROM movie WHERE movie_status = 'Released'"
+  },
+  {
+    "question": "How many crew are named John Young?",
+    "evidence": "",
+    "sql": "SELECT COUNT(person_id) FROM person WHERE person_name = 'John Young'"
+  },
+  {
+    "question": "Who is the person associated with the crew id 1325273?",
+    "evidence": "Who is the person refers to person_name; crew id 1325273 refers to person_id = 1325273",
+    "sql": "SELECT person_name FROM person WHERE person_id = 1325273"
+  },
+  {
+    "question": "How many horror movies are there?",
+    "evidence": "horror movies refers to genre_name = 'Horror'",
+    "sql": "SELECT COUNT(T1.movie_id) FROM movie_genres AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.genre_id WHERE T2.genre_name = 'Horror'"
+  },
+  {
+    "question": "List 10 movie titles that were produced in France.",
+    "evidence": "France refers to country_name = 'France'",
+    "sql": "SELECT T1.title FROM movie AS T1 INNER JOIN production_COUNTry AS T2 ON T1.movie_id = T2.movie_id INNER JOIN COUNTry AS T3 ON T2.COUNTry_id = T3.COUNTry_id WHERE T3.COUNTry_name = 'France' LIMIT 10"
+  },
+  {
+    "question": "Write down five rumoured movie titles within the genre of Drama.",
+    "evidence": "rumoured movie refers to movie_status = 'rumoured'; genre of Drama refers to genre_name = 'Drama'",
+    "sql": "SELECT T1.title FROM movie AS T1 INNER JOIN movie_genres AS T2 ON T1.movie_id = T2.movie_id INNER JOIN genre AS T3 ON T2.genre_id = T3.genre_id WHERE T1.movie_status = 'Rumored' AND T3.genre_name = 'Drama' LIMIT 5"
+  },
+  {
+    "question": "What is the country ID of the movie with the title of \"Pirates of the Caribbean: Dead Man's Chest\"?",
+    "evidence": "title of \"Pirates of the Caribbean: Dead Man's Chest\" refers to title = 'Pirates of the Caribbean: Dead Man''s Chest'",
+    "sql": "SELECT T2.COUNTry_id FROM movie AS T1 INNER JOIN production_COUNTry AS T2 ON T1.movie_id = T2.movie_id WHERE T1.title LIKE 'Pirates of the Caribbean: Dead Man%s Chest'"
+  },
+  {
+    "question": "What is the ID of the production company which produced the movie \"Gladiator\"?",
+    "evidence": "ID of the production company refers to company_id; movie \"Gladiator\" refers to title = 'Gladiator'",
+    "sql": "SELECT T2.company_id FROM movie AS T1 INNER JOIN movie_company AS T2 ON T1.movie_id = T2.movie_id WHERE T1.title = 'Gladiator'"
+  },
+  {
+    "question": "Tell the language of the movie \"C'era una volta il West\".",
+    "evidence": "language refers to language_name; movie \"C'era una volta il West\" refers to title = 'C''era una volta il West'",
+    "sql": "SELECT T3.language_name FROM movie AS T1 INNER JOIN movie_languages AS T2 ON T1.movie_id = T2.movie_id INNER JOIN language AS T3 ON T2.language_id = T3.language_id WHERE T1.title LIKE 'C%era una volta il West'"
+  },
+  {
+    "question": "Provide the homepage of the Bahasa Indonesia movies.",
+    "evidence": "Bahasa Indonesia movies refers to language_name = 'Bahasa indonesia'",
+    "sql": "SELECT DISTINCT T1.homepage FROM movie AS T1 INNER JOIN movie_languages AS T2 ON T1.movie_id = T2.movie_id INNER JOIN language AS T3 ON T2.language_id = T3.language_id WHERE T3.language_name = 'Bahasa indonesia'"
+  },
+  {
+    "question": "Work out the difference in revenues made between the English and Latin movies.",
+    "evidence": "English refers to language_name = 'English'; Latin refers to language_name = 'Latin'; difference in revenues = subtract(sum(movie_id) when language_name = 'English', sum(movie_id) when language_name = 'Latin')",
+    "sql": "SELECT SUM(CASE WHEN T3.language_name = 'English' THEN T1.revenue ELSE 0 END) - SUM(CASE WHEN T3.language_name = 'Latin' THEN T1.revenue ELSE 0 END) AS DIFFERENCE FROM movie AS T1 INNER JOIN movie_languages AS T2 ON T1.movie_id = T2.movie_id INNER JOIN language AS T3 ON T2.language_id = T3.language_id"
+  },
+  {
+    "question": "What is the average revenue made by Latin movies?",
+    "evidence": "Latin movies refers to language_name = 'Latin'; average revenue = AVG(revenue)",
+    "sql": "SELECT AVG(T1.revenue) FROM movie AS T1 INNER JOIN movie_languages AS T2 ON T1.movie_id = T2.movie_id INNER JOIN language AS T3 ON T2.language_id = T3.language_id WHERE T3.language_name = 'Latin'"
+  },
+  {
+    "question": "What is the longest runtime of all movies?",
+    "evidence": "longest runtime refers to max(runtime)",
+    "sql": "SELECT MAX(runtime) FROM movie"
+  },
+  {
+    "question": "How many movies were produced by \"Eddie Murphy Productions\"?",
+    "evidence": "produced by \"Eddie Murphy Productions\" refers to company_name = 'Eddie Murphy Productions'",
+    "sql": "SELECT COUNT(T1.movie_id) FROM movie_company AS T1 INNER JOIN production_company AS T2 ON T1.company_id = T2.company_id WHERE T2.company_name = 'Eddie Murphy Productions'"
+  },
+  {
+    "question": "What is the original language of the movie with the tagline \"An offer you can't refuse.\"?",
+    "evidence": "language refers to language_name; original language refers to language_role = 'Original'",
+    "sql": "SELECT T3.language_name FROM movie AS T1 INNER JOIN movie_languages AS T2 ON T1.movie_id = T2.movie_id INNER JOIN language AS T3 ON T2.language_id = T3.language_id INNER JOIN language_role AS T4 ON T2.language_role_id = T4.role_id WHERE T4.language_role = 'Original' AND T1.tagline LIKE 'An offer you can%t refuse.'"
+  },
+  {
+    "question": "What is the title of the movie with the most keywords?",
+    "evidence": "most keywords refers to max(count(keyword_id))",
+    "sql": "SELECT T1.title FROM movie AS T1 INNER JOIN movie_keywords AS T2 ON T1.movie_id = T2.movie_id GROUP BY T1.title ORDER BY COUNT(T2.keyword_id) DESC LIMIT 1"
+  },
+  {
+    "question": "List the movies released in 1945.",
+    "evidence": "List the movies refers to title; released in 1945 refers to release_date LIKE '1945%'",
+    "sql": "SELECT title FROM movie WHERE CAST(STRFTIME('%Y', release_date) AS INT) = 1945"
+  },
+  {
+    "question": "Who is the main actor in the \"Pirates of the Caribbean: At World's End\" movie?",
+    "evidence": "main actor refers to person_name where Min(cast_order); \"Pirates of the Caribbean: At World's End\" refers to title = 'Pirates of the Caribbean: At World''s End'",
+    "sql": "SELECT T3.person_name FROM movie AS T1 INNER JOIN movie_cast AS T2 ON T1.movie_id = T2.movie_id INNER JOIN person AS T3 ON T2.person_id = T3.person_id WHERE T1.title LIKE 'Pirates of the Caribbean: At World%s End' ORDER BY T2.cast_order LIMIT 1"
+  },
+  {
+    "question": "Give the name of the movie with a revenue of 559852396.",
+    "evidence": "name of the movie refers to title; revenue of 559852396 refers to revenue = '559852396'",
+    "sql": "SELECT title FROM movie WHERE revenue = 559852396"
+  },
+  {
+    "question": "What is the title of the movie that was made with the most money and resources?",
+    "evidence": "made with the most money and resources refers to max(budget)",
+    "sql": "SELECT title FROM movie ORDER BY budget DESC LIMIT 1"
+  },
+  {
+    "question": "How many movies have made at least 1 Billion at the box office?",
+    "evidence": "have made at least 1 Billion at the box office refers to revenue > 1000000000",
+    "sql": "SELECT COUNT(movie_id) FROM movie WHERE revenue > 1000000000"
+  },
+  {
+    "question": "Provide the title of the movie that is most-liked by a large number of people.",
+    "evidence": "most-liked by a large number of people refers to max(popularity)",
+    "sql": "SELECT title FROM movie ORDER BY popularity DESC LIMIT 1"
+  },
+  {
+    "question": "Write the person ID and character name of casts between order numbers 1 and 10 in Movie No. 285.",
+    "evidence": "casts between order numbers 1 and 10 refers to cast_order BETWEEN 2 AND 9; Movie No. 285 refers to movie_id = 285",
+    "sql": "SELECT person_id, character_name FROM movie_cast WHERE movie_id = 285 AND cast_order BETWEEN 1 AND 10"
+  },
+  {
+    "question": "List the film with the highest budget in each genre.",
+    "evidence": "highest budget refers to max(budget); each genre refers to genre_name; film also means movie; list the film refers to title of movie",
+    "sql": "SELECT T3.genre_name, MAX(T1.budget) FROM movie AS T1 INNER JOIN movie_genres AS T2 ON T1.movie_id = T2.movie_id INNER JOIN genre AS T3 ON T2.genre_id = T3.genre_id GROUP BY T3.genre_name"
+  },
+  {
+    "question": "List all the keywords with \"christmas\" in them.",
+    "evidence": "keywords with \"christmas\" in them refers to keyword_name LIKE '%christmas%'",
+    "sql": "SELECT keyword_name FROM keyword WHERE keyword_name LIKE '%christmas%'"
+  },
+  {
+    "question": "Provide the overview for the movie \"The Pacifier\".",
+    "evidence": "movie \"The Pacifier\" refers to title = 'The Pacifier'",
+    "sql": "SELECT overview FROM movie WHERE title = 'The Pacifier'"
+  },
+  {
+    "question": "How many movies have \"vi\" as their language code?",
+    "evidence": "\"vi\" as their language code refers to language_code = 'vi'",
+    "sql": "SELECT COUNT(T1.movie_id) FROM movie_languages AS T1 INNER JOIN language AS T2 ON T1.language_id = T2.language_id WHERE T2.language_code = 'vi'"
+  }
+]

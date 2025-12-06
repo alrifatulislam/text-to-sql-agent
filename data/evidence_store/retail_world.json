@@ -1,0 +1,192 @@
+[
+  {
+    "question": "Please list the names of all the products whose supplier is in Japan.",
+    "evidence": "names of the products refers to ProductName; Japan refers to Country = 'Japan';",
+    "sql": "SELECT T1.ProductName FROM Products AS T1 INNER JOIN Suppliers AS T2 ON T1.SupplierID = T2.SupplierID WHERE T2.Country = 'Japan'"
+  },
+  {
+    "question": "Give the full name of the youngest employee.",
+    "evidence": "full name = FirstName, LastName; youngest refers to latest BirthDate;",
+    "sql": "SELECT FirstName, LastName FROM Employees WHERE BirthDate = ( SELECT MAX(BirthDate) FROM Employees )"
+  },
+  {
+    "question": "Provide the number of orders that were handled by Michael Suyama.",
+    "evidence": "",
+    "sql": "SELECT COUNT(T2.OrderID) FROM Employees AS T1 INNER JOIN Orders AS T2 ON T1.EmployeeID = T2.EmployeeID WHERE T1.FirstName = 'Michael' AND T1.LastName = 'Suyama'"
+  },
+  {
+    "question": "How many kinds of products are there in the the category of \"dairy products\"?",
+    "evidence": "kinds of products refers to ProductID; category refers to CategoryName;",
+    "sql": "SELECT COUNT(T1.ProductID) FROM Products AS T1 INNER JOIN Categories AS T2 ON T1.CategoryID = T2.CategoryID WHERE T2.CategoryName = 'Dairy Products'"
+  },
+  {
+    "question": "Which category does \"tofu\" belong to?",
+    "evidence": "category refers to CategoryName; tofu refers to ProductName = 'Tofu';",
+    "sql": "SELECT T2.CategoryName FROM Products AS T1 INNER JOIN Categories AS T2 ON T1.CategoryID = T2.CategoryID WHERE T1.ProductName = 'Tofu'"
+  },
+  {
+    "question": "Give the contact name of the supplier for the product \"Gudbrandsdalsost\".",
+    "evidence": "product refers to ProductName",
+    "sql": "SELECT T2.ContactName FROM Products AS T1 INNER JOIN Suppliers AS T2 ON T1.SupplierID = T2.SupplierID WHERE T1.ProductName = 'Gudbrandsdalsost'"
+  },
+  {
+    "question": "Tell the country name of the supplier for \"Scottish Longbreads\".",
+    "evidence": "\"Scottish Longbreads\" refers to ProductName = 'Scottish Longbreads'",
+    "sql": "SELECT T2.Country FROM Products AS T1 INNER JOIN Suppliers AS T2 ON T1.SupplierID = T2.SupplierID WHERE T1.ProductName = 'Scottish Longbreads'"
+  },
+  {
+    "question": "How many customers are there in the country with the highest number of customers?",
+    "evidence": "highest number refers to max(count(CustomerID))",
+    "sql": "SELECT COUNT(CustomerID) FROM Customers GROUP BY Country ORDER BY COUNT(CustomerID) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the full name of the employee who handled the highest amount of orders?",
+    "evidence": "full name refers to FirstName LastName; highest amount of orders refers to max(count(OrderID))",
+    "sql": "SELECT T1.FirstName, T1.LastName FROM Employees AS T1 INNER JOIN Orders AS T2 ON T1.EmployeeID = T2.EmployeeID GROUP BY T1.FirstName, T1.LastName ORDER BY COUNT(*) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the name of the contact person of the Pavlova supplier company?",
+    "evidence": "contact person refers to ContactName; Pavlova is the name of the product;",
+    "sql": "SELECT T2.ContactName FROM Products AS T1 INNER JOIN Suppliers AS T2 ON T1.SupplierID = T2.SupplierID WHERE T1.ProductName = 'Pavlova'"
+  },
+  {
+    "question": "What are the products that belong to the beverage category?",
+    "evidence": "products belong to beverage category refer to ProductName where CategoryName = 'beverage';",
+    "sql": "SELECT T2.ProductName FROM Categories AS T1 INNER JOIN Products AS T2 ON T1.CategoryID = T2.CategoryID WHERE T1.CategoryName = 'Beverages'"
+  },
+  {
+    "question": "Who is the person to contact to get Camembert Pierrot?",
+    "evidence": "Camembert Pierrot is the name of the product; person to contact refers to ContactName;",
+    "sql": "SELECT T2.ContactName FROM Products AS T1 INNER JOIN Suppliers AS T2 ON T1.SupplierID = T2.SupplierID WHERE T1.ProductName = 'Camembert Pierrot'"
+  },
+  {
+    "question": "What is the contact name for product Teatime Chocolate Biscuits?",
+    "evidence": "\"Teatime Chocolate Biscuits\" is the ProductName",
+    "sql": "SELECT T2.ContactName FROM Products AS T1 INNER JOIN Suppliers AS T2 ON T1.SupplierID = T2.SupplierID WHERE T1.ProductName = 'Teatime Chocolate Biscuits'"
+  },
+  {
+    "question": "In 1996, how many orders were from customers in the UK?",
+    "evidence": "in 1996 refers to YEAR (OrderDate) = 1996; 'UK' is the Country;",
+    "sql": "SELECT COUNT(T1.CustomerID) FROM Customers AS T1 INNER JOIN Orders AS T2 ON T1.CustomerID = T2.CustomerID WHERE STRFTIME('%Y', T2.OrderDate) = '1996' AND T1.Country = 'UK'"
+  },
+  {
+    "question": "Which country are the majority of the suppliers located?",
+    "evidence": "majority of the suppliers located refers to MAX(COUNT(SupplierID))",
+    "sql": "SELECT Country FROM Suppliers GROUP BY Country ORDER BY COUNT(SupplierID) DESC LIMIT 1"
+  },
+  {
+    "question": "In August of 1996, how many orders were placed by the customer with the highest amount of orders?",
+    "evidence": "August of 1996 refers to OrderDate = '1996-8'; highest amount of orders refers to MAX(COUNT(OrderID))",
+    "sql": "SELECT COUNT(OrderID) FROM Orders WHERE OrderDate LIKE '1996-08%' GROUP BY CustomerID ORDER BY COUNT(OrderID) DESC LIMIT 1"
+  },
+  {
+    "question": "What are the ID and description of the condiments category?",
+    "evidence": "condiments category refers to CategoryName = 'Condiments'; the ID refers to CategoryID",
+    "sql": "SELECT CategoryID, Description FROM Categories WHERE CategoryName = 'Condiments'"
+  },
+  {
+    "question": "What were the products supplied by the company in Spain?",
+    "evidence": "company in Spain refers to Country = 'Spain'; product supplied refers to ProductName",
+    "sql": "SELECT T1.ProductName FROM Products AS T1 INNER JOIN Suppliers AS T2 ON T1.SupplierID = T2.SupplierID WHERE T2.Country = 'Spain'"
+  },
+  {
+    "question": "Provide the full name of the employee who processed the sales order with ID 10274.",
+    "evidence": "full name refers to FirstName, LastName; sales order with ID 10274 refers to OrderID = 10274",
+    "sql": "SELECT T1.FirstName, T1.LastName FROM Employees AS T1 INNER JOIN Orders AS T2 ON T1.EmployeeID = T2.EmployeeID WHERE T2.OrderID = 10274"
+  },
+  {
+    "question": "List all product names under Confections.",
+    "evidence": "'Confections' is a CompanyName;",
+    "sql": "SELECT T1.ProductName FROM Products AS T1 INNER JOIN Categories AS T2 ON T1.CategoryID = T2.CategoryID WHERE T2.CategoryName = 'Confections'"
+  },
+  {
+    "question": "Name the products where the suppliers come from Finland.",
+    "evidence": "'Finland' is a Country; product refers to ProductName; suppliers refers to SupplierID",
+    "sql": "SELECT T1.ProductName FROM Products AS T1 INNER JOIN Suppliers AS T2 ON T1.SupplierID = T2.SupplierID WHERE T2.Country = 'Finland'"
+  },
+  {
+    "question": "The product 'Mozzarella di Giovanni' belongs in which category? Include the category's description as well.",
+    "evidence": "Mozzarella di Giovanni' is a ProductName; category refers to CategoryName;",
+    "sql": "SELECT T2.CategoryName, T2.Description FROM Products AS T1 INNER JOIN Categories AS T2 ON T1.CategoryID = T2.CategoryID WHERE T1.ProductName = 'Mozzarella di Giovanni'"
+  },
+  {
+    "question": "Mention the first name of employee who took care the order id 10250.",
+    "evidence": "",
+    "sql": "SELECT T1.FirstName, T1.LastName FROM Employees AS T1 INNER JOIN Orders AS T2 ON T1.EmployeeID = T2.EmployeeID WHERE T2.OrderID = 10250"
+  },
+  {
+    "question": "Give the full name of employee who handled the order id 10280.",
+    "evidence": "full name refers to FirstName, LastName",
+    "sql": "SELECT T1.FirstName, T1.LastName FROM Employees AS T1 INNER JOIN Orders AS T2 ON T1.EmployeeID = T2.EmployeeID WHERE T2.OrderID = 10280"
+  },
+  {
+    "question": "How many suppliers are there in the United States of America?",
+    "evidence": "United States of America refers to Country = 'USA'",
+    "sql": "SELECT COUNT(SupplierID) FROM Suppliers WHERE Country = 'USA'"
+  },
+  {
+    "question": "List down the customer ids who placed order with Michael Suyama.",
+    "evidence": "",
+    "sql": "SELECT T2.CustomerID FROM Employees AS T1 INNER JOIN Orders AS T2 ON T1.EmployeeID = T2.EmployeeID WHERE T1.FirstName = 'Michael' AND T1.LastName = 'Suyama'"
+  },
+  {
+    "question": "How many orders have Margaret Peacock placed?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T2.EmployeeID) FROM Employees AS T1 INNER JOIN Orders AS T2 ON T1.EmployeeID = T2.EmployeeID WHERE T1.FirstName = 'Margaret' AND T1.LastName = 'Peacock'"
+  },
+  {
+    "question": "How many orders were made by the customers in Ireland.",
+    "evidence": "in Ireland refers to Country = 'Ireland';",
+    "sql": "SELECT COUNT(T2.OrderID) FROM Customers AS T1 INNER JOIN Orders AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Country = 'Ireland'"
+  },
+  {
+    "question": "How many suppliers does Northwind have in USA?",
+    "evidence": "'USA' is a country; supplier refers to CompanyName",
+    "sql": "SELECT COUNT(SupplierID) FROM Suppliers WHERE Country = 'USA'"
+  },
+  {
+    "question": "What is the name of product with the ID of 77?",
+    "evidence": "name of product refers to ProductName; ID refers to ProductID",
+    "sql": "SELECT ProductName FROM Products WHERE ProductID = 77"
+  },
+  {
+    "question": "How many orders were handled by Michael Suyama. State the order ID.",
+    "evidence": "",
+    "sql": "SELECT COUNT(T2.OrderID) FROM Employees AS T1 INNER JOIN Orders AS T2 ON T1.EmployeeID = T2.EmployeeID WHERE T1.FirstName = 'Michael' AND T1.LastName = 'Suyama'"
+  },
+  {
+    "question": "How many customers are located in London?",
+    "evidence": "London refers to City = 'London'",
+    "sql": "SELECT COUNT(CustomerID) FROM Customers WHERE City = 'London'"
+  },
+  {
+    "question": "How many customers are there in Berlin, Germany?",
+    "evidence": "\"Berlin\" is the City; 'Germany' is the Country",
+    "sql": "SELECT COUNT(City) FROM Customers WHERE Country = 'Germany' AND City = 'Berlin'"
+  },
+  {
+    "question": "Please calculate the number of orders from customers by country in 1996.",
+    "evidence": "in 1996 refer to YEAR(OrderDate) = 1996; number of order = Count(OrderID)",
+    "sql": "SELECT COUNT(T2.CustomerID) FROM Customers AS T1 INNER JOIN Orders AS T2 ON T1.CustomerID = T2.CustomerID WHERE STRFTIME('%Y', T2.OrderDate) = '1996' GROUP BY T1.Country"
+  },
+  {
+    "question": "Indicate category name of soft drinks, coffees, teas, beers, and ales in description list.",
+    "evidence": "Soft drinks, coffees, teas, beers, and ales' is Description of CategoryName",
+    "sql": "SELECT CategoryName FROM Categories WHERE Description = 'Soft drinks, coffees, teas, beers, and ales'"
+  },
+  {
+    "question": "How many suppliers are from UK?",
+    "evidence": "from UK refers to Country = 'UK'",
+    "sql": "SELECT COUNT(SupplierID) FROM Suppliers WHERE Country = 'UK'"
+  },
+  {
+    "question": "Calculate the total products that are supplied by Japan suppliers.",
+    "evidence": "Japan Supplier refers to Country = 'Japan'; total product refers to Count (ProductName)",
+    "sql": "SELECT COUNT(T1.SupplierID) FROM Products AS T1 INNER JOIN Suppliers AS T2 ON T1.SupplierID = T2.SupplierID WHERE T2.Country = 'Japan'"
+  },
+  {
+    "question": "How many companies do ship Northwind's orders?",
+    "evidence": "companies refers to ShipperID",
+    "sql": "SELECT COUNT(ShipperID) FROM Shippers"
+  }
+]

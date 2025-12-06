@@ -1,0 +1,547 @@
+[
+  {
+    "question": "Please list the full names of all the sanitarians under the supervision of Darlisha Jacobs.",
+    "evidence": "full name refers to first_name, last_name",
+    "sql": "SELECT first_name, last_name FROM employee WHERE title = 'Sanitarian' AND supervisor = ( SELECT employee_id FROM employee WHERE first_name = 'Darlisha' AND last_name = 'Jacobs' )"
+  },
+  {
+    "question": "Please list the full names of the sanitarians who did at least one inspection in May, 2010.",
+    "evidence": "full name refers to first_name, last_name; in May 2010 refers to inspection_date like '2010-05%'; sanitarian refers to title = 'Sanitarian'",
+    "sql": "SELECT DISTINCT T1.first_name, T1.last_name FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE strftime('%Y-%m', T2.inspection_date) = '2010-05' AND T1.title = 'Sanitarian'"
+  },
+  {
+    "question": "How many inspections were sanitarian Joshua Rosa responsible for in 2010?",
+    "evidence": "in 2010 refers to inspection_date like '2010%'",
+    "sql": "SELECT COUNT(T2.inspection_id) FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE strftime('%Y', T2.inspection_date) = '2010' AND T1.first_name = 'Joshua' AND T1.last_name = 'Rosa'"
+  },
+  {
+    "question": "Please list the assumed name of all the facilities inspected by Joshua Rosa.",
+    "evidence": "assumed name refers to dba_name",
+    "sql": "SELECT DISTINCT T3.dba_name FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id INNER JOIN establishment AS T3 ON T2.license_no = T3.license_no WHERE T1.first_name = 'Joshua' AND T1.last_name = 'Rosa'"
+  },
+  {
+    "question": "Please list the location coordinates of all the facilities that had an inspection on 2010/5/11.",
+    "evidence": "location coordinates refers to latitude, longitude; on 2010/5/11 refers to inspection_date = '2010-05-11'",
+    "sql": "SELECT DISTINCT T2.latitude, T2.longitude FROM inspection AS T1 INNER JOIN establishment AS T2 ON T1.license_no = T2.license_no WHERE T1.inspection_date = '2010-05-11'"
+  },
+  {
+    "question": "Please list the full names of all the sanitarians who have inspected the facility Burbank.",
+    "evidence": "full name refers to first_name, last_name; the facility Burbank refers to dba_name = 'Burbank'",
+    "sql": "SELECT DISTINCT T1.first_name, T1.last_name FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id INNER JOIN establishment AS T3 ON T2.license_no = T3.license_no WHERE T3.dba_name = 'Burbank' AND T1.title = 'Sanitarian'"
+  },
+  {
+    "question": "Please list the assumed name of all the facilities that failed an inspection in 2010.",
+    "evidence": "assumed name refers to dba_name; failed an inspection refers to results = 'Fail'; in 2010 refers to inspection_date like '2010%'",
+    "sql": "SELECT DISTINCT T2.dba_name FROM inspection AS T1 INNER JOIN establishment AS T2 ON T1.license_no = T2.license_no WHERE T1.results = 'Fail' AND strftime('%Y', T1.inspection_date) = '2010'"
+  },
+  {
+    "question": "What is the full name of the sanitarian who inspected Amundsen High School on 2010/5/11?",
+    "evidence": "full name refers to first_name, last_name;\u00a0 Amundsen High School refers to dba_name = 'AMUNDSEN HIGH SCHOOL'; on 2010/5/11 refers to inspection_date = '2010-05-11'",
+    "sql": "SELECT T1.first_name, T1.last_name FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id INNER JOIN establishment AS T3 ON T2.license_no = T3.license_no WHERE T2.inspection_date = '2010-05-11' AND T3.dba_name = 'AMUNDSEN HIGH SCHOOL' AND T1.title = 'Sanitarian'"
+  },
+  {
+    "question": "Among the inspections done by sanitarian Joshua Rosa, how many of them have the result of \"pass\"?",
+    "evidence": "have the result of \"pass\" refers to results = 'Pass'",
+    "sql": "SELECT COUNT(T2.inspection_id) FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE T2.results = 'Pass' AND T1.first_name = 'Joshua' AND T1.last_name = 'Rosa'"
+  },
+  {
+    "question": "After Azha Restaurant Inc. passed the inspection on 2010/1/21, when was the follow-up inspection done?",
+    "evidence": "Azha Restaurant Inc. refers to dba_name = 'Azha Restaurant Inc.'; on 2010/1/21 refers to inspection_date = '2010-01-21'; follow-up inspection date refers to followup_to",
+    "sql": "SELECT T1.followup_to FROM inspection AS T1 INNER JOIN establishment AS T2 ON T1.license_no = T2.license_no WHERE T2.dba_name = 'Azha Restaurant Inc.' AND T1.results = 'Pass' AND T1.inspection_date = '2010-01-21'"
+  },
+  {
+    "question": "Among the facilities that had undergone at least one inspection in 2010, how many of them have the most serious food safety issues?",
+    "evidence": "in 2010 refers to inspection_date like '2010%'; the most serious food safety issues refers to risk_level = 3",
+    "sql": "SELECT COUNT(DISTINCT T2.license_no) FROM inspection AS T1 INNER JOIN establishment AS T2 ON T1.license_no = T2.license_no WHERE strftime('%Y', T1.inspection_date) = '2010' AND T2.risk_level = 3"
+  },
+  {
+    "question": "Which employee was responsible for inspection no.48224? Give the full name.",
+    "evidence": "inspection no.48224 refers to inspection_id = '48224'; full name refers to first_name, last_name;",
+    "sql": "SELECT T2.first_name, T2.last_name FROM inspection AS T1 INNER JOIN employee AS T2 ON T1.employee_id = T2.employee_id WHERE T1.inspection_id = 48224"
+  },
+  {
+    "question": "How many restaurants were inspected on 2015/5/8?",
+    "evidence": "restaurant refers to facility_type = 'Restaurant'; on 2015/5/8 refers to inspection_date = '2015-05-08'",
+    "sql": "SELECT COUNT(T2.license_no) FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE T2.inspection_date = '2015-05-08' AND T1.facility_type = 'Restaurant'"
+  },
+  {
+    "question": "How many \"food maintenance\" related violations did inspection no.1454071 have?",
+    "evidence": "\"food maintenance\" related refers to category = 'Food Maintenance'; inspection no.1454071 refers to inspection_id = '1454071'",
+    "sql": "SELECT COUNT(T2.point_id) FROM inspection_point AS T1 INNER JOIN violation AS T2 ON T1.point_id = T2.point_id WHERE T2.inspection_id = '1454071' AND T1.category = 'Food Maintenance'"
+  },
+  {
+    "question": "State the number of violations did Royal Thai Cuisine has during the 2015/5/8 inspection.",
+    "evidence": "Royal Thai Cuisine refers to dba_name = 'ROYAL THAI CUISINE'; 2015/5/8 refers to inspection_date = '2015-05-08'",
+    "sql": "SELECT COUNT(T3.point_id) FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no INNER JOIN violation AS T3 ON T2.inspection_id = T3.inspection_id WHERE T2.inspection_date = '2015-05-08' AND T1.dba_name = 'ROYAL THAI CUISINE'"
+  },
+  {
+    "question": "Who is responsible for most of the inspections? Give the full name.",
+    "evidence": "full name refers to first_name, last_name; most of the inspections refers to max(count(employee_id))",
+    "sql": "SELECT T.first_name, T.last_name FROM ( SELECT T2.employee_id, T2.first_name, T2.last_name, COUNT(T1.inspection_id) FROM inspection AS T1 INNER JOIN employee AS T2 ON T1.employee_id = T2.employee_id GROUP BY T2.employee_id, T2.first_name, T2.last_name ORDER BY COUNT(T1.inspection_id) DESC LIMIT 1 ) AS T"
+  },
+  {
+    "question": "How many inspections done by Lisa Tillman ended up with the result of \"Out of Business\"?",
+    "evidence": "the result of \"Out of Business\" refers to results = 'Out of Business'",
+    "sql": "SELECT COUNT(T1.inspection_id) FROM inspection AS T1 INNER JOIN employee AS T2 ON T1.employee_id = T2.employee_id WHERE T2.first_name = 'Lisa' AND T2.last_name = 'Tillman' AND T1.results = 'Out of Business'"
+  },
+  {
+    "question": "Show the phone number of the sanitarian who was responsible for inspection no.634597.",
+    "evidence": "phone number refers to phone; sanitarian refers to title = 'Sanitarian'; inspection no.634597 refers to inspection_id = '634597'",
+    "sql": "SELECT T2.phone FROM inspection AS T1 INNER JOIN employee AS T2 ON T1.employee_id = T2.employee_id WHERE T1.inspection_id = 634597 AND T2.title = 'Sanitarian'"
+  },
+  {
+    "question": "State the salary of the employee who did the most inspections.",
+    "evidence": "the most inspections refers to max(count(employee_id))",
+    "sql": "SELECT T1.salary FROM employee AS T1 INNER JOIN ( SELECT T.employee_id, COUNT(T.inspection_id) FROM inspection AS T GROUP BY T.employee_id ORDER BY COUNT(T.inspection_id) DESC LIMIT 1 ) AS T2 ON T1.employee_id = T2.employee_id"
+  },
+  {
+    "question": "When did Renaldi's Pizza had its first inspection?",
+    "evidence": "Renaldi's Pizza refers to dba_name = 'RENALDI''S PIZZA'; first inspection refers to min(inspection_date)",
+    "sql": "SELECT MIN(T2.inspection_date) FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE T1.dba_name = 'RENALDI''S PIZZA'"
+  },
+  {
+    "question": "What is the full name of the employee who was responsible for the most inspection in March 2016?",
+    "evidence": "full name refers to first_name, last_name; the most inspection refers to max(count(employee_id)); in March 2016 refers to inspection_date like '2016-03%'",
+    "sql": "SELECT T3.first_name, T3.last_name FROM ( SELECT T1.employee_id, COUNT(T1.inspection_id) FROM inspection AS T1 WHERE strftime('%Y-%m', T1.inspection_date) = '2016-03' GROUP BY T1.employee_id ORDER BY COUNT(T1.inspection_id) DESC LIMIT 1 ) AS T2 INNER JOIN employee AS T3 ON T2.employee_id = T3.employee_id"
+  },
+  {
+    "question": "Out of all the short form complaint inspections done by David Hodges, how many businesses passed?",
+    "evidence": "short form complaint inspection refers to inspection_type = 'Short Form Complaint'; pass refers to results = 'Pass'",
+    "sql": "SELECT COUNT(DISTINCT T2.license_no) FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE T1.first_name = 'David' AND T1.last_name = 'Hodges' AND T1.employee_id = 153225 AND T2.inspection_type = 'Short Form Complaint' AND T2.results = 'Pass'"
+  },
+  {
+    "question": "How much is the total fine given to Ron of Japan Inc in its inspection done on February 2014?",
+    "evidence": "total fine = sum(fine); Ron of Japan Inc refers to dba_name = 'RON OF JAPAN INC'; on February 2014 refers to inspection_date like '2014-02%'",
+    "sql": "SELECT SUM(T3.fine) FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no INNER JOIN violation AS T3 ON T2.inspection_id = T3.inspection_id WHERE strftime('%Y-%m', T2.inspection_date) = '2014-02' AND T1.dba_name = 'RON OF JAPAN INC'"
+  },
+  {
+    "question": "List the full names of the employees who were responsible for inspecting Taqueria La Paz.",
+    "evidence": "full name refers to first_name, last_name; Taqueria La Paz refers to dba_name = 'TAQUERIA LA PAZ'",
+    "sql": "SELECT DISTINCT T3.first_name, T3.last_name FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no INNER JOIN employee AS T3 ON T2.employee_id = T3.employee_id WHERE T1.dba_name = 'TAQUERIA LA PAZ'"
+  },
+  {
+    "question": "What is the full name of the employee who gave the highest amount of fine of all time?",
+    "evidence": "full name refers to first_name, last_name; the highest amount of fine refers to max(sum(fine))",
+    "sql": "SELECT T.first_name, T.last_name FROM ( SELECT T1.first_name, T1.last_name, SUM(T3.fine) FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id INNER JOIN violation AS T3 ON T2.inspection_id = T3.inspection_id GROUP BY T1.first_name, T1.last_name ORDER BY SUM(T3.fine) DESC LIMIT 1 ) t"
+  },
+  {
+    "question": "What is the establishment's name and employee involved in the inspection ID 44256 on May 5, 2010?",
+    "evidence": "establishment's name refers to dba_name; employee name refers to first_name, last_name; inspection ID 44256 refers to inspection_id = 44256; on May 5, 2010 refers to inspection_date = '2010-05-05'",
+    "sql": "SELECT T1.dba_name, T3.first_name, T3.last_name FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no INNER JOIN employee AS T3 ON T2.employee_id = T3.employee_id WHERE T2.inspection_date = '2010-05-05' AND T2.inspection_id = 44256"
+  },
+  {
+    "question": "Give the address of the schools that passed the inspection in March 2010.",
+    "evidence": "school refers to facility_type = 'School'; pass refers to results = 'Pass'; in March 2010 refers to inspection_date like '2010-03%'",
+    "sql": "SELECT DISTINCT T1.address FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE strftime('%Y-%m', T2.inspection_date) = '2010-03' AND T2.results = 'Pass' AND T1.facility_type = 'School'"
+  },
+  {
+    "question": "What is the employee's full name involved in the canvass inspection type on March 09, 2010?",
+    "evidence": "full name refers to first_name, last_name; canvass inspection type refers to inspection_type = 'Canvass'; on March 09, 2010 refers to inspection_date = '2010-03-09'",
+    "sql": "SELECT DISTINCT T1.first_name, T1.last_name FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE T2.inspection_date = '2010-03-09' AND T2.inspection_type = 'Canvass'"
+  },
+  {
+    "question": "How many restaurants with the highest risk level still passed the inspection?",
+    "evidence": "restaurant refers to facility_type = 'Restaurant'; the highest risk level refers to max(risk_level); pass the inspection refers to results = 'Pass'",
+    "sql": "SELECT COUNT(DISTINCT T1.license_no) FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE T1.risk_level = 3 AND T2.results = 'Pass' AND T1.facility_type = 'Restaurant'"
+  },
+  {
+    "question": "List the names of employees involved in an inspection with the Display of Inspection Report Summary category.",
+    "evidence": "name refers to first_name, last_name; Display of Inspection Report Summary category refers to category = 'Display of Inspection Report Summary'",
+    "sql": "SELECT DISTINCT T1.first_name, T1.last_name FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id INNER JOIN violation AS T3 ON T2.inspection_id = T3.inspection_id INNER JOIN inspection_point AS T4 ON T3.point_id = T4.point_id WHERE T4.category = 'Display of Inspection Report Summary'"
+  },
+  {
+    "question": "What is the title of the employee involved in inspection ID 60332?",
+    "evidence": "",
+    "sql": "SELECT T1.title FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE T2.inspection_id = 60332"
+  },
+  {
+    "question": "How many of the restaurants with the lowest risk level failed the complaint inspection type?",
+    "evidence": "restaurant refers to facility_type = 'Restaurant'; the lowest risk level refers to min(risk_level); failed refers to results = 'Fail'; the complaint inspection type refers to inspection_type = 'Complaint'",
+    "sql": "SELECT COUNT(DISTINCT T1.license_no) FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE T1.risk_level = '1' AND T2.inspection_type = 'Complaint' AND T1.facility_type = 'Restaurant' AND T2.results = 'Fail'"
+  },
+  {
+    "question": "Provide the fine paid and the complete address of the establishment with inspection ID 48216.",
+    "evidence": "complete address refers to state, city, address",
+    "sql": "SELECT DISTINCT T3.fine, T1.state, T1.city, T1.address FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no INNER JOIN violation AS T3 ON T2.inspection_id = T3.inspection_id WHERE T2.inspection_id = 48216"
+  },
+  {
+    "question": "What is the inspection ID of the inspection with critical point level, $500 fine, and inspector comment \"CDI ON 5-17-10\"?",
+    "evidence": "critical point level refers to point_level = 'Critical'; $500 fine refers to fine = 500; inspector comment \"CDI ON 5-17-10\" refers to inspector_comment = 'CDI ON 5-17-10'",
+    "sql": "SELECT T2.inspection_id FROM inspection_point AS T1 INNER JOIN violation AS T2 ON T1.point_id = T2.point_id WHERE T2.fine = 500 AND T1.point_level = 'Critical' AND T2.inspector_comment = 'CDI ON 5-17-10'"
+  },
+  {
+    "question": "What are the inspector's comments and clean operating requirement code for inspection ID 54216 and point ID 34?",
+    "evidence": "inspector's comment refers to inspector_comment; clean operating requirement code refers to code",
+    "sql": "SELECT T2.inspector_comment, T1.code FROM inspection_point AS T1 INNER JOIN violation AS T2 ON T1.point_id = T2.point_id WHERE T2.inspection_id = 54216 AND T2.point_id = 34"
+  },
+  {
+    "question": "List the point IDs and fines of the inspections done on 7th August 2010.",
+    "evidence": "on 7th August 2010 refers to inspection_date = '2010-08-07'",
+    "sql": "SELECT T2.point_id, T2.fine FROM inspection AS T1 INNER JOIN violation AS T2 ON T1.inspection_id = T2.inspection_id WHERE T1.inspection_date = '2010-08-07'"
+  },
+  {
+    "question": "How many inspections were done under the personnel category?",
+    "evidence": "under the personnel category refers to category = 'Personnel'",
+    "sql": "SELECT COUNT(T1.inspection_id) FROM violation AS T1 INNER JOIN inspection_point AS T2 ON T1.point_id = T2.point_id WHERE T2.category = 'Personnel'"
+  },
+  {
+    "question": "Which facilities were inspected by Sarah Lindsey on 20th November 2012?",
+    "evidence": "facility name refers to dba_name; on 20th November 2012 refers to inspection_date = '2012-11-20'",
+    "sql": "SELECT DISTINCT T1.dba_name FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no INNER JOIN employee AS T3 ON T2.employee_id = T3.employee_id WHERE T2.inspection_date = '2012-11-20' AND T3.first_name = 'Sarah' AND T3.last_name = 'Lindsey'"
+  },
+  {
+    "question": "Provide the categories and fines for the inspections done by Lisa Tillman in January 2014.",
+    "evidence": "in January 2014 refers to inspection_date like '2014-01%'",
+    "sql": "SELECT DISTINCT T4.category, T3.fine FROM inspection AS T1 INNER JOIN employee AS T2 ON T1.employee_id = T2.employee_id INNER JOIN violation AS T3 ON T1.inspection_id = T3.inspection_id INNER JOIN inspection_point AS T4 ON T3.point_id = T4.point_id WHERE T2.first_name = 'Lisa' AND T2.last_name = 'Tillman' AND strftime('%Y-%m', T1.inspection_date) = '2014-01'"
+  },
+  {
+    "question": "Who inspected Jean Samocki and what was the result?",
+    "evidence": "employee's name refers to first_name, last_name; Jean Samocki refers to dba_name = 'JEAN SAMOCKI'",
+    "sql": "SELECT T3.first_name, T3.last_name, T2.results FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no INNER JOIN employee AS T3 ON T2.employee_id = T3.employee_id WHERE T1.dba_name = 'JEAN SAMOCKI'"
+  },
+  {
+    "question": "How much did Hacienda Los Torres from ward 36 fine for failing an inspection?",
+    "evidence": "Hacienda Los Torres refers to dba_name = 'HACIENDA LOS TORRES'; ward 36 refers to ward = 36; failing an inspection refers to results = 'Fail';",
+    "sql": "SELECT SUM(T3.fine) FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no INNER JOIN violation AS T3 ON T2.inspection_id = T3.inspection_id WHERE T1.dba_name = 'HACIENDA LOS TORRES' AND T1.ward = 36 AND T2.results = 'Fail'"
+  },
+  {
+    "question": "Provide the names and locations of the facilities that failed inspections on 29th July 2013.",
+    "evidence": "name refers to dba_name; location refers to latitude, longitude; failed inspections refers to results = 'Fail'; on 29th July 2013 refers to inspection_date = '2013-07-29'",
+    "sql": "SELECT T2.dba_name, T2.longitude, T2.latitude FROM inspection AS T1 INNER JOIN establishment AS T2 ON T1.license_no = T2.license_no WHERE T1.inspection_date = '2013-07-29' AND T1.results = 'Fail'"
+  },
+  {
+    "question": "Provide the first name of employee who did inspection ID 48225?",
+    "evidence": "",
+    "sql": "SELECT T1.first_name FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE T2.inspection_id = 48225"
+  },
+  {
+    "question": "Tell the address of employee who did inspection ID 52238?",
+    "evidence": "",
+    "sql": "SELECT T1.address FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE T2.inspection_id = 52238"
+  },
+  {
+    "question": "Write down the last name of employee who did inspection ID 52238?",
+    "evidence": "",
+    "sql": "SELECT T1.last_name FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE T2.inspection_id = 52238"
+  },
+  {
+    "question": "What is the inspection result for inspection done by Thomas Langley?",
+    "evidence": "inspection result refers to results",
+    "sql": "SELECT DISTINCT T2.results FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE T1.first_name = 'Thomas' AND T1.last_name = 'Langley'"
+  },
+  {
+    "question": "List down the phone numbers of employees who did Canvass inspection.",
+    "evidence": "phone number refers to phone; Canvass inspection refers to inspection_type = 'Canvass'",
+    "sql": "SELECT DISTINCT T1.phone FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE T2.inspection_type = 'Canvass'"
+  },
+  {
+    "question": "What are the inspection results for Xando Coffee & Bar / Cosi Sandwich Bar?",
+    "evidence": "Xando Coffee & Bar / Cosi Sandwich Bar refers to dba_name = 'XANDO COFFEE & BAR / COSI SANDWICH BAR'",
+    "sql": "SELECT DISTINCT T2.results FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE T1.dba_name = 'XANDO COFFEE & BAR / COSI SANDWICH BAR'"
+  },
+  {
+    "question": "What type of inspection was done at John Schaller?",
+    "evidence": "type of inspection refers to inspection_type; John Schaller refers to dba_name = 'JOHN SCHALLER'",
+    "sql": "SELECT DISTINCT T2.inspection_type FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE T1.dba_name = 'JOHN SCHALLER'"
+  },
+  {
+    "question": "List down the dba name of restaurants that were inspected due to license.",
+    "evidence": "inspected due to license refers to inspection_type = 'License'",
+    "sql": "SELECT T1.dba_name FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE T2.inspection_type = 'License'"
+  },
+  {
+    "question": "How many inspections done in 2010 had serious food safety issue?",
+    "evidence": "in 2010 refers to inspection_date like '2010%'; had serious food safety issue refers to risk_level = 3",
+    "sql": "SELECT COUNT(T2.inspection_id) FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE strftime('%Y', T2.inspection_date) = '2010' AND T1.risk_level = 3"
+  },
+  {
+    "question": "Calculate the total salary for employees who did inspection from ID 52270 to 52272.",
+    "evidence": "inspection from ID 52270 to 52272 refers to inspection_id between 52270 and 52272",
+    "sql": "SELECT SUM(T2.salary) FROM inspection AS T1 INNER JOIN employee AS T2 ON T1.employee_id = T2.employee_id WHERE T1.inspection_id BETWEEN 52270 AND 52272"
+  },
+  {
+    "question": "Calculate the average salary for employees who did inspection on License Re-Inspection.",
+    "evidence": "inspection on License Re-Inspection refers to inspection_type = 'License Re-Inspection'; average salary = avg(salary)",
+    "sql": "SELECT AVG(T2.salary) FROM inspection AS T1 INNER JOIN employee AS T2 ON T1.employee_id = T2.employee_id WHERE T1.inspection_type = 'License Re-Inspection'"
+  },
+  {
+    "question": "When did restaurant John Schaller has its first inspection in 2010?",
+    "evidence": "John Schaller refers to dba_name = 'JOHN SCHALLER'; first inspection refers to min(inspection_date); in 2010 refers to inspection_date like '2010%'",
+    "sql": "SELECT MIN(T2.inspection_date) FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE T1.dba_name = 'JOHN SCHALLER' AND strftime('%Y', T2.inspection_date) = '2010'"
+  },
+  {
+    "question": "What is the full name of the employee that inspected establishments with license 1334073?",
+    "evidence": "full name refers to first_name, last_name; with license 1334073 refers to license_no = 1334073",
+    "sql": "SELECT DISTINCT T1.first_name, T1.last_name FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE T2.license_no = 1334073"
+  },
+  {
+    "question": "Which establishments did Joshua Rosa inspect?",
+    "evidence": "establishment name refers to dba_name",
+    "sql": "SELECT DISTINCT T3.dba_name FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id INNER JOIN establishment AS T3 ON T2.license_no = T3.license_no WHERE T1.first_name = 'Joshua' AND T1.last_name = 'Rosa'"
+  },
+  {
+    "question": "Name the food businesses that passed the inspection in 2010.",
+    "evidence": "business name refers to dba_name; food business refers to restaurant; pass the inspection refers to results = 'Pass'; in 2010 refers to inspection_date like '2010%'",
+    "sql": "SELECT DISTINCT T1.dba_name FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE strftime('%Y', T2.inspection_date) = '2010' AND T2.results = 'Pass' AND T1.facility_type = 'Liquor'"
+  },
+  {
+    "question": "What is the name of the establishment that Joshua Rosa inspected?",
+    "evidence": "name of the establishment refers to dba_name",
+    "sql": "SELECT DISTINCT T3.dba_name FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id INNER JOIN establishment AS T3 ON T2.license_no = T3.license_no WHERE T1.first_name = 'Joshua' AND T1.last_name = 'Rosa'"
+  },
+  {
+    "question": "What is the risk level of the establishment that Bob Benson inspected?",
+    "evidence": "",
+    "sql": "SELECT DISTINCT T3.risk_level FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id INNER JOIN establishment AS T3 ON T2.license_no = T3.license_no WHERE T1.first_name = 'Bob' AND T1.last_name = 'Benson'"
+  },
+  {
+    "question": "Which establishments did Bob Benson inspect in 2010 and what was the results?",
+    "evidence": "establishment name refers to dba_name; in 2010 refers to inspection_date like '2010%'",
+    "sql": "SELECT DISTINCT T3.dba_name, T2.results FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id INNER JOIN establishment AS T3 ON T2.license_no = T3.license_no WHERE T1.first_name = 'Bob' AND T1.last_name = 'Benson' AND strftime('%Y', T2.inspection_date) = '2010'"
+  },
+  {
+    "question": "How many inspection points with serious point level that have no fine?",
+    "evidence": "serious point level refers to point_level = 'Serious '; have no fine refers to fine = 0",
+    "sql": "SELECT COUNT(DISTINCT T2.point_id) FROM inspection_point AS T1 INNER JOIN violation AS T2 ON T1.point_id = T2.point_id WHERE T1.point_level = 'Serious ' AND T2.fine = 0"
+  },
+  {
+    "question": "What is the percentage of establishments with a risk level of 1 among all of the establishments that passed the inspection?",
+    "evidence": "a risk level of 1 refers to risk_level = 1; pass the inspection refers to results = 'Pass'; percentage = divide(sum(license_no where risk_level = 1), count(license_no)) * 100% where results = 'Pass'",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T1.risk_level = 1 THEN T1.license_no END) AS REAL) * 100 / COUNT(T1.license_no) FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE T2.results = 'Pass'"
+  },
+  {
+    "question": "Provide the facility type and license number of establishments with the lowest risk level but failed the inspection.",
+    "evidence": "license number refers to license_no; the lowest risk level refers to min(risk_level); failed the inspection refers to results = 'Fail'",
+    "sql": "SELECT DISTINCT T1.facility_type, T1.license_no FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE T1.risk_level = 1 AND T2.results = 'Fail'"
+  },
+  {
+    "question": "What is the result of the February 24, 2010 inspection involving the employee named \"Arnold Holder\"?",
+    "evidence": "February 24, 2010 refers to inspection_date = '2010-02-24'",
+    "sql": "SELECT DISTINCT T2.results FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE T2.inspection_date = '2010-02-24' AND T1.first_name = 'Arnold' AND T1.last_name = 'Holder'"
+  },
+  {
+    "question": "How many restaurants failed the inspection in April 2010?",
+    "evidence": "restaurant refers to facility_type = 'Restaurant'; failed the inspection refers to results = 'Fail'; in April 2010 refers to inspection_date like '2010-04%'",
+    "sql": "SELECT COUNT(DISTINCT T1.license_no) FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE strftime('%Y-%m', T2.inspection_date) = '2010-04' AND T1.facility_type = 'Restaurant' AND T2.results = 'Fail'"
+  },
+  {
+    "question": "List all inspection IDs where the employee named \"Rosemary Kennedy\" was involved.",
+    "evidence": "",
+    "sql": "SELECT DISTINCT T2.inspection_id FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE T1.first_name = 'Rosemary' AND T1.last_name = 'Kennedy'"
+  },
+  {
+    "question": "What type of inspection was done on July 07, 2010, involving the employee named \"Lisa Tillman\"?",
+    "evidence": "type of inspection refers to inspection_type; on July 07, 2010 refers to inspection_date = '2010-07-07'",
+    "sql": "SELECT DISTINCT T2.inspection_type FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE T1.first_name = 'Lisa' AND T1.last_name = 'Tillman' AND T2.inspection_date = '2010-07-07'"
+  },
+  {
+    "question": "List down the names of the establishments with the highest risk level and failed the inspection.",
+    "evidence": "name of establishment refers to dba_name; the highest risk level refers to max(risk_level); failed the inspection refers to results = 'Fail'",
+    "sql": "SELECT DISTINCT T1.dba_name FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE T1.risk_level = 3 AND T2.results = 'Fail'"
+  },
+  {
+    "question": "What is the establishment's name with an inspection category of No Smoking Regulations?",
+    "evidence": "establishment's name refers to dba_name; an inspection category of No Smoking Regulations refers to category = 'No Smoking Regulations'",
+    "sql": "SELECT DISTINCT T1.dba_name FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no INNER JOIN violation AS T3 ON T2.inspection_id = T3.inspection_id INNER JOIN inspection_point AS T4 ON T3.point_id = T4.point_id WHERE T4.category = 'No Smoking Regulations'"
+  },
+  {
+    "question": "What is the difference in the number of restaurants that passed and failed the canvass inspection type?",
+    "evidence": "canvass inspection type refers to inspection_type = 'Canvass'; restaurant refers to facility_type = 'Restaurant'; difference = subtract(count(inspection_id where results = 'Pass'), count(inspection_id where results = 'Fail'))",
+    "sql": "SELECT COUNT(CASE WHEN T2.results = 'Pass' THEN T1.license_no END) - COUNT(CASE WHEN T2.results = 'Fail' THEN T1.license_no END) AS diff FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE T2.inspection_type = 'Canvass' AND T1.facility_type = 'Restaurant'"
+  },
+  {
+    "question": "Among the facilities that have undergone at least one inspection in 2010, how many of them are in ward no.42?",
+    "evidence": "in 2010 refers to inspection_date like '2010%'; in ward no.42 refers to ward = 42",
+    "sql": "SELECT COUNT(DISTINCT T1.license_no) FROM inspection AS T1 INNER JOIN establishment AS T2 ON T1.license_no = T2.license_no WHERE strftime('%Y', T1.inspection_date) = '2010' AND T2.ward = 42"
+  },
+  {
+    "question": "How many inspections did All Style Buffet Restaurant have?",
+    "evidence": "All Style Buffet refers to dba_name = 'All Style Buffet'; Restaurant refers to facility_type = 'Restaurant'",
+    "sql": "SELECT COUNT(T2.inspection_id) FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE T1.facility_type = 'Restaurant' AND T1.dba_name = 'All Style Buffet'"
+  },
+  {
+    "question": "When did Wing Hung Chop Suey Restaurant have its first inspection?",
+    "evidence": "Wing Hung Chop Suey Restaurant refers to aka_name = 'WING HUNG CHOP SUEY RESTAURANT'; first inspection refers to min(inspection_date)",
+    "sql": "SELECT MIN(T2.inspection_date) FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE T1.aka_name = 'WING HUNG CHOP SUEY RESTAURANT'"
+  },
+  {
+    "question": "For the sanitarian who lives on 5000 N Wolcott Ave, how many establishments did he/she inspect in the May of 2011?",
+    "evidence": "sanitarian refers to title = 'Sanitarian'; 5000 N Wolcott Ave refers to address = '5000 N Wolcott Ave'; in May 2011 refers to inspection_date between '2011-04-30' and '2011-06-01'",
+    "sql": "SELECT COUNT(T1.inspection_id) FROM inspection AS T1 INNER JOIN employee AS T2 ON T1.employee_id = T2.employee_id WHERE T2.address = '5000 N Wolcott Ave' AND T2.title = 'Sanitarian' AND strftime('%Y-%m', T1.inspection_date) = '2011-05'"
+  },
+  {
+    "question": "State the inspection pass rate of Pockets Restaurant.",
+    "evidence": "Pockets refers to dba_name = 'POCKETS'; Restaurant refers to facility_type = 'Restaurant'; pass refers to results = 'Pass'; the inspection pass rate = divide(sum(inspection_id where results = 'Pass'), count(license_no)) where dba_name = 'POCKETS' and facility_type = 'Restaurant'",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T2.results = 'Pass' THEN T2.inspection_id ELSE NULL END) AS REAL) * 100 / COUNT(T2.inspection_id) FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE T1.dba_name = 'POCKETS' AND T1.facility_type = 'Restaurant'"
+  },
+  {
+    "question": "What are the names of the businesses that passed with conditions in May 2012?",
+    "evidence": "name of business refers to dba_name; passed with conditions refers to results = 'Pass w/ Conditions'; in May 2012 refers to inspection_date like '2012-05%'",
+    "sql": "SELECT DISTINCT T2.dba_name FROM inspection AS T1 INNER JOIN establishment AS T2 ON T1.license_no = T2.license_no WHERE strftime('%Y-%m', T1.inspection_date) = '2012-05' AND T1.results = 'Pass w/ Conditions'"
+  },
+  {
+    "question": "How much is the salary of the employee who has the highest number of inspections done of all time?",
+    "evidence": "the highest number of inspections done refers to max(count(employee_id))",
+    "sql": "SELECT T1.salary FROM employee AS T1 INNER JOIN ( SELECT employee_id, COUNT(inspection_id) FROM inspection GROUP BY employee_id ORDER BY COUNT(inspection_id) DESC LIMIT 1 ) AS T2 ON T1.employee_id = T2.employee_id"
+  },
+  {
+    "question": "What is the assumed name of the business that has the highest total fine in 2014?",
+    "evidence": "assumed name of business refers to dba_name; the highest total fine refers to max(sum(fine)); in 2014 refers to inspection_date like '2014%'",
+    "sql": "SELECT T.dba_name FROM ( SELECT T1.dba_name, SUM(T3.fine) FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no INNER JOIN violation AS T3 ON T2.inspection_id = T3.inspection_id WHERE strftime('%Y', T2.inspection_date) = '2014' GROUP BY T1.dba_name ORDER BY SUM(T3.fine) DESC LIMIT 1 ) AS T"
+  },
+  {
+    "question": "What is the precise location of the establishment with the highest number of failed inspections?",
+    "evidence": "precise location refers to latitude, longitude; the highest number of failed inspections refers to max(count(results where results = 'Fail'))",
+    "sql": "SELECT T1.latitude, T1.longitude FROM establishment AS T1 INNER JOIN ( SELECT license_no FROM inspection WHERE results = 'Fail' GROUP BY license_no ORDER BY COUNT(results) DESC LIMIT 1 ) AS T2 ON T1.license_no = T2.license_no"
+  },
+  {
+    "question": "What are the comments of the inspector during the inspection of Taqueria La Fiesta on 1/25/2010?",
+    "evidence": "comment of the inspector refers to inspector_comment; Taqueria La Fiesta refers to dba_name = 'TAQUERIA LA FIESTA'; on 1/25/2010 refers to inspection_date = '2010-01-25'",
+    "sql": "SELECT T3.inspector_comment FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no INNER JOIN violation AS T3 ON T2.inspection_id = T3.inspection_id WHERE T2.inspection_date = '2010-01-25' AND T1.dba_name = 'TAQUERIA LA FIESTA'"
+  },
+  {
+    "question": "Which business had the highest number of inspections done? Calculate the percentage of passed and failed inspections of the said business.",
+    "evidence": "business name refers to dba_name; the highest number of inspections done max(count(inspection_id)); percentage of passed inspections = divide(sum(inspection_id where results = 'Pass'), total(inspection_id)) * 100%; percentage of failed inspections = divide(sum(inspection_id where results = 'Fail'), total(inspection_id)) * 100%",
+    "sql": "SELECT T2.dba_name , CAST(SUM(CASE WHEN T1.results = 'Pass' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.inspection_id) AS percentagePassed , CAST(SUM(CASE WHEN T1.results = 'Fail' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.inspection_id) FROM inspection AS T1 INNER JOIN establishment AS T2 ON T1.license_no = T2.license_no GROUP BY T2.dba_name ORDER BY COUNT(T1.license_no) DESC LIMIT 1"
+  },
+  {
+    "question": "Provide the names and inspection results of the facilities located in Burnham.",
+    "evidence": "names refers to dba_name; inspection result refers to results; in Burnham refers to city = 'BURNHAM'",
+    "sql": "SELECT DISTINCT T1.dba_name, T2.results FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE T1.city = 'BURNHAM'"
+  },
+  {
+    "question": "Compare the number of inspections under toxic items and no-smoking regulations.",
+    "evidence": "under toxic items refers to category = 'Toxic Items'; no-smoking regulations refers to category = 'No Smoking Regulations'",
+    "sql": "SELECT COUNT(CASE WHEN T2.category = 'Toxic Items' THEN T1.inspection_id END) AS Tox_nums , COUNT(CASE WHEN T2.category = 'No Smoking Regulations' THEN T1.inspection_id END) AS NosmoNums FROM violation AS T1 INNER JOIN inspection_point AS T2 ON T1.point_id = T2.point_id"
+  },
+  {
+    "question": "How many inspections were done under the display of inspection report summary category?",
+    "evidence": "under the display of inspection report summary category refers to category = 'Display of Inspection Report Summary'",
+    "sql": "SELECT COUNT(T2.inspection_id) FROM inspection_point AS T1 INNER JOIN violation AS T2 ON T1.point_id = T2.point_id WHERE T1.category = 'Display of Inspection Report Summary'"
+  },
+  {
+    "question": "List down the address of employees who did inspection dated 11/5/2010.",
+    "evidence": "dated 11/5/2010 refers to inspection_date = '2010-11-05'",
+    "sql": "SELECT DISTINCT T1.address FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE T2.inspection_date = '2010-11-05'"
+  },
+  {
+    "question": "What is the job title of employee who did inspection ID 52269?",
+    "evidence": "job title refers to title",
+    "sql": "SELECT T1.title FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE T2.inspection_id = 52269"
+  },
+  {
+    "question": "State the name of dbas with verified quality.",
+    "evidence": "name of dba refers to dba_name; with verified quality refers to results = 'Pass' or results = 'Pass w/Conditions'",
+    "sql": "SELECT DISTINCT T1.dba_name FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE T2.results LIKE '%Pass%'"
+  },
+  {
+    "question": "How many employees have salary greater than 70000 but fail the inspection?",
+    "evidence": "salary greater than 70000 refers to salary > 70000; fail the inspection refers to results = 'Fail'",
+    "sql": "SELECT COUNT(DISTINCT T1.employee_id) FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE T2.results = 'Fail' AND T1.salary > 70000"
+  },
+  {
+    "question": "How many taverns failed in July 2010?",
+    "evidence": "tavern refers to facility_type = 'Tavern'; failed refers to results = 'Fail'; in July 2010 refers to inspection_date like '2010-07%'",
+    "sql": "SELECT COUNT(DISTINCT T1.license_no) FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE strftime('%Y-%m', T2.inspection_date) = '2010-07' AND T2.results = 'Fail' AND T1.facility_type = 'Restaurant'"
+  },
+  {
+    "question": "Among the list of employees, what is the total number of supervisors?",
+    "evidence": "supervisor refers to title = 'Supervisor'",
+    "sql": "SELECT COUNT(employee_id) FROM employee WHERE title = 'Supervisor'"
+  },
+  {
+    "question": "How many employees are living in Hoffman Estates, IL?",
+    "evidence": "in Hoffman Estates refers to city = 'Hoffman Estates'; IL refers to state = 'IL'",
+    "sql": "SELECT COUNT(employee_id) FROM employee WHERE state = 'IL' AND city = 'Hoffman Estates'"
+  },
+  {
+    "question": "Provide the last name of the employee involved in the inspection ID 52256.",
+    "evidence": "",
+    "sql": "SELECT DISTINCT T1.last_name FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE T2.inspection_id = 52256"
+  },
+  {
+    "question": "List point level of inspections with no fine.",
+    "evidence": "no fine refers to fine = 0",
+    "sql": "SELECT DISTINCT T1.point_level FROM inspection_point AS T1 INNER JOIN violation AS T2 ON T1.point_id = T2.point_id WHERE T2.fine = 0"
+  },
+  {
+    "question": "How many grocery stores paid $250 fine upon their inspection?",
+    "evidence": "grocery store refers to facility_type = 'Grocery Store'; $250 fine refers to fine = 250",
+    "sql": "SELECT COUNT(DISTINCT T1.license_no) FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no INNER JOIN violation AS T3 ON T2.inspection_id = T3.inspection_id WHERE T1.facility_type = 'Grocery Store' AND T3.fine = 250"
+  },
+  {
+    "question": "Name the taverns that failed the inspection in January 2010.",
+    "evidence": "tavern refers to facility_type = 'Tavern'; failed the inspection refers to results = 'Fail'; in January 2010 refers to inspection_date like '2010-01%'",
+    "sql": "SELECT DISTINCT T1.dba_name FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no INNER JOIN violation AS T3 ON T2.inspection_id = T3.inspection_id WHERE strftime('%Y-%m', T2.inspection_date) = '2010-01' AND T2.results = 'Fail' AND T1.facility_type = 'TAVERN'"
+  },
+  {
+    "question": "What is the average number of inspections did risk level 3 taverns have?",
+    "evidence": "risk level 3 refers to risk_level = '3'; tavern refers to facility_type = 'TAVERN'; average number = divide(count(inspection_id), sum(license_no)) where risk_level = '3' and facility_type = 'TAVERN'",
+    "sql": "SELECT CAST(COUNT(T2.inspection_id) AS REAL) / COUNT(DISTINCT T1.license_no) FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE T1.risk_level = 3 AND T1.facility_type = 'TAVERN'"
+  },
+  {
+    "question": "How many sanitarian employees in Chicago are from the zip code 60617?",
+    "evidence": "sanitarian refers to title = 'Sanitarian'; in Chicago refers to city = 'Chicago'; zip code 60617 refers to zip = 60617",
+    "sql": "SELECT COUNT(employee_id) FROM employee WHERE zip = '60617'"
+  },
+  {
+    "question": "What is the full name of the employee with the lowest salary?",
+    "evidence": "full name refers to first_name, last_name; the lowest salary refers to min(salary)",
+    "sql": "SELECT first_name, last_name FROM employee ORDER BY salary ASC LIMIT 1"
+  },
+  {
+    "question": "How many establishments that are doing business as Homemade Pizza have a risk level of 2?",
+    "evidence": "Homemade Pizza refers to dba_name = 'HOMEMADE PIZZA'; a risk level of 2 refers to risk_level = 2",
+    "sql": "SELECT COUNT(license_no) FROM establishment WHERE risk_level = 2 AND dba_name = 'HOMEMADE PIZZA'"
+  },
+  {
+    "question": "How many inspections were done in January 2011?",
+    "evidence": "in January 2011 refers to inspection_date like '2011-01%'",
+    "sql": "SELECT COUNT(inspection_id) FROM inspection WHERE strftime('%Y-%m', inspection_date) = '2011-01'"
+  },
+  {
+    "question": "Calculate the percentage of inspections with the fine for a minor food safety problem.",
+    "evidence": "fine for a minor food safety problem refers to fine = 100; percentage = divide(count(inspection_id where fine = 100), sum(inspection_id)) * 100%",
+    "sql": "SELECT CAST(COUNT(CASE WHEN fine = 100 THEN inspection_id END) AS REAL) * 100 / COUNT(inspection_id) FROM violation"
+  },
+  {
+    "question": "What is the title of the employee that inspected the establishment with license number 1576687?",
+    "evidence": "license number 1576687 refers to license_no = 1576687",
+    "sql": "SELECT DISTINCT T1.title FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE T2.license_no = 1576687"
+  },
+  {
+    "question": "How much salary does Jessica Anthony receive?",
+    "evidence": "",
+    "sql": "SELECT salary FROM employee WHERE first_name = 'Jessica' AND last_name = 'Anthony'"
+  },
+  {
+    "question": "What is the employee's last name at 7211 S Hermitage Ave, Chicago, IL?",
+    "evidence": "7211 S Hermitage Ave refers to address = '7211 S Hermitage Ave'; Chicago refers to city = 'Chicago'; IL refers to state = 'IL'",
+    "sql": "SELECT last_name FROM employee WHERE address = '7211 S Hermitage Ave' AND city = 'Chicago' AND state = 'IL'"
+  },
+  {
+    "question": "Calculate the total amount of fine under the food equipment and utensil category.",
+    "evidence": "under the food equipment and utensil category refers to category = 'Food Equipment and Utensil'",
+    "sql": "SELECT SUM(T2.fine) FROM inspection_point AS T1 INNER JOIN violation AS T2 ON T1.point_id = T2.point_id WHERE T1.category = 'Food Equipment and Utensil'"
+  },
+  {
+    "question": "Did license number 1222441 pass the inspection and what is the zip code number of it?",
+    "evidence": "license number 1222441 refers to license_no = 1222441; result of the inspection refers to results; zip code number refers to zip",
+    "sql": "SELECT DISTINCT T2.results, T1.zip FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no WHERE T1.license_no = 1222441"
+  },
+  {
+    "question": "What is the total number of establishments with the highest risk level?",
+    "evidence": "total number of establishments with the highest risk level = count(max(risk_level))",
+    "sql": "SELECT COUNT(license_no) FROM establishment WHERE risk_level = 3"
+  },
+  {
+    "question": "What is the inspection ID where the employee named \"David Hodges\" is currently employed in the \"Kamayan Express\" establishment?",
+    "evidence": "the \"Kamayan Express\" establishment refers to dba_name = 'KAMAYAN EXPRESS'",
+    "sql": "SELECT T2.inspection_id FROM establishment AS T1 INNER JOIN inspection AS T2 ON T1.license_no = T2.license_no INNER JOIN employee AS T3 ON T2.employee_id = T3.employee_id WHERE T3.first_name = 'David' AND T3.last_name = 'Hodges' AND T1.dba_name = 'KAMAYAN EXPRESS'"
+  },
+  {
+    "question": "Among the establishments that failed the inspection in February 2010, list the names of the employees with a salary greater than 70% of the average salary of all employees.",
+    "evidence": "failed the inspection refers to results = 'Fail'; in January 2010 refers to inspection_date like '2010-01%'; name of employee refers to first_name, last_name; a salary greater than 70% of the average salary refers to salary > multiply(avg(salary), 0.7)",
+    "sql": "SELECT DISTINCT T1.employee_id FROM employee AS T1 INNER JOIN inspection AS T2 ON T1.employee_id = T2.employee_id WHERE T2.results = 'Fail' AND strftime('%Y-%m', T2.inspection_date) = '2010-02' AND T1.salary > 0.7 * ( SELECT AVG(salary) FROM employee )"
+  }
+]

@@ -1,0 +1,82 @@
+[
+  {
+    "question": "Did the number of cases with Vehicle as subject weapon increase or decrease from year 2007 to 2008. State the difference.",
+    "evidence": "number of cases refers to count(case_number); with Vehicle as subject weapon refers to subject_weapon = 'Vehicle'; year 2007 refers to date between '2007-01-01' and '2007-12-31'; year 2008 refers to date between '2008-01-01' and '2008-12-31'",
+    "sql": "SELECT SUM(IIF(STRFTIME('%Y', date) = '2007', 1, 0)) - SUM(IIF(STRFTIME('%Y', date) = '2008', 1, 0)) FROM incidents WHERE subject_weapon = 'Vehicle'"
+  },
+  {
+    "question": "Among the 'Handgun' weapon used by subject, how many percent were 'Shoot and Miss'?",
+    "evidence": "'Handgun' weapon refers to subject_weapon = 'Handgun'; 'Shoot and Miss' refers to subject_statuses = 'Shoot and Miss'; percent = divide(count(incidents where subject_statuses = 'Shoot and Miss'), count(incidents)) where subject_weapon = 'Handgun' * 100%",
+    "sql": "SELECT CAST(SUM(subject_statuses = 'Shoot and Miss') AS REAL) * 100 / COUNT(case_number) FROM incidents WHERE subject_weapon = 'Handgun'"
+  },
+  {
+    "question": "Which are the cases where the subject are female. List the case number, subject status and weapon.",
+    "evidence": "female refers to gender = 'F'; weapon refers to subject_weapon",
+    "sql": "SELECT T1.case_number, T1.subject_statuses, T1.subject_weapon FROM incidents AS T1 INNER JOIN subjects AS T2 ON T1.case_number = T2.case_number WHERE T2.gender = 'F'"
+  },
+  {
+    "question": "From the cases where the subject are male, list the case number and the location and subject status.",
+    "evidence": "male refers to gender = 'M'",
+    "sql": "SELECT T1.case_number, T1.location, T1.subject_statuses FROM incidents AS T1 INNER JOIN subjects AS T2 ON T1.case_number = T2.case_number WHERE T2.gender = 'M'"
+  },
+  {
+    "question": "For case number '134472-2015', list the last name of the officers involved and state the subject statuses.",
+    "evidence": "",
+    "sql": "SELECT T2.last_name, T1.subject_statuses FROM incidents AS T1 INNER JOIN officers AS T2 ON T1.case_number = T2.case_number WHERE T1.case_number = '134472-2015'"
+  },
+  {
+    "question": "From the cases where the subject were deceased, list the subject's last name, gender, race and case number.",
+    "evidence": "subject were deceased refers to subject_statuses = 'Deceased'",
+    "sql": "SELECT T2.last_name, T2.gender, T2.race, T2.case_number FROM incidents AS T1 INNER JOIN subjects AS T2 ON T1.case_number = T2.case_number WHERE T1.subject_statuses = 'Deceased'"
+  },
+  {
+    "question": "What is the percentage of subject who are female used the Vehicle as weapon?",
+    "evidence": "female refers to gender = 'F'; use Vehicle as weapon refers to subject_weapon = 'Vehicle'; percentage = divide(count(case_number where subject_weapon = 'Vehicle'), count(case_number)) where gender = 'F' * 100%",
+    "sql": "SELECT CAST(SUM(T1.subject_weapon = 'Vehicle') AS REAL) * 100 / COUNT(T1.case_number) FROM incidents T1 INNER JOIN subjects T2 ON T1.case_number = T2.case_number WHERE T2.gender = 'F'"
+  },
+  {
+    "question": "How many incidents in which the subject's weapon was a vehicle were investigated by a female officer?",
+    "evidence": "subject's weapon was a vehicle refers to subject_weapon = 'Vehicle'; female refers to gender = 'F'",
+    "sql": "SELECT COUNT(T1.case_number) FROM incidents AS T1 INNER JOIN officers AS T2 ON T1.case_number = T2.case_number WHERE T1.subject_weapon = 'Vehicle' AND T2.gender = 'F'"
+  },
+  {
+    "question": "In how many cases where the subject was a female was the subject's status listed as Deceased?",
+    "evidence": " female refers to gender = 'F'; subject's status listed as Deceased refers to subject_statuses = 'Deceased'",
+    "sql": "SELECT COUNT(T1.case_number) FROM incidents AS T1 INNER JOIN subjects AS T2 ON T1.case_number = T2.case_number WHERE T2.gender = 'F' AND T1.subject_statuses = 'Deceased'"
+  },
+  {
+    "question": "What is the most common type of weapon that causes death?",
+    "evidence": "the most common type of weapon refers to max(count(subject_weapon)); causes death refers to subject_statuses = 'Deceased'",
+    "sql": "SELECT subject_weapon FROM incidents WHERE subject_statuses = 'Deceased' GROUP BY subject_weapon ORDER BY COUNT(case_number) DESC LIMIT 1"
+  },
+  {
+    "question": "What percentage of deaths were caused by rifles?",
+    "evidence": "rifle refers to subject_weapon = 'rifles'; death refers to subject_statuses = 'Deceased'; percentage = divide(count(incidents where subject_weapon = 'rifles'), count(incidents)) where subject_statuses = 'Deceased' * 100%",
+    "sql": "SELECT CAST(SUM(subject_statuses = 'Deceased') AS REAL) * 100 / COUNT(case_number) FROM incidents WHERE subject_weapon = 'Rifle'"
+  },
+  {
+    "question": "Which near-death incident did a policeman by the name of Ruben Fredirick look into? What is the victim in this incident's race and gender?",
+    "evidence": "near-death refers to subject_statuses = 'Deceased Injured'; incident refers to case_number; Ruben Fredirick refers to full_name = 'Ruben Fredirick'",
+    "sql": "SELECT T1.case_number, T3.race, T3.gender FROM incidents AS T1 INNER JOIN officers AS T2 ON T1.case_number = T2.case_number INNER JOIN subjects AS T3 ON T1.case_number = T3.case_number WHERE T2.first_name = 'Fredirick' AND T2.last_name = 'Ruben'"
+  },
+  {
+    "question": "Of all male officers, what percentage are black officers?",
+    "evidence": "male refers to gender = 'M'; black refers to race = 'B'; percentage = divide(count(officers where race = 'B'), count(officers)) where gender = 'M' * 100%",
+    "sql": "SELECT CAST(SUM(race = 'B') AS REAL) * 100 / COUNT(case_number) FROM officers WHERE gender = 'M'"
+  },
+  {
+    "question": "What is the proportion of white males and females in the police force?",
+    "evidence": "white refers to race = 'W'; male refers to gender = 'M'; female refers to gender = 'F'; proportion of white males = divide(count(officers where race = 'W' and gender = 'M'), count(officers)) * 100%; proportion of white females = divide(count(officers where race = 'W' and gender = 'F'), count(officers)) * 100%",
+    "sql": "SELECT CAST(SUM(gender = 'M') AS REAL) / SUM(gender = 'F') FROM officers WHERE race = 'W'"
+  },
+  {
+    "question": "Which type of weapon was used to attack the victim in the record number 031347-2015? What is the victim's race and gender?",
+    "evidence": "type of weapon refers to subject_weapon; record number 031347-2015 refers to case_number = '031347-2015'",
+    "sql": "SELECT T1.subject_weapon, T2.race, T2.gender FROM incidents AS T1 INNER JOIN subjects AS T2 ON T1.case_number = T2.case_number WHERE T1.case_number = '031347-2015'"
+  },
+  {
+    "question": "What proportion of male police officers looked into events where people were injured?",
+    "evidence": "male refers to gender = 'M'; people were injured refers to subject_statuses = 'Injured'; proportion = divide(count(case_number where gender = 'M'), count(case_number)) where subject_statuses = 'Injured' * 100%",
+    "sql": "SELECT CAST(SUM(T2.gender = 'M') AS REAL) * 100 / COUNT(T1.case_number) FROM incidents T1 INNER JOIN officers T2 ON T1.case_number = T2.case_number WHERE T1.subject_statuses = 'Injured'"
+  }
+]

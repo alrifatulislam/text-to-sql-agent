@@ -1,0 +1,397 @@
+[
+  {
+    "question": "What is the id of the repository with the highest number of solution path?",
+    "evidence": "highest number of solution path refers to max(count(Path)); id of the repository refers to RepoId",
+    "sql": "SELECT RepoId FROM solution GROUP BY RepoId ORDER BY COUNT(Path) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the most liked repository? Indicate its github address and the amount of stars it has received.",
+    "evidence": "more stars mean more people like this repository; most liked refers to max(Stars); the github address of repository refers to Url;",
+    "sql": "SELECT Url, Stars FROM Repo WHERE Stars = ( SELECT MAX(Stars) FROM Repo )"
+  },
+  {
+    "question": "How much is the processed time of downloading the most popular repository?",
+    "evidence": "more watchers mean that this repository is more popular;",
+    "sql": "SELECT ProcessedTime FROM Repo WHERE Watchers = ( SELECT MAX(Watchers) FROM Repo )"
+  },
+  {
+    "question": "Which repository has the longest amount of processed time of downloading? Indicate whether the solution paths in the repository can be implemented without needs of compilation.",
+    "evidence": "longest amount of processed time refers to max(ProcessedTime); the repository can be implemented without needs of compilation refers to WasCompiled = 1;",
+    "sql": "SELECT DISTINCT T1.id, T2.WasCompiled FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.ProcessedTime = ( SELECT MAX(ProcessedTime) FROM Repo )"
+  },
+  {
+    "question": "Please list the path of the solution that contains files found within the repository most people like.",
+    "evidence": "more stars mean more people like this repository; most people like refers to max(Stars);",
+    "sql": "SELECT DISTINCT T2.Path FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Stars = ( SELECT MAX(Stars) FROM Repo )"
+  },
+  {
+    "question": "What is the github address of the repository that contains files used by solution ID12?",
+    "evidence": "github address refers to Url;",
+    "sql": "SELECT T1.Url FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T2.Id = 12"
+  },
+  {
+    "question": "Which solution contains files within a more popular repository, the solution ID18 or solution ID19?",
+    "evidence": "more watchers mean that this repository is more popular;",
+    "sql": "SELECT CASE WHEN SUM(CASE WHEN T2.Id = 18 THEN T1.Watchers ELSE 0 END) > SUM(CASE WHEN T2.Id = 19 THEN T1.Watchers ELSE 0 END) THEN 'SolutionID18' WHEN SUM(CASE WHEN T2.Id = 18 THEN T1.Watchers ELSE 0 END) < SUM(CASE WHEN T2.Id = 19 THEN T1.Watchers ELSE 0 END) THEN 'SolutionID19' END isMorePopular FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId"
+  },
+  {
+    "question": "Please give the url of the repository whose files are contained in solution ID 9?",
+    "evidence": "",
+    "sql": "SELECT T1.Url FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T2.Id = 9"
+  },
+  {
+    "question": "How many solutions are in \"https://github.com/derickbailey/presentations-and-training.git\"?",
+    "evidence": "solutions refers to Solution.Id; https://github.com/derickbailey/presentations-and-training.git refers to Url; Url; = 'https://github.com/derickbailey/presentations-and-training.git';",
+    "sql": "SELECT COUNT(T2.RepoId) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Url = 'https://github.com/derickbailey/presentations-and-training.git'"
+  },
+  {
+    "question": "Please provide the id of the respository that the most people like.",
+    "evidence": "repository that the most people like refers to MAX(Stars);",
+    "sql": "SELECT Id FROM Repo WHERE Stars = ( SELECT MAX(Stars) FROM Repo )"
+  },
+  {
+    "question": "Please provide the number of forks that the repository of the solution 35 have.",
+    "evidence": "solution refers to Solution.Id; Solution.Id = 35;",
+    "sql": "SELECT T1.Forks FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T2.Id = 35"
+  },
+  {
+    "question": "Please provide the id of the solution whose repository has the most watchers.",
+    "evidence": "id of the solution refers to Solution.Id; repository has the most watchers refers to MAX(Watchers);",
+    "sql": "SELECT T2.Id FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Watchers = ( SELECT MAX(Watchers) FROM Repo )"
+  },
+  {
+    "question": "Please provide the id of the respository that received the most forks among the respositories that receive 21 stars.",
+    "evidence": "repository that received the most forks refers to MAX(Forks);",
+    "sql": "SELECT Id FROM Repo WHERE Stars = 21 AND Forks = ( SELECT MAX(Forks) FROM Repo WHERE Stars = 21 )"
+  },
+  {
+    "question": "How many solution path does the repository with 111 stars, 58 forks, and 111 watchers?",
+    "evidence": "solution path refers to Path;",
+    "sql": "SELECT COUNT(T2.Path) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Stars = 111 AND T1.Forks = 58 AND T1.Watchers = 111"
+  },
+  {
+    "question": "How many followers do the most followed repository on Github have? Give the github address of the repository.",
+    "evidence": "more forks refers to more people follow this repository; most followed repository refers to max(Forks);\u00a0 the github address of the repository refers to Url;",
+    "sql": "SELECT Forks, Url FROM Repo WHERE Forks = ( SELECT MAX(Forks) FROM Repo )"
+  },
+  {
+    "question": "How many solution paths are there inside the 2nd most popular repository?",
+    "evidence": "more watchers mean that this repository is more popular; most popular repository refers to max(Watchers);",
+    "sql": "SELECT COUNT(DISTINCT T2.Path) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Watchers = ( SELECT Watchers FROM Repo ORDER BY Watchers DESC LIMIT 1, 1 )"
+  },
+  {
+    "question": "How many solutions contain files found within the repository most people like?",
+    "evidence": "more stars mean more people like this repository; most people like refers to max(Stars);",
+    "sql": "SELECT COUNT(T2.RepoId) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Stars = ( SELECT MAX(Stars) FROM Repo )"
+  },
+  {
+    "question": "Please list all the paths of the solutions containing files within the repository whose url is \"https://github.com/maxild/playground.git\".",
+    "evidence": "",
+    "sql": "SELECT T2.Path FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Url = 'https://github.com/maxild/playground.git'"
+  },
+  {
+    "question": "What is the average time needed for the solutions containing files within the repository whose url is \"https://github.com/jeffdik/tachy.git\" to be processd?",
+    "evidence": "average time = avg(ProcessedTime)\uff1b",
+    "sql": "SELECT CAST(SUM(T2.ProcessedTime) AS REAL) / COUNT(T2.RepoId) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Url = 'https://github.com/jeffdik/tachy.git'"
+  },
+  {
+    "question": "How many stars does the repository of the solution No. 45997 have?",
+    "evidence": "repository of solution no. refers to Id",
+    "sql": "SELECT T1.Stars FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T2.Id = 45997"
+  },
+  {
+    "question": "For the repository which got '8094' Stars, how many solutions does it contain?",
+    "evidence": "repository refers to Repo.Id;",
+    "sql": "SELECT COUNT(T2.RepoId) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Stars = 8094"
+  },
+  {
+    "question": "For the repository with '8094' watchers , how many solutions does it contain?",
+    "evidence": "repository refers to Repo.Id and RepoId; solutions a repository contains refers to Solution.Id;",
+    "sql": "SELECT COUNT(T2.RepoId) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Watchers = 8094"
+  },
+  {
+    "question": "For the repository which got '189' Stars, how many solutions which needs to be compiled does it contain?",
+    "evidence": "repository refers to Repository.Id; solution needs to be compiled refers to WasCompiled = 0;",
+    "sql": "SELECT COUNT(T2.RepoId) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Stars = 189 AND T2.WasCompiled = 0"
+  },
+  {
+    "question": "Please provide the number of stars that the repository of the solution 20 have.",
+    "evidence": "solution refers to Solution.ID; Solution.Id = 20;",
+    "sql": "SELECT T1.Stars FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T2.Id = 20"
+  },
+  {
+    "question": "What is the percentage of respositories that receive more than 2,000 stars?",
+    "evidence": "stars>2000; percentage = DIVIDE(MULTIPLY(COUNT(Stars>2000), 100), COUNT(Id));",
+    "sql": "SELECT CAST(SUM(CASE WHEN Stars > 2000 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(Stars) FROM Repo"
+  },
+  {
+    "question": "What is the url of solution 1?",
+    "evidence": "solution refers to Solution.Id; Solution.Id = 1;",
+    "sql": "SELECT T1.Url FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T2.Id = 1"
+  },
+  {
+    "question": "What is the task of method number 2?",
+    "evidence": "task of the method refers to the second part of the Name after the \".\"; method number refers to Method_100k.Id; Method_100k.Id = 2;",
+    "sql": "SELECT SUBSTR(SUBSTR(Name, INSTR(Name, '.') + 1), 1, INSTR(SUBSTR(Name, INSTR(Name, '.') + 1), '.') - 1) task FROM Method WHERE Id = 2"
+  },
+  {
+    "question": "What format does the method number 8's comment have?",
+    "evidence": "format refers CommentIsXml; method number refers to Method_100k.Id; Method_100k.Id = 8;",
+    "sql": "SELECT CASE WHEN CommentIsXml = 0 THEN 'isNotXMLFormat' WHEN CommentIsXml = 1 THEN 'isXMLFormat' END format FROM Method WHERE Id = 8"
+  },
+  {
+    "question": "Please provide a link to the most well-known repository's Github address.",
+    "evidence": "link refers to Url; well-known repository refers to MAX(Watchers);",
+    "sql": "SELECT Url FROM Repo WHERE Watchers = ( SELECT MAX(Watchers) FROM Repo )"
+  },
+  {
+    "question": "What is the solution path for method number 3?",
+    "evidence": "solution path refers to Path; method number refers to Method_100k.Id; Method_100k.Id = 3;",
+    "sql": "SELECT T1.Path FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T2.Id = 3"
+  },
+  {
+    "question": "What is the language of method number 28 that can be found in the repository number 3?",
+    "evidence": "language of method refers to Lang; method number refers to Method_100k.Id; Method_100k.Id = 28; repository number refers to RepoId; RepoID = 3;",
+    "sql": "SELECT T2.Lang FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T2.Id = 28 AND T1.RepoId = 3"
+  },
+  {
+    "question": "What is the average processed time of the solution with a repository of 254 likes, 88 followers, and 254 watchers?",
+    "evidence": "average processed time = AVG(ProcessedTime);",
+    "sql": "SELECT CAST(SUM(T2.ProcessedTime) AS REAL) / COUNT(T2.ProcessedTime) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Stars = 254 AND T1.Forks = 88 AND T1.Watchers = 254"
+  },
+  {
+    "question": "What is the name of the solution path with the highest processed time?",
+    "evidence": "highest processed time refers to max(ProcessedTime);",
+    "sql": "SELECT Path FROM Solution WHERE ProcessedTime = ( SELECT MAX(ProcessedTime) FROM Solution )"
+  },
+  {
+    "question": "How many more followers in percentage are there for the repository used by solution ID 18 than solution ID19?",
+    "evidence": "followers refers to Forks; percentage = divide(SUBTRACT(Forks(Solution.ID = 18), Forks(Solution.ID = 19)), Forks(Solution.ID = 19))*100%",
+    "sql": "SELECT CAST((SUM(CASE WHEN T2.Id = 18 THEN T1.Forks ELSE 0 END) - SUM(CASE WHEN T2.Id = 19 THEN T1.Forks ELSE 0 END)) AS REAL) * 100 / SUM(CASE WHEN T2.Id = 19 THEN T1.Forks ELSE 0 END) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId"
+  },
+  {
+    "question": "How many solutions does the repository which has 1445 Forks contain?",
+    "evidence": "solutions refers to Solution.Id; repository refers to Repository.Id;",
+    "sql": "SELECT COUNT(T2.RepoId) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Forks = 1445"
+  },
+  {
+    "question": "Please provide the solution id of the respository among the respository that receive 238 forks.",
+    "evidence": "solution id of the repository refers to solution.Id;",
+    "sql": "SELECT T2.Id FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Forks = 238"
+  },
+  {
+    "question": "What is the time of sampling of the solution with the highest sampling time? Indicate the id number of the solution.",
+    "evidence": "highest sampling time refers to max(SampledAt); id number of the solution refers to SolutionId;",
+    "sql": "SELECT DISTINCT SampledAt, SolutionId FROM Method WHERE SampledAt = ( SELECT MAX(SampledAt) FROM Method )"
+  },
+  {
+    "question": "In the \"https://github.com/wallerdev/htmlsharp.git\", give all the linearized sequenced of API calls.",
+    "evidence": "linearized sequenced of API calls refers to ApiCalls; 'https://github.com/wallerdev/htmlsharp.git' is url of repository",
+    "sql": "SELECT T3.ApiCalls FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId INNER JOIN Method AS T3 ON T2.Id = T3.SolutionId WHERE T1.Url = 'https://github.com/wallerdev/htmlsharp.git'"
+  },
+  {
+    "question": "What is the average processed time of the solution paths inside the \"https://github.com/zphingphong/DiscardCustomerApp.git\"?",
+    "evidence": "average processed time = avg(Solution.ProcessedTime);",
+    "sql": "SELECT CAST(SUM(T2.ProcessedTime) AS REAL) / COUNT(T2.RepoId) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Url = 'https://github.com/zphingphong/DiscardCustomerApp.git'"
+  },
+  {
+    "question": "How much is the processed time of the method whose tokenized name is \"about box1 dispose\"? Indicate the language of the method.",
+    "evidence": "language refers to Lang;",
+    "sql": "SELECT DISTINCT T1.ProcessedTime, T2.Lang FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T2.NameTokenized = 'about box1 dispose'"
+  },
+  {
+    "question": "What's the task of the method whose tokenized name is \"html parser feed\"?",
+    "evidence": "tokenized name refers to NameTokenized; task of the method refers to the second part of name deliminated by \".\"; for example, the task of 'LinqToDelicious.HttpWebRequestFactory.Create' is 'HttpWebRequestFactory'",
+    "sql": "SELECT SUBSTR(SUBSTR(Name, INSTR(Name, '.') + 1), 1, INSTR(SUBSTR(Name, INSTR(Name, '.') + 1), '.') - 1) task FROM Method WHERE NameTokenized = 'html parser feed'"
+  },
+  {
+    "question": "Are the comments for the method \"HtmlSharp.HtmlParser.Feed\" in XML format?",
+    "evidence": "the comment for this method is not XML refers to CommentsXML = 0; the comments for this method is XML refers to CommentsXML = 1",
+    "sql": "SELECT CASE WHEN CommentIsXml = 0 THEN 'No' WHEN CommentIsXml = 1 THEN 'Yes' END isXMLFormat FROM Method WHERE Name = 'HtmlSharp.HtmlParser.Feed'"
+  },
+  {
+    "question": "Which method has the summary \"Write a command to the log\"?",
+    "evidence": "",
+    "sql": "SELECT Name FROM Method WHERE Summary = 'Write a command to the log'"
+  },
+  {
+    "question": "What is the language of the method ''PixieTests.SqlConnectionLayerTests.TestSqlCreateGuidColumn\"?",
+    "evidence": "language refers to Lang\uff1b",
+    "sql": "SELECT Lang FROM Method WHERE Name = 'PixieTests.SqlConnectionLayerTests.TestSqlCreateGuidColumn'"
+  },
+  {
+    "question": "List the summary of the method \"Castle.MonoRail.Framework.Test.StubViewComponentContext.RenderSection\".",
+    "evidence": "",
+    "sql": "SELECT DISTINCT Summary FROM Method WHERE Name = 'Castle.MonoRail.Framework.Test.StubViewComponentContext.RenderSection'"
+  },
+  {
+    "question": "Give the tokenized name for the method \"Supay.Irc.Messages.KnockMessage.GetTokens\".",
+    "evidence": "",
+    "sql": "SELECT NameTokenized FROM Method WHERE Name = 'Supay.Irc.Messages.KnockMessage.GetTokens'"
+  },
+  {
+    "question": "What is the solution path for the method \"IQ.Data.DbQueryProvider.CanBeEvaluatedLocally\"?",
+    "evidence": "solution path refers to Path; method refers to Name; Name = 'IQ.Data.DbQueryProvider.CanBeEvaluatedLocally'",
+    "sql": "SELECT T1.Path FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T2.Name = 'IQ.Data.DbQueryProvider.CanBeEvaluatedLocally'"
+  },
+  {
+    "question": "For the method which got the tokenized name as 'interp parser expr', what is the processed time for its solution?",
+    "evidence": "tokenized name refers to NameTokenized; NameTokenized = 'interp parser expr'; processed time for its solution refers to ProcessedTime;",
+    "sql": "SELECT T1.ProcessedTime FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T2.NameTokenized = 'interp parser expr'"
+  },
+  {
+    "question": "What is the repository number for the solution of method \"SCore.Poisson.ngtIndex\"?",
+    "evidence": "repository number refers to RepoId; method refers to Name; Name = \u2018SCore.Poisson.ngtIndex\u2019",
+    "sql": "SELECT T1.RepoId FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T2.Name = 'SCore.Poisson.ngtIndex'"
+  },
+  {
+    "question": "Give the repository Url of the one with most solutions.",
+    "evidence": "repository URL refers to Url; repository Url with most solutions refers to MAX(COUNT(Solution.Id));",
+    "sql": "SELECT T1.Url FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId GROUP BY T2.RepoId ORDER BY COUNT(T2.RepoId) DESC LIMIT 1"
+  },
+  {
+    "question": "Among all the solution of the 'zh-cn' methods, which path is most often used?",
+    "evidence": "solution refers to SolutionId; zh-cn refers to Lang = 'zh-cn'; path that is most often used refers to MAX(COUNT(Path));",
+    "sql": "SELECT T1.Path FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T2.Lang = 'zh-cn' GROUP BY T1.Path ORDER BY COUNT(T1.Path) DESC LIMIT 1"
+  },
+  {
+    "question": "Show the solution path for the method \"Mosa.Platform.x86.Instructions.IMul.EmitLegacy\"?",
+    "evidence": "solution path refers to Path; method refers to Name; Name = 'Mosa.Platform.x86.Instructions.IMul.EmitLegacy';",
+    "sql": "SELECT T1.Path FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T2.Name = 'Mosa.Platform.x86.Instructions.IMul.EmitLegacy'"
+  },
+  {
+    "question": "For the method which got the tokenized name as 't jadwal entity get single mpic', what is the path time for its solution?",
+    "evidence": "tokenized name refers to NameTokenized; NameTokenized = 't jadwal entity get single mpic'; path time for its solution refers to ProcessedTime;",
+    "sql": "SELECT DISTINCT T1.ProcessedTime FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T2.NameTokenized = 't jadwal entity get single mpic'"
+  },
+  {
+    "question": "Give the repository ID for the solution of method \"Kalibrasi.Data.EntityClasses.THistoryJadwalEntity.GetSingleTjadwal\".",
+    "evidence": "repository ID refers to RepoID; method refers to Name; Name = 'Kalibrasi.Data.EntityClasses.THistoryJadwalEntity.GetSingleTjadwal';",
+    "sql": "SELECT DISTINCT T1.RepoId FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T2.Name = 'Kalibrasi.Data.EntityClasses.THistoryJadwalEntity.GetSingleTjadwal'"
+  },
+  {
+    "question": "Give the number of solutions that the repository which has 3060 Stars contains.",
+    "evidence": "solutions refers to Solution.Id; repository refers to Repository.Id;",
+    "sql": "SELECT COUNT(T2.RepoId) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Stars = 3060"
+  },
+  {
+    "question": "For the solution of the most 'sw' methods, what is its path?",
+    "evidence": "solution refers to SolutionId; sw refers to Lang = 'sw'; solution with the most 'sw' methods refers to MAX(COUNT(Lang = 'sw'));",
+    "sql": "SELECT DISTINCT T1.Path FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T2.Lang = 'sw'"
+  },
+  {
+    "question": "How many percent more of the stars for the repository of solution No.51424 than No.167053?",
+    "evidence": "solution No. refers to Solution.Id; percentage = DIVIDE(MULTIPLY(SUBTRACT(SUM(Solution.Id = 51424), SUM(Solution.Id = 167053)), 100)), SUM(Solution.Id = 167053);",
+    "sql": "SELECT CAST(SUM(CASE WHEN T2.Id = 51424 THEN T1.Stars ELSE 0 END) - SUM(CASE WHEN T2.Id = 167053 THEN T1.Stars ELSE 0 END) AS REAL) * 100 / SUM(CASE WHEN T2.Id = 167053 THEN T1.Stars ELSE 0 END) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId"
+  },
+  {
+    "question": "How many percent more of the Forks for the repository of solution No.53546 than No.1502?",
+    "evidence": "solution No. refers to Solution.Id; percentage = DIVIDE(MULTIPLY(SUBTRACT(SUM(Solution.Id = 53546), SUM(Solution.Id = 1502)), 100)), SUM(Solution.Id = 1502);",
+    "sql": "SELECT CAST(SUM(CASE WHEN T2.Id = 53546 THEN T1.Forks ELSE 0 END) - SUM(CASE WHEN T2.Id = 1502 THEN T1.Forks ELSE 0 END) AS REAL) * 100 / SUM(CASE WHEN T2.Id = 1502 THEN T1.Forks ELSE 0 END) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId"
+  },
+  {
+    "question": "What is the total processed time of all solutions from the repository with the most forks?",
+    "evidence": "total processed time = AVG(ProcessedTime where MAX(COUNT(Forks))); repository with the most forks refers to MAX(COUNT(Forks));",
+    "sql": "SELECT SUM(T2.ProcessedTime) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Forks = ( SELECT MAX(Forks) FROM Repo )"
+  },
+  {
+    "question": "List all the path of solution from all the \"it\" lang code method.",
+    "evidence": "path of the solution refers to Path; solution refers to Solution.Id;",
+    "sql": "SELECT DISTINCT T1.Path FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T2.Lang = 'it'"
+  },
+  {
+    "question": "What is the path of solution of \"spinachLexer.mT__55\" method?",
+    "evidence": "path of the solution refers to Path; solution refers to Solution.Id; method refers to Name; Name = 'spinachLexer.mT__55';",
+    "sql": "SELECT T1.Path FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T2.Name = 'spinachLexer.mT__55'"
+  },
+  {
+    "question": "What are the \"en\" methods with solutions from repository \"1093\"",
+    "evidence": "en methods refers to lang = 'en'; solution refers to Solution.Id; repository refers to RepoId; RepoId = 1093;",
+    "sql": "SELECT DISTINCT T2.id FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T1.RepoId = 1093 AND T2.Lang = 'en'"
+  },
+  {
+    "question": "What are the paths of solutions in repository \"https://github.com/ecoffey/Bebop.git\"",
+    "evidence": "path of solutions refers to Path; https://github.com/ecoffey/Bebop.git refers to Url; Url = 'https://github.com/ecoffey/Bebop.git';",
+    "sql": "SELECT DISTINCT T2.Path FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Url = 'https://github.com/ecoffey/Bebop.git'"
+  },
+  {
+    "question": "What is the repository id of the method with tokenized name \"crc parameters get hash code\"?",
+    "evidence": "repository id refers to RepoId; tokenized name refers to NameTokenized; NameTokenized = 'crc parameters get hash code';",
+    "sql": "SELECT T1.RepoId FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T2.NameTokenized = 'crc parameters get hash code'"
+  },
+  {
+    "question": "What is the url for repository that has the longest processed time solution?",
+    "evidence": "Url for repository refers to Url; longest processed toe trefers to MAX(ProcessedTime);",
+    "sql": "SELECT T1.Url FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T2.ProcessedTime = ( SELECT MAX(ProcessedTime) FROM Solution )"
+  },
+  {
+    "question": "List all the solutions of repositories with the Forks higher than half of the watchers.",
+    "evidence": "solutions refers to Solution.Id; forks higher than half of the watchers refers tto Forks>(Watchers/2);;",
+    "sql": "SELECT DISTINCT T2.Id FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Forks > T1.Watchers / 2"
+  },
+  {
+    "question": "What is the solution's path of method \"HtmlSharp.HtmlParser.Feed\"?",
+    "evidence": "solution's path refers to Path; method refers to Name; Name = 'HtmlSharp.HtmlParser.Feed';",
+    "sql": "SELECT T1.Path FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T2.Name = 'HtmlSharp.HtmlParser.Feed'"
+  },
+  {
+    "question": "What is the percentage of the methods' solutions that need to be compiled among the methods whose comments is XML format?",
+    "evidence": "comment is XML format refers to CommentIsXml = 1; solution needs to be compiled refesr to WasCompiled = 0; percentage = MULTIPLY(DIVIDE(SUM(WasCompiled = 0), COUNT(Solution.Id)), 100);",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.WasCompiled = 0 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.SolutionId) FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T2.CommentIsXml = 1"
+  },
+  {
+    "question": "What the percentage of the english methods among the methods whose comments is XML format?",
+    "evidence": "english methods refers to lang = 'en'; comment is XML format refers to CommentIsXml = 1;",
+    "sql": "SELECT CAST(SUM(CASE WHEN Lang = 'en' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(Name) FROM Method WHERE CommentIsXml = 1"
+  },
+  {
+    "question": "Please provide the path of solution of method whose full comment is Feeds data into the parser.",
+    "evidence": "path of solution refers to Path; method refers to name; full comment = 'Feeds data into the parser';",
+    "sql": "SELECT T1.Path FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T2.FullComment = 'Feeds data into the parser'"
+  },
+  {
+    "question": "What is the percentage of solutions for the method that needs to be compiled in the English methods?",
+    "evidence": "method that needs to be compiled refers to WasCompiled = 0; English method refers to Lang = 'en'; percentage of solutions = MULTIPLY(DIVIDE(SUM(WasCompiled = 0), COUNT(Solution.Id)), 100);",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.WasCompiled = 0 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(Lang) FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T2.Lang = 'en'"
+  },
+  {
+    "question": "How many more stars in percentage are there for the repository of solution \"1\" than solution \"2\"?",
+    "evidence": "solution refers to Solution.Id; Solution.Id = 1 OR 2; percentage = DIVIDE(MULTIPLY(SUBTRACT(SUM(Solution.Id = 1), SUM(Solution.Id = 2)), 100)), SUM(Solution.Id = 2);",
+    "sql": "SELECT CAST(SUM(CASE WHEN T2.Id = 1 THEN T1.Stars ELSE 0 END) - SUM(CASE WHEN T2.Id = 2 THEN T1.Stars ELSE 0 END) AS REAL) * 100 / SUM(CASE WHEN T2.Id = 2 THEN T1.Stars ELSE 0 END) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId"
+  },
+  {
+    "question": "How many methods in the same repository share a tokenized name that begins with \"query language...\"?",
+    "evidence": "methods refers to Name; tokenized name refers to NameTokenized; NameTokenized LIKE 'query language%';",
+    "sql": "SELECT COUNT(T2.SolutionId) FROM Solution AS T1 INNER JOIN Method AS T2 ON T1.Id = T2.SolutionId WHERE T2.NameTokenized LIKE 'query language%'"
+  },
+  {
+    "question": "What is the task method of the tokenized name \"string extensions to pascal case\n\"?",
+    "evidence": "method refers to Name; task of the method refers to the second part of the Name after the \".\"; tokenized name refers to NameTokenized; NameTokenized = 'string extensions to pascal case';",
+    "sql": "SELECT DISTINCT SUBSTR(SUBSTR(Name, INSTR(Name, '.') + 1), 1, INSTR(SUBSTR(Name, INSTR(Name, '.') + 1), '.') - 1) task FROM Method WHERE NameTokenized = 'string extensions to pascal case'"
+  },
+  {
+    "question": "Provide the tokenized name of the method \"Sky.Excel.ExcelBook.TypeConvert\".",
+    "evidence": "tokenized name refers to NameTokenized; NameTokenized = 'Sky.Excel.ExcelBook.TypeConvert';",
+    "sql": "SELECT NameTokenized FROM Method WHERE Name = 'Sky.Excel.ExcelBook.TypeConvert'"
+  },
+  {
+    "question": "How many path does the github address \"https://github.com/jeffdik/tachy.git\" have?",
+    "evidence": "github address refers to Url; Url = 'https://github.com/jeffdik/tachy.git';",
+    "sql": "SELECT COUNT(DISTINCT T2.Path) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId WHERE T1.Url = 'https://github.com/jeffdik/tachy.git'"
+  },
+  {
+    "question": "How many XML format does the github address \"https://github.com/dogeth/vss2git.git\" have?",
+    "evidence": "Xml format refers to CommentisXml, github address refers to Url; Url = 'https://github.com/dogeth/vss2git.git';",
+    "sql": "SELECT COUNT(T3.CommentIsXml) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId INNER JOIN Method AS T3 ON T2.Id = T3.SolutionId WHERE T1.Url = 'https://github.com/dogeth/vss2git.git' AND T3.CommentIsXml = 1"
+  },
+  {
+    "question": "Provide the github address with the summary of method \"A test for Decompose\n\".",
+    "evidence": "github address refers to Url; summary of method refers to Summary; Summary = 'A test for Decompose';",
+    "sql": "SELECT T1.Url FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId INNER JOIN Method AS T3 ON T2.Id = T3.SolutionId WHERE T3.Summary = 'A test for Decompose'"
+  },
+  {
+    "question": "How many language code of method is used for the github address \"https://github.com/managedfusion/managedfusion.git\n\"?",
+    "evidence": "language code of method refers to Lang; github address refers to Url; Url = 'https://github.com/managedfusion/managedfusion.git';",
+    "sql": "SELECT COUNT(DISTINCT T3.Lang) FROM Repo AS T1 INNER JOIN Solution AS T2 ON T1.Id = T2.RepoId INNER JOIN Method AS T3 ON T2.Id = T3.SolutionId WHERE T1.Url = 'https://github.com/managedfusion/managedfusion.git'"
+  }
+]

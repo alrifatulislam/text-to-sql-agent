@@ -1,0 +1,782 @@
+[
+  {
+    "question": "Please list the names of all the Olympic games that John Aalberg has taken part in.",
+    "evidence": "name of the Olympic games refers to games_name;",
+    "sql": "SELECT T1.games_name FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T3.full_name = 'John Aalberg'"
+  },
+  {
+    "question": "What was the name of the Olympic game that John Aalberg took part in when he was 31?",
+    "evidence": "when he was 31 refers to age = 31; name of the Olympic games refers to games_name;",
+    "sql": "SELECT T1.games_name FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T3.full_name = 'John Aalberg' AND T2.age = 31"
+  },
+  {
+    "question": "When John Aalberg took part in the 1994 Winter Olympic Game, how old was he?",
+    "evidence": "how old was he refers to age; 1994 Winter refers to games_name = '1994 Winter';",
+    "sql": "SELECT T2.age FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T3.full_name = 'John Aalberg' AND T1.games_name = '1994 Winter'"
+  },
+  {
+    "question": "Please list the names of all the Olympic competitors from Finland.",
+    "evidence": "names of competitors refer to full_name; from Finland refers to region_name = 'Finland';",
+    "sql": "SELECT T3.full_name FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.region_name = 'Finland'"
+  },
+  {
+    "question": "The Olympic competitor John Aalberg is from which region?",
+    "evidence": "from which region refers to region_name;",
+    "sql": "SELECT T1.region_name FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T3.full_name = 'John Aalberg'"
+  },
+  {
+    "question": "What is the NOC code of the region where the tallest male Olympic competitor is from?",
+    "evidence": "NOC code of the region refers to noc; male refers to gender = 'M'; the tallest refers to MAX(height);",
+    "sql": "SELECT T1.noc FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T3.gender = 'M' ORDER BY T3.height DESC LIMIT 1"
+  },
+  {
+    "question": "Among all the Olympic competitors from Finland, how many of them are female?",
+    "evidence": "competitors from Finland refer to id where region_name = 'Finland'; female refers to gender = 'F';",
+    "sql": "SELECT COUNT(T3.id) FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.region_name = 'Finland' AND T3.gender = 'F'"
+  },
+  {
+    "question": "In which city was the 1992 Summer Olympic Games held?",
+    "evidence": "In which city refers to city_name; 1992 Summer Olympic Games refer to games_name = '1992 Summer';",
+    "sql": "SELECT T2.city_name FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id INNER JOIN games AS T3 ON T1.games_id = T3.id WHERE T3.games_name = '1992 Summer'"
+  },
+  {
+    "question": "Please list the names of the Olympic games that were held in London.",
+    "evidence": "held in London refers to city_name = 'London';",
+    "sql": "SELECT T3.games_name FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id INNER JOIN games AS T3 ON T1.games_id = T3.id WHERE T2.city_name = 'London'"
+  },
+  {
+    "question": "In which year did London hold its earliest Olympic game?",
+    "evidence": "In which year refers to games_year; London refers to city_name = 'London'; earliest Olympic game refers to MIN(games_year);",
+    "sql": "SELECT T3.games_year FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id INNER JOIN games AS T3 ON T1.games_id = T3.id WHERE T2.city_name = 'London' ORDER BY T3.games_year LIMIT 1"
+  },
+  {
+    "question": "Among the competitors of the 1994 Winter Olympic Game, what is the percentage of those from Finland?",
+    "evidence": "DIVIDE(COUNT(id where region_name = 'Finland'), COUNT(id)) as percentage where games_name = '1994 Winter';",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T5.region_name = 'Finland' THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(T3.id) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id INNER JOIN person_region AS T4 ON T3.id = T4.person_id INNER JOIN noc_region AS T5 ON T4.region_id = T5.id WHERE T1.games_name = '1994 Winter'"
+  },
+  {
+    "question": "Which sport does the event \"Shooting Women's Trap\" belong to?",
+    "evidence": "sport refers to sport_name; event \"Shooting Women's Trap\" refers to event_name = 'Shooting Women''s Trap';",
+    "sql": "SELECT T1.sport_name FROM sport AS T1 INNER JOIN event AS T2 ON T1.id = T2.sport_id WHERE T2.event_name LIKE 'Shooting Women%s Trap'"
+  },
+  {
+    "question": "Which city was the host of 1936 Winter Olympic Games?",
+    "evidence": "Which city refers to city_name; 1936 Winter Olympic refers to games_name = '1936 Winter';",
+    "sql": "SELECT T2.city_name FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id INNER JOIN games AS T3 ON T1.games_id = T3.id WHERE T3.games_name = '1936 Winter'"
+  },
+  {
+    "question": "Tell the number of swimming related events.",
+    "evidence": "swimming refers to sport_name = 'Swimming';",
+    "sql": "SELECT COUNT(T2.event_name) FROM sport AS T1 INNER JOIN event AS T2 ON T1.id = T2.sport_id WHERE T1.sport_name = 'Swimming'"
+  },
+  {
+    "question": "Which game has Jessica Carolina Aguilera Aguilera participated in? Give the id of the game.",
+    "evidence": "id of the game refers to games_id;",
+    "sql": "SELECT T2.games_id FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id WHERE T1.full_name = 'Jessica Carolina Aguilera Aguilera'"
+  },
+  {
+    "question": "Give the name of the tallest athlete from Sweden.",
+    "evidence": "the tallest athlete refers to id where MAX(height); from Sweden refers to region_name = 'Sweden'; name refers to full_name;",
+    "sql": "SELECT T3.full_name FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.region_name = 'Sweden' ORDER BY T3.height DESC LIMIT 1"
+  },
+  {
+    "question": "How many athletes in the database are from Guatemala?",
+    "evidence": "from Guatemala refers to region_name = 'Guatemala';",
+    "sql": "SELECT COUNT(T1.person_id) FROM person_region AS T1 INNER JOIN noc_region AS T2 ON T1.region_id = T2.id WHERE T2.region_name = 'Guatemala'"
+  },
+  {
+    "question": "Who has participated in the most Olympic Games in the database?",
+    "evidence": "Who refers to full_name; participated in the most Olympic Games refers to MAX(COUNT(games_id));",
+    "sql": "SELECT T1.full_name FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id GROUP BY T2.person_id ORDER BY COUNT(T2.person_id) DESC LIMIT 1"
+  },
+  {
+    "question": "How many competitor ids does Martina Kohlov have?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T2.id) FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id WHERE T1.full_name = 'Martina Kohlov'"
+  },
+  {
+    "question": "What is the percentage of male athletes from Estonia?",
+    "evidence": "DIVIDE(COUNT(id where gender = 'M'), COUNT(id)) as percentage where region_name = 'Estonia';",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T3.gender = 'M' THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(T2.person_id) FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.region_name = 'Estonia'"
+  },
+  {
+    "question": "How many 24 years old competitors competed in Men's Basketball?",
+    "evidence": "24 years old competitors refer to id where age = 24; Men's Basketball refers to event_name = 'Basketball Men''s Basketball';",
+    "sql": "SELECT COUNT(T2.person_id) FROM competitor_event AS T1 INNER JOIN games_competitor AS T2 ON T1.competitor_id = T2.id INNER JOIN event AS T3 ON T1.event_id = T3.id WHERE T3.event_name LIKE 'Basketball Men%s Basketball' AND T2.age = 24"
+  },
+  {
+    "question": "What are the names of the events under Art Competitions?",
+    "evidence": "Art Competitions refer to sport_name = 'Art Competitions'; names of events refers to event_name;",
+    "sql": "SELECT T2.event_name FROM sport AS T1 INNER JOIN event AS T2 ON T1.id = T2.sport_id WHERE T1.sport_name = 'Art Competitions'"
+  },
+  {
+    "question": "How many gold medals does Henk Jan Zwolle have?",
+    "evidence": "gold medals refer to medal_name = 'Gold';",
+    "sql": "SELECT COUNT(T1.id) FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id INNER JOIN competitor_event AS T3 ON T2.id = T3.competitor_id INNER JOIN medal AS T4 ON T3.medal_id = T4.id WHERE T1.full_name = 'Henk Jan Zwolle' AND T4.medal_name = 'Gold'"
+  },
+  {
+    "question": "What is the name of the event where competitors received the most gold medals?",
+    "evidence": "received the most gold medals refers to MAX(COUNT(medal_name = 'Gold'));",
+    "sql": "SELECT T2.event_name FROM competitor_event AS T1 INNER JOIN event AS T2 ON T1.event_id = T2.id INNER JOIN medal AS T3 ON T1.medal_id = T3.id WHERE T3.medal_name = 'Gold' GROUP BY T2.id ORDER BY COUNT(T1.event_id) DESC LIMIT 1"
+  },
+  {
+    "question": "Which cities hosted at least 3 Olympic games?",
+    "evidence": "cities refer to city_name; hosted at least 3 Olympic games refers to COUNT(games_id) > = 3;",
+    "sql": "SELECT T2.city_name FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id GROUP BY T2.id HAVING COUNT(T1.games_id) >= 3"
+  },
+  {
+    "question": "How many Summer games were held in Stockholm?",
+    "evidence": "Summer games refer to id where season = 'Summer'; in Stockholm refers to city_name = 'Stockholm';",
+    "sql": "SELECT COUNT(T3.id) FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id INNER JOIN games AS T3 ON T1.games_id = T3.id WHERE T2.city_name = 'Stockholm' AND T3.season = 'Summer'"
+  },
+  {
+    "question": "Which region do most of the athletes are from?",
+    "evidence": "region refers to region_name; most of the athletes refer to MAX(COUNT(person_id));",
+    "sql": "SELECT T2.region_name FROM person_region AS T1 INNER JOIN noc_region AS T2 ON T1.region_id = T2.id GROUP BY T2.region_name ORDER BY COUNT(T1.person_id) DESC LIMIT 1"
+  },
+  {
+    "question": "Where was the first Olympic game held?",
+    "evidence": "Where it was held refers to city_name; the first Olympic game refers to id where MIN(games_year);",
+    "sql": "SELECT T2.city_name FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id INNER JOIN games AS T3 ON T1.games_id = T3.id ORDER BY T3.games_year LIMIT 1"
+  },
+  {
+    "question": "In the Winter and Summer Olympics of 1988, which game has the most number of competitors? Find the difference of the number of competitors between the two games.",
+    "evidence": "the most number of competitors refer to MAX(COUNT(person_id)); SUBTRACT(COUNT(person_id where games_name = '1988 Summer'), COUNT(person_id where games_name = '1988 Winter'));",
+    "sql": "SELECT P1 , ( SELECT MAX(P2) - MIN(P2) FROM ( SELECT COUNT(T2.person_id) AS P2 FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id WHERE T1.games_name IN ('1988 Winter', '1988 Summer') GROUP BY T1.season ) ORDER BY P2 DESC LIMIT 1 ) FROM ( SELECT T1.season AS P1, COUNT(T2.person_id) AS P2 FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id WHERE T1.games_name IN ('1988 Winter', '1988 Summer') GROUP BY T1.season ) ORDER BY P2 DESC LIMIT 1"
+  },
+  {
+    "question": "What age of the competitors is the most numerous?",
+    "evidence": "age is the most numerous refers to age where MAX(COUNT(person_id));",
+    "sql": "SELECT age FROM games_competitor GROUP BY age ORDER BY COUNT(person_id) DESC LIMIT 1"
+  },
+  {
+    "question": "In which cities were the 1976 winter and summer games held?",
+    "evidence": "cities refer to city_name; 1976 winter and summer games refer to games_name IN ('1976 Winter', '1976 Summer');",
+    "sql": "SELECT T2.city_name FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id INNER JOIN games AS T3 ON T1.games_id = T3.id WHERE T3.games_name IN ('1976 Summer', '1976 Winter')"
+  },
+  {
+    "question": "What is the name of the competitor who has won the most medals?",
+    "evidence": "name of the competitor refers to full_name; won the most medals refer to MAX(COUNT(medal_id));",
+    "sql": "SELECT T1.full_name FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id INNER JOIN competitor_event AS T3 ON T2.id = T3.competitor_id INNER JOIN medal AS T4 ON T3.medal_id = T4.id WHERE T4.id != 4 GROUP BY T1.full_name ORDER BY COUNT(T4.id) DESC LIMIT 1"
+  },
+  {
+    "question": "Where is competitor Estelle Nze Minko from?",
+    "evidence": "Where competitor is from refers to region_name;",
+    "sql": "SELECT T1.region_name FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T3.full_name = 'Estelle Nze Minko'"
+  },
+  {
+    "question": "What is the name of all the sports Chin Eei Hui has competed in?",
+    "evidence": "name of the sport refers to sport_name;",
+    "sql": "SELECT DISTINCT T1.sport_name FROM sport AS T1 INNER JOIN event AS T2 ON T1.id = T2.sport_id INNER JOIN competitor_event AS T3 ON T2.id = T3.event_id INNER JOIN games_competitor AS T4 ON T3.competitor_id = T4.id INNER JOIN person AS T5 ON T4.person_id = T5.id WHERE T5.full_name = 'Chin Eei Hui'"
+  },
+  {
+    "question": "What is the name of the oldest person who participated in the Olympic Games?",
+    "evidence": "the oldest person refers to person_id where MAX(age); name refers to full_name;",
+    "sql": "SELECT T1.full_name FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id ORDER BY T2.age DESC LIMIT 1"
+  },
+  {
+    "question": "In which Olympic Games have the largest number of women participation?",
+    "evidence": "the largest number of women participation refers to MAX(COUNT(gender = 'F')); In which Olympic Games refer to games_year;",
+    "sql": "SELECT T1.games_name FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T3.gender = 'F' GROUP BY T1.games_name ORDER BY COUNT(T2.person_id) DESC LIMIT 1"
+  },
+  {
+    "question": "How many persons participated in the Sapporo Olympics?",
+    "evidence": "the Sapporo Olympics refer to games_id where city_name = 'Sapporo';",
+    "sql": "SELECT COUNT(T1.person_id) FROM games_competitor AS T1 INNER JOIN games_city AS T2 ON T1.games_id = T2.games_id INNER JOIN city AS T3 ON T2.city_id = T3.id WHERE T3.city_name = 'Sapporo'"
+  },
+  {
+    "question": "In which Olympic Games has Morten Aleksander Djupvik participated?",
+    "evidence": "In which Olympic Games refer to games_year;",
+    "sql": "SELECT T1.games_name FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T3.full_name = 'Morten Aleksander Djupvik'"
+  },
+  {
+    "question": "How many different events are there of Modern Pentathlon?",
+    "evidence": "Modern Pentathlon refers to sport_name = 'Modern Pentathlon';",
+    "sql": "SELECT COUNT(DISTINCT T2.event_name) FROM sport AS T1 INNER JOIN event AS T2 ON T1.id = T2.sport_id WHERE T1.sport_name = 'Modern Pentathlon'"
+  },
+  {
+    "question": "Calculate the average age of the persons who participated in the 1992 Summer Games.",
+    "evidence": "DIVIDE(SUM(age), COUNT(person_id)) where games_name = '1992 Summer';",
+    "sql": "SELECT AVG(T2.age) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.games_name = '1992 Summer'"
+  },
+  {
+    "question": "List out years that only have summer games.",
+    "evidence": "years refer to games_year; only have summer games refer to games_year where COUNT(games_name) = 1 and season = 'Summer';",
+    "sql": "SELECT games_year FROM games WHERE season != 'Winter' GROUP BY games_year HAVING COUNT(season) = 1"
+  },
+  {
+    "question": "How many athletes participated in the 2014 Winter Olympics?",
+    "evidence": "athletes refer to person_id; 2014 Winter Olympics refer to games_name = '2014 Winter';",
+    "sql": "SELECT COUNT(T2.person_id) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id WHERE T1.games_name = '2014 Winter'"
+  },
+  {
+    "question": "How many athlete from China participate in the 2016 Summer Olympics?",
+    "evidence": "athletes from China refer to person_id where region_name = 'China'; the 2016 Summer Olympics refer to games_name = '2016 Summer';",
+    "sql": "SELECT COUNT(T3.id) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id INNER JOIN person_region AS T4 ON T3.id = T4.person_id INNER JOIN noc_region AS T5 ON T4.region_id = T5.id WHERE T1.games_name = '2016 Summer' AND T5.region_name = 'China'"
+  },
+  {
+    "question": "How many gold medals were given to the winners in the Ice Hockey Men's Ice Hockey event?",
+    "evidence": "gold medals given to the winners refer to competitor_id where medal_name = 'Gold'; Ice Hockey Men's Ice Hockey refers to event_name = 'Ice Hockey Men''s Ice Hockey';",
+    "sql": "SELECT COUNT(T2.competitor_id) FROM event AS T1 INNER JOIN competitor_event AS T2 ON T1.id = T2.event_id WHERE T1.event_name LIKE 'Ice Hockey Men%s Ice Hockey' AND T2.medal_id = 1"
+  },
+  {
+    "question": "List out all the gold medalist winners in cycling sport.",
+    "evidence": "gold medalist winners refer to full_name where medal_name = 'Gold'; cycling sport refers to sport_name = 'Cycling';",
+    "sql": "SELECT DISTINCT T5.full_name FROM event AS T1 INNER JOIN competitor_event AS T2 ON T1.id = T2.event_id INNER JOIN games_competitor AS T3 ON T2.competitor_id = T3.id INNER JOIN sport AS T4 ON T1.sport_id = T4.id INNER JOIN person AS T5 ON T3.person_id = T5.id WHERE T4.sport_name = 'Cycling' AND T2.medal_id = 1"
+  },
+  {
+    "question": "List out all the medals won by Lee Chong Wei.",
+    "evidence": "medals refer to medal_id where medal_id <> 4;",
+    "sql": "SELECT DISTINCT T1.medal_name FROM medal AS T1 INNER JOIN competitor_event AS T2 ON T1.id = T2.medal_id INNER JOIN games_competitor AS T3 ON T2.competitor_id = T3.id INNER JOIN person AS T4 ON T3.person_id = T4.id WHERE T4.full_name = 'Lee Chong Wei' AND T2.medal_id <> 4"
+  },
+  {
+    "question": "What is the percentage of female athletes below 20s who participated in the 2002 Winter Olympic?",
+    "evidence": "DIVIDE(COUNT(person_id where gender = 'F' and age < 20), COUNT(person_id)) as percentage where games_name = '2002 Winter';",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T3.gender = 'F' THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(T2.person_id) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.games_name = '2002 Winter' AND T2.age < 20"
+  },
+  {
+    "question": "What is the ratio male to female athletes in the 2012 Summer Olympic?",
+    "evidence": "DIVIDE(COUNT(gender = 'M'), COUNT(gender = 'F')) where games_name = '2012 Summer';",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T3.gender = 'M' THEN 1 ELSE NULL END) AS REAL) / COUNT(CASE WHEN T3.gender = 'F' THEN 1 ELSE NULL END) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.games_name = '2012 Summer'"
+  },
+  {
+    "question": "Which summer Olympic have the highest and lowest number of participants?",
+    "evidence": "the highest number of participants refers to MAX(COUNT(person_id)); the lowest number of participants refers to MIN(COUNT(person_id)); Which summer Olympic refers to games_name where season = 'Summer';",
+    "sql": "SELECT ( SELECT T1.games_name FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id WHERE T1.season = 'Summer' GROUP BY T1.games_year ORDER BY COUNT(T2.person_id) DESC LIMIT 1 ) AS HIGHEST , ( SELECT T1.games_name FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id WHERE T1.season = 'Summer' GROUP BY T1.games_year ORDER BY COUNT(T2.person_id) LIMIT 1 ) AS LOWEST"
+  },
+  {
+    "question": "What is the average height of male athletes playing basketball sport?",
+    "evidence": "AVG(height) where sport_name = 'Basketball' and event_name = 'Basketball Men''s';",
+    "sql": "SELECT AVG(T5.height) FROM sport AS T1 INNER JOIN event AS T2 ON T1.id = T2.sport_id INNER JOIN competitor_event AS T3 ON T2.id = T3.event_id INNER JOIN games_competitor AS T4 ON T3.competitor_id = T4.id INNER JOIN person AS T5 ON T4.person_id = T5.id WHERE T1.sport_name = 'Basketball' AND T5.gender = 'M'"
+  },
+  {
+    "question": "How many female athletes are from the Philippines?",
+    "evidence": "female athletes refer to id where gender = 'F'; from the Philippines region_name = 'Philippines';",
+    "sql": "SELECT COUNT(T2.person_id) FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.region_name = 'Philippines' AND T3.gender = 'F'"
+  },
+  {
+    "question": "Which region is Yao Ming from?",
+    "evidence": "region refers to region_name;",
+    "sql": "SELECT T1.region_name FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T3.full_name = 'Yao Ming'"
+  },
+  {
+    "question": "At what age did Michael Fred Phelps, II join the Olympics?",
+    "evidence": "At what age join the Olympics refers to MIN(age);",
+    "sql": "SELECT T2.age FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id WHERE T1.full_name = 'Michael Fred Phelps, II' ORDER BY T2.age LIMIT 1"
+  },
+  {
+    "question": "How many Men's 200 Metres Freestyle events did Ian James Thorpe compete in?",
+    "evidence": "Men's 200 Metres Freestyle events refer to event_name = 'Swimming Men''s 200 metres Freestyle'; events compete in refers to event_id;",
+    "sql": "SELECT COUNT(T1.id) FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id INNER JOIN competitor_event AS T3 ON T2.id = T3.competitor_id INNER JOIN event AS T4 ON T3.event_id = T4.id WHERE T1.full_name = 'Ian James Thorpe' AND T4.event_name LIKE 'Swimming Men%s 200 metres Freestyle'"
+  },
+  {
+    "question": "How many times was Larysa Semenivna Latynina (Diriy-) declared as champion in Gymnastics Women's Individual All-Around?",
+    "evidence": "Gymnastics Women's Individual All-Around refers to event_name = 'Gymnastics Women''s Individual All-Around'; declared as champion refers to medal_name = 'Gold' or medal_id = 1;",
+    "sql": "SELECT COUNT(T1.id) FROM event AS T1 INNER JOIN competitor_event AS T2 ON T1.id = T2.event_id INNER JOIN games_competitor AS T3 ON T2.competitor_id = T3.id INNER JOIN person AS T4 ON T3.person_id = T4.id WHERE T4.full_name = 'Larysa Semenivna Latynina (Diriy-)' AND T1.event_name LIKE 'Gymnastics Women%s Individual All-Around' AND T2.medal_id = 1"
+  },
+  {
+    "question": "What are the names of the cities where Carl Lewis Borack competed?",
+    "evidence": "name of the cities refers to city_name",
+    "sql": "SELECT T4.city_name FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id INNER JOIN games_city AS T3 ON T2.games_id = T3.games_id INNER JOIN city AS T4 ON T3.city_id = T4.id WHERE T1.full_name = 'Carl Lewis Borack'"
+  },
+  {
+    "question": "Which city was the 1992 Summer Olympic held?",
+    "evidence": "city refers to city_name; 1992 Summer Olympic refers to games_name = '1992 Summer';",
+    "sql": "SELECT T2.city_name FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id INNER JOIN games AS T3 ON T1.games_id = T3.id WHERE T3.games_name = '1992 Summer'"
+  },
+  {
+    "question": "How many athletes over the age of 59 competed in the 2016 Summer Olympics?",
+    "evidence": "over the age of 59 refers to age > 59; the 2016 Summer Olympics refer to games_name = '2016 Summer';",
+    "sql": "SELECT COUNT(T2.person_id) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id WHERE T1.games_name = '2016 Summer' AND T2.age > 59"
+  },
+  {
+    "question": "How many 10-year old athletes participated in the Gymnastics Men's Parallel Bars, Teams event?",
+    "evidence": "10-year old athletes refer to competitor_id where age = 10; Gymnastics Men's Parallel Bars, Teams refer to event_name = 'Gymnastics Men''s Parallel Bars, Teams';",
+    "sql": "SELECT COUNT(T2.person_id) FROM competitor_event AS T1 INNER JOIN games_competitor AS T2 ON T1.competitor_id = T2.id INNER JOIN event AS T3 ON T1.event_id = T3.id WHERE T3.event_name LIKE 'Gymnastics Men%s Parallel Bars, Teams' AND T2.age = 10"
+  },
+  {
+    "question": "Which region does the NOC code \"COL\" stand for?",
+    "evidence": "region refers to region_name; NOC code \"COL\" refers to noc = 'COL';",
+    "sql": "SELECT region_name FROM noc_region WHERE noc = 'COL'"
+  },
+  {
+    "question": "Provide hockey's sport id.",
+    "evidence": "hockey's sport refers to sport_name = 'hockey';",
+    "sql": "SELECT id FROM sport WHERE sport_name = 'Hockey'"
+  },
+  {
+    "question": "What is the id of Rio de Janeiro?",
+    "evidence": "Rio de Janeiro refers to city_name = 'Rio de Janeiro';",
+    "sql": "SELECT id FROM city WHERE city_name = 'Rio de Janeiro'"
+  },
+  {
+    "question": "How many people have won the gold medal of the event \"Rowing Women's Coxed Eights\"?",
+    "evidence": "won the gold medal refers to medal_name = 'Gold'; event \"Rowing Women's Coxed Eights\" refers to event_name = 'Rowing Women''s Coxed Eights';",
+    "sql": "SELECT COUNT(T1.competitor_id) FROM competitor_event AS T1 INNER JOIN event AS T2 ON T1.event_id = T2.id INNER JOIN medal AS T3 ON T1.medal_id = T3.id WHERE T2.event_name LIKE 'Rowing Women%s Coxed Eights' AND T3.medal_name = 'Gold'"
+  },
+  {
+    "question": "How many kinds of events belong to the sport of cycling?",
+    "evidence": "kinds of events refer to event_name; sport of cycling refers to sport_name = 'Cycling';",
+    "sql": "SELECT COUNT(T2.event_name) FROM sport AS T1 INNER JOIN event AS T2 ON T1.id = T2.sport_id WHERE T1.sport_name = 'Cycling'"
+  },
+  {
+    "question": "What is Vijay Singh Chauhan's region name?",
+    "evidence": "",
+    "sql": "SELECT T1.region_name FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T3.full_name = 'Vijay Singh Chauhan'"
+  },
+  {
+    "question": "When did Roma host the Olympic Games?",
+    "evidence": "Roma refers to city_name = 'Roma'; When host refers to games_year;",
+    "sql": "SELECT T3.games_year FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id INNER JOIN games AS T3 ON T1.games_id = T3.id WHERE T2.city_name = 'Roma'"
+  },
+  {
+    "question": "How many games has Prithipal Singh participated in?",
+    "evidence": "games refer to games_id;",
+    "sql": "SELECT COUNT(T2.games_id) FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id WHERE T1.full_name = 'Prithipal Singh'"
+  },
+  {
+    "question": "State the number of athletes in the 1984 Summer Olympic Games who were more than 50 years old.",
+    "evidence": "the 1984 Summer Olympic Games refer to games_name = '1984 Summer'; athletes more than 50 years old refer to person_id where age > 50;",
+    "sql": "SELECT COUNT(T2.person_id) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id WHERE T1.games_name = '1984 Summer' AND T2.age > 50"
+  },
+  {
+    "question": "How many kinds of events does athletics have?",
+    "evidence": "kinds of events refer to event_name; athletics refer to sport_name = 'Athletics';",
+    "sql": "SELECT COUNT(T2.event_name) FROM sport AS T1 INNER JOIN event AS T2 ON T1.id = T2.sport_id WHERE T1.sport_name = 'Athletics'"
+  },
+  {
+    "question": "Who is the heaviest athlete from Russia?",
+    "evidence": "the heaviest athlete refers to full_name where MAX(weight); from Russia refers to region_name = 'Russia';",
+    "sql": "SELECT T3.full_name FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.region_name = 'Russia' ORDER BY T3.weight DESC LIMIT 1"
+  },
+  {
+    "question": "Give the height of the tallest athlete from Portugal.",
+    "evidence": "the tallest athlete refers to id where MAX(height); from Portugal refers to region_name = 'Portugal';",
+    "sql": "SELECT T3.height FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.region_name = 'Portugal' ORDER BY T3.height DESC LIMIT 1"
+  },
+  {
+    "question": "Tell the host city of the 1968 Winter Olympic Games.",
+    "evidence": "host city refers to city_name; the 1968 Winter Olympic Games refer to games_name = '1968 Winter';",
+    "sql": "SELECT T2.city_name FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id INNER JOIN games AS T3 ON T1.games_id = T3.id WHERE T3.games_name = '1968 Winter'"
+  },
+  {
+    "question": "Which region has the most athletes?",
+    "evidence": "region refers to region_name; the most athletes refer to MAX(COUNT(region_name));",
+    "sql": "SELECT T2.region_name FROM person_region AS T1 INNER JOIN noc_region AS T2 ON T1.region_id = T2.id GROUP BY T2.region_name ORDER BY COUNT(T1.person_id) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the percentage of athletes from Vanuatu who are taller than 175?",
+    "evidence": "DIVIDE(COUNT(id where height > 175), COUNT(id)) as percentage where region_name = 'Vanuatu';",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T3.height > 175 THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(T2.person_id) FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.region_name = 'Vanuatu'"
+  },
+  {
+    "question": "Calculate the average weight of male athletes from Tonga.",
+    "evidence": "AVG(weight) where region_name = 'Tonga' and gender = 'M';",
+    "sql": "SELECT AVG(T3.weight) FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.region_name = 'Tonga' AND T3.gender = 'M'"
+  },
+  {
+    "question": "From 1900 to 1992, how many games did London host?",
+    "evidence": "From 1900 to 1992 refers to games_year BETWEEN 1900 AND 1992; London refers to city_name = 'London'; games refer to games_name;",
+    "sql": "SELECT COUNT(T3.id) FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id INNER JOIN games AS T3 ON T1.games_id = T3.id WHERE T2.city_name = 'London' AND T3.games_year BETWEEN 1900 AND 1992"
+  },
+  {
+    "question": "Please list all game names that were held in Los Angeles.",
+    "evidence": "Los Angeles refers to city_name = 'Los Angeles';",
+    "sql": "SELECT T3.games_name FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id INNER JOIN games AS T3 ON T1.games_id = T3.id WHERE T2.city_name = 'Los Angeles'"
+  },
+  {
+    "question": "What is the game name that was held in Beijing in 2008?",
+    "evidence": "Beijing refers to city_name = 'Beijing'; in 2008 refers to games_year = '2008';",
+    "sql": "SELECT T3.games_name FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id INNER JOIN games AS T3 ON T1.games_id = T3.id WHERE T2.city_name = 'Beijing' AND T3.games_year = 2008"
+  },
+  {
+    "question": "What is the percentage of champions at the age of over 30?",
+    "evidence": "DIVIDE(COUNT(competitor_id where age > 30), COUNT(competitor_id))as percentage where medal_id = 1;",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T2.age > 30 THEN 1 END) AS REAL) * 100 / COUNT(T2.person_id) FROM competitor_event AS T1 INNER JOIN games_competitor AS T2 ON T1.competitor_id = T2.id WHERE T1.medal_id = 1"
+  },
+  {
+    "question": "At which age did A Lamusi participate in 2012 Summer?",
+    "evidence": "2012 Summer refers to games_name = '2012 Summer';",
+    "sql": "SELECT T2.age FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.games_name = '2012 Summer' AND T3.full_name = 'A Lamusi'"
+  },
+  {
+    "question": "How many competitors were there who participated in 2000 Summer with age 31?",
+    "evidence": "in 2000 Summer refers to games_name = '2000 Summer'; age = 31",
+    "sql": "SELECT COUNT(T2.person_id) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id WHERE T1.games_name = '2000 Summer' AND T2.age = 31"
+  },
+  {
+    "question": "How many male competitors were there who participated in 1948 Summer?",
+    "evidence": "male competitors refers to id where gender = 'M'; in 1948 Summer refers to games_name = '1948 Summer';",
+    "sql": "SELECT COUNT(T2.person_id) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.games_name = '1948 Summer' AND T3.gender = 'M'"
+  },
+  {
+    "question": "Please list all competitors' names who participated in 1936 Summer.",
+    "evidence": "competitors' names refer to full_name; in 1936 Summer refers to games_name = '1936 Summer';",
+    "sql": "SELECT T3.full_name FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.games_name = '1936 Summer'"
+  },
+  {
+    "question": "Who is the youngest competitor that participated in 2014 Winter?",
+    "evidence": "the youngest competitor refers to full_name where MIN(age); in 2014 Winter refers to games_name = '2014 Winter';",
+    "sql": "SELECT T3.full_name FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.games_name = '2014 Winter' ORDER BY T2.age LIMIT 1"
+  },
+  {
+    "question": "What is the average age of competitors who participated in 1988 Winter?",
+    "evidence": "AVG(age) where games_name = '1988 Winter';",
+    "sql": "SELECT AVG(T2.age) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.games_name = '1988 Winter'"
+  },
+  {
+    "question": "What is the percentage of female competitors whose heights are over 170 that participated in the game in 1988?",
+    "evidence": "DIVIDE(COUNT(person_id where gender = 'F' and height > 170), COUNT(person_id)) as percentage where games_year = 1988;",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T3.gender = 'F' AND T3.height > 170 THEN 1 END) AS REAL) * 100 / COUNT(T2.person_id) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.games_year = 1988"
+  },
+  {
+    "question": "What is the sport name of \"Cross Country Skiing Men's 10/15 kilometres Pursuit\" event?",
+    "evidence": "\"Cross Country Skiing Men's 10/15 kilometres Pursuit\" refers to event_name = 'Cross Country Skiing Men''s 10/15 kilometres Pursuit';",
+    "sql": "SELECT T1.sport_name FROM sport AS T1 INNER JOIN event AS T2 ON T1.id = T2.sport_id WHERE T2.event_name LIKE 'Cross Country Skiing Men%s 10/15 kilometres Pursuit'"
+  },
+  {
+    "question": "What is the region id of Christine Jacoba Aaftink?",
+    "evidence": "",
+    "sql": "SELECT T1.region_id FROM person_region AS T1 INNER JOIN person AS T2 ON T1.person_id = T2.id WHERE T2.full_name = 'Christine Jacoba Aaftink'"
+  },
+  {
+    "question": "Mention the height of people who belong to region id 7.",
+    "evidence": "",
+    "sql": "SELECT T2.height FROM person_region AS T1 INNER JOIN person AS T2 ON T1.person_id = T2.id WHERE T1.region_id = 7"
+  },
+  {
+    "question": "What are the id of the games held in London?",
+    "evidence": "London refers to city_name = 'London';",
+    "sql": "SELECT T1.games_id FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id WHERE T2.city_name = 'London'"
+  },
+  {
+    "question": "State the event name of Basketball.",
+    "evidence": "basketball refers to sport_name = 'Basketball';",
+    "sql": "SELECT T2.event_name FROM sport AS T1 INNER JOIN event AS T2 ON T1.id = T2.sport_id WHERE T1.sport_name = 'Basketball'"
+  },
+  {
+    "question": "What is the name of medal that competitor id 9 obtained?",
+    "evidence": "name of medal refers to medal_name;",
+    "sql": "SELECT DISTINCT T1.medal_name FROM medal AS T1 INNER JOIN competitor_event AS T2 ON T1.id = T2.medal_id WHERE T2.competitor_id = 9"
+  },
+  {
+    "question": "List out the id of event that achieve the gold medal.",
+    "evidence": "the gold medal refers to medal_name = 'Gold';",
+    "sql": "SELECT T2.event_id FROM medal AS T1 INNER JOIN competitor_event AS T2 ON T1.id = T2.medal_id WHERE T1.medal_name = 'Gold'"
+  },
+  {
+    "question": "Which city were the Olympic games held in 1992?",
+    "evidence": "city refers to city_name; in 1992 refers to games_year = 1992;",
+    "sql": "SELECT T2.city_name FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id INNER JOIN games AS T3 ON T1.games_id = T3.id WHERE T3.games_year = 1992"
+  },
+  {
+    "question": "Which region is the majority of the athletes from?",
+    "evidence": "region refers to region_name; the majority of the athletes from refer to MAX(COUNT(region_name));",
+    "sql": "SELECT T2.region_name FROM person_region AS T1 INNER JOIN noc_region AS T2 ON T1.region_id = T2.id GROUP BY T2.region_name ORDER BY COUNT(T1.person_id) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the name of the oldest competitor?",
+    "evidence": "name refers to full_name; the oldest refers to MAX(age);",
+    "sql": "SELECT T1.full_name FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id ORDER BY T2.age DESC LIMIT 1"
+  },
+  {
+    "question": "Which sport did John Aalberg participate in?",
+    "evidence": "sport refers to sport_name;",
+    "sql": "SELECT DISTINCT T1.sport_name FROM sport AS T1 INNER JOIN event AS T2 ON T1.id = T2.sport_id INNER JOIN competitor_event AS T3 ON T2.id = T3.event_id INNER JOIN games_competitor AS T4 ON T3.competitor_id = T4.id INNER JOIN person AS T5 ON T4.person_id = T5.id WHERE T5.full_name = 'John Aalberg'"
+  },
+  {
+    "question": "How many Belgian men have competed in an Olympic Games?",
+    "evidence": "Belgian men refer to gender = 'M' where region_name = 'Belgium';",
+    "sql": "SELECT COUNT(T2.person_id) FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.region_name = 'Belgium' AND T3.gender = 'M'"
+  },
+  {
+    "question": "How many different football events are there?",
+    "evidence": "events refer to event_name; football refers to sport_name = 'Football';",
+    "sql": "SELECT COUNT(T2.event_name) FROM sport AS T1 INNER JOIN event AS T2 ON T1.id = T2.sport_id WHERE T1.sport_name = 'Football'"
+  },
+  {
+    "question": "What were the cities in which John Aalberg competed?",
+    "evidence": "cities refer to city_name;",
+    "sql": "SELECT T4.city_name FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id INNER JOIN games_city AS T3 ON T2.games_id = T3.games_id INNER JOIN city AS T4 ON T3.city_id = T4.id WHERE T1.full_name = 'John Aalberg'"
+  },
+  {
+    "question": "How many competitors over the age of 30 participated in the 1992 Winter Olympics?",
+    "evidence": "competitors over the age of 30 refer to person_id where age > 30; the 1992 Winter Olympics refers to games_name = '1992 Winter';",
+    "sql": "SELECT COUNT(T2.person_id) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id WHERE T1.games_name = '1992 Winter' AND T2.age > 30"
+  },
+  {
+    "question": "What is the name of the Olympic game with the most competitors held in Barcelona?",
+    "evidence": "Barcelona refers to city_name = 'Barcelona'; the most competitors refer to MAX(COUNT(games_name)); name of game refers to games_name;",
+    "sql": "SELECT T1.games_name FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN games_city AS T3 ON T2.games_id = T3.games_id INNER JOIN city AS T4 ON T3.city_id = T4.id WHERE T4.city_name = 'Barcelona' GROUP BY T1.id ORDER BY COUNT(T2.person_id) DESC LIMIT 1"
+  },
+  {
+    "question": "List the name of competitors from Argentina.",
+    "evidence": "name refers to full_name; Argentina refers to region_name = 'Argentina';",
+    "sql": "SELECT T3.full_name FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.region_name = 'Argentina'"
+  },
+  {
+    "question": "What is the average age of Argentina's athletes who participated in the Summer Olympics in 2012?",
+    "evidence": "AVG(age) where games_name = '2012 Summer' and region_name = 'Argentina';",
+    "sql": "SELECT AVG(T2.age) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person_region AS T3 ON T2.person_id = T3.person_id INNER JOIN noc_region AS T4 ON T3.region_id = T4.id WHERE T1.games_name = '2012 Summer' AND T4.region_name = 'Argentina'"
+  },
+  {
+    "question": "Calculate the percentage of bronze medals won by men's basketball players.",
+    "evidence": "DIVIDE(COUNT(competitor_id where medal_name = 'Bronze'), COUNT(competitor_id)) as percentage where event_name = 'Basketball Men''s Basketball';",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T4.medal_name = 'Bronze' THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(T2.person_id) FROM competitor_event AS T1 INNER JOIN games_competitor AS T2 ON T1.competitor_id = T2.id INNER JOIN event AS T3 ON T1.event_id = T3.id INNER JOIN medal AS T4 ON T1.medal_id = T4.id WHERE T3.event_name LIKE 'Basketball Men%s Basketball'"
+  },
+  {
+    "question": "List the name of the games that Georgios Abaris participated.",
+    "evidence": "name of games refers to games_name;",
+    "sql": "SELECT T1.games_name FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T3.full_name = 'Georgios Abaris'"
+  },
+  {
+    "question": "Calculate the average age of the competitors who participated in the 1924 Winter.",
+    "evidence": "AVG(age) where games_name = '1924 Winter';",
+    "sql": "SELECT AVG(T2.age) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id WHERE T1.games_name = '1924 Winter'"
+  },
+  {
+    "question": "What is the NOC code of the region of the competitors weighted 77 kg?",
+    "evidence": "NOC code refers to noc; competitors weighted 77 kg refer to person_id where weight = 77;",
+    "sql": "SELECT T1.noc FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T3.weight = 77"
+  },
+  {
+    "question": "List the names of the games held in Paris.",
+    "evidence": "Paris refers to city_name = 'Paris'; names of games refers to games_name;",
+    "sql": "SELECT T3.games_name FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id INNER JOIN games AS T3 ON T1.games_id = T3.id WHERE T2.city_name = 'Paris'"
+  },
+  {
+    "question": "Provide the competitors' names who joined the 2000 Summer.",
+    "evidence": "the competitors' names refer to full_name; the 2000 Summer refers to games_name = '2000 Summer';",
+    "sql": "SELECT T3.full_name FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.games_name = '2000 Summer'"
+  },
+  {
+    "question": "In which city was the game held where the oldest competitor participated?",
+    "evidence": "in which city refers to city_name; the oldest refers to MAX(age);",
+    "sql": "SELECT T4.city_name FROM games_competitor AS T1 INNER JOIN games AS T2 ON T1.games_id = T2.id INNER JOIN games_city AS T3 ON T1.games_id = T3.games_id INNER JOIN city AS T4 ON T3.city_id = T4.id ORDER BY T1.age DESC LIMIT 1"
+  },
+  {
+    "question": "What is the name of the youngest competitor?",
+    "evidence": "name refers to full_name; the youngest refers to MIN(age);",
+    "sql": "SELECT T1.full_name FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id ORDER BY T2.age LIMIT 1"
+  },
+  {
+    "question": "List down the games ID of games held in Tokyo.",
+    "evidence": "Tokyo refers to city_name = 'Tokyo';",
+    "sql": "SELECT T1.games_id FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id WHERE T2.city_name = 'Tokyo'"
+  },
+  {
+    "question": "Give the NOC code and region name of the heaviest competitor.",
+    "evidence": "NOC code refers to noc; the heaviest refers to MAX(weight);",
+    "sql": "SELECT T1.noc, T1.region_name FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id ORDER BY T3.weight DESC LIMIT 1"
+  },
+  {
+    "question": "In what year and season did Sohail Abbas compete?",
+    "evidence": "year refers to games_year;",
+    "sql": "SELECT T1.games_year, T1.season FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T3.full_name = 'Sohail Abbas'"
+  },
+  {
+    "question": "In which city the 2004 Summer was held?",
+    "evidence": "in which city refers to city_name; the 2004 Summer refers to games_name = '2004 Summer';",
+    "sql": "SELECT T2.city_name FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id INNER JOIN games AS T3 ON T1.games_id = T3.id WHERE T3.games_name = '2004 Summer'"
+  },
+  {
+    "question": "What is the season of the game where a competitor who weighted 73 kg and 180 cm tall, participated?",
+    "evidence": "competitor who weighted 73 kg and 180 cm tall refers to person_id where height = 180 and weight = 73;",
+    "sql": "SELECT DISTINCT T1.season FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T3.height = 180 AND T3.weight = 73"
+  },
+  {
+    "question": "Provide the names of competitors who received a gold medal.",
+    "evidence": "names of competitors refer to full_name; gold medal refers to medal_name = 'Gold';",
+    "sql": "SELECT DISTINCT T1.full_name FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id INNER JOIN competitor_event AS T3 ON T2.id = T3.competitor_id INNER JOIN medal AS T4 ON T3.medal_id = T4.id WHERE T4.medal_name = 'Gold'"
+  },
+  {
+    "question": "Provide the age of the tallest competitor.",
+    "evidence": "the tallest refers to MAX(height);",
+    "sql": "SELECT T2.age FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id ORDER BY T1.height DESC LIMIT 1"
+  },
+  {
+    "question": "In the 2014 Winter game, what is the percentage of competitors who age 28 years old?",
+    "evidence": "DIVIDE(COUNT(age = 28), COUNT(id)) as percentage where games_name = '2014 Winter';",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T2.age = 28 THEN 1 END) AS REAL) * 100 / COUNT(T2.person_id) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id WHERE T1.games_name = '2014 Winter'"
+  },
+  {
+    "question": "Among the males, list the region name of people with height greater than 87% of the average height of all people listed.",
+    "evidence": "males refer to gender = 'M'; height greater than 87% of the average height refers to height > MULTIPLY(AVG(height), 0.87);",
+    "sql": "SELECT DISTINCT T1.region_name FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T3.gender = 'M' AND T3.height * 100 > ( SELECT AVG(height) FROM person WHERE gender = 'M' ) * 87"
+  },
+  {
+    "question": "How many Olympic competitors are from Finland?",
+    "evidence": "competitors refer to person_id; from Finland refers to region_name = 'Finland';",
+    "sql": "SELECT COUNT(T1.person_id) FROM person_region AS T1 INNER JOIN noc_region AS T2 ON T1.region_id = T2.id WHERE T2.region_name = 'Finland'"
+  },
+  {
+    "question": "For how many times has London held the Olympic games?",
+    "evidence": "London refers to city_name = 'London'; how many times refer to COUNT(games_id);",
+    "sql": "SELECT COUNT(T1.games_id) FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id WHERE T2.city_name = 'London'"
+  },
+  {
+    "question": "For Peter Kohnke, show the name of his/her region.",
+    "evidence": "name of his/her region refers to region_name;",
+    "sql": "SELECT T1.region_name FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T3.full_name = 'Peter Kohnke'"
+  },
+  {
+    "question": "Who is the youngest person who participated in the Olympics?",
+    "evidence": "Who is the youngest person refers to full_name where MIN(age);",
+    "sql": "SELECT T1.full_name FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id ORDER BY T2.age LIMIT 1"
+  },
+  {
+    "question": "How many athletes are from Australia?",
+    "evidence": "from Australia refer region_name = 'Australia';",
+    "sql": "SELECT COUNT(T2.person_id) FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id WHERE T1.region_name = 'Australia'"
+  },
+  {
+    "question": "How many males from Belgium have participated in an Olympic Games?",
+    "evidence": "males refer to gender = 'M'; Belgium refers to region_name = 'Belgium';",
+    "sql": "SELECT COUNT(T2.person_id) FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.region_name = 'Belgium' AND T3.gender = 'M'"
+  },
+  {
+    "question": "Calculate the percentage of women who have participated in Equestrianism Mixed Three-Day Event, Individual.",
+    "evidence": "DIVIDE(COUNT(person_id where gender = 'F), COUNT(person_id)) as percentage where event_name = 'Equestrianism Mixed Three-Day Event, Individual';",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T1.gender = 'F' THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(T1.id) FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id INNER JOIN competitor_event AS T3 ON T2.id = T3.competitor_id INNER JOIN event AS T4 ON T3.event_id = T4.id WHERE T4.event_name = 'Equestrianism Mixed Three-Day Event, Individual'"
+  },
+  {
+    "question": "Which region has the highest medal number?",
+    "evidence": "region refers to region_name; the highest medal number refers to MAX(COUNT(medal_id <> 4));",
+    "sql": "SELECT T5.region_name FROM medal AS T1 INNER JOIN competitor_event AS T2 ON T1.id = T2.medal_id INNER JOIN games_competitor AS T3 ON T2.competitor_id = T3.id INNER JOIN person_region AS T4 ON T3.person_id = T4.person_id INNER JOIN noc_region AS T5 ON T4.region_id = T5.id WHERE T1.id != 4 GROUP BY T5.region_name ORDER BY COUNT(T2.competitor_id) DESC LIMIT 1"
+  },
+  {
+    "question": "How many athletes playing in Canoeing fall into overweight BMI category in the 2008 Summer games?",
+    "evidence": "fall into overweight BMI category refers to DIVIDE(weight), MULTIPLY(height, height) < 30; Canoeing refers to a sport name; the 2008 Summer games refer to games_name = '2008 Summer';",
+    "sql": "SELECT COUNT(T5.id) FROM sport AS T1 INNER JOIN event AS T2 ON T1.id = T2.sport_id INNER JOIN competitor_event AS T3 ON T2.id = T3.event_id INNER JOIN games_competitor AS T4 ON T3.competitor_id = T4.id INNER JOIN person AS T5 ON T4.person_id = T5.id INNER JOIN games AS T6 ON T4.games_id = T6.id WHERE T1.sport_name = 'Canoeing' AND T6.games_name = '2008 Summer' AND T5.weight * 10000.0 / (T5.height * T5.height) BETWEEN 25.0 AND 30"
+  },
+  {
+    "question": "How many athletes are there in the region where Clara Hughes is from?",
+    "evidence": "",
+    "sql": "SELECT COUNT(person_id) FROM person_region WHERE region_id = ( SELECT T1.region_id FROM person_region AS T1 INNER JOIN person AS T2 ON T1.person_id = T2.id WHERE T2.full_name = 'Clara Hughes' )"
+  },
+  {
+    "question": "What is the average age of the athletes from the United States of America who competed in the 2016 Summer Olympics?",
+    "evidence": "AVG(age) where games_name = '2016 Summer' and region_name = 'USA';",
+    "sql": "SELECT AVG(T2.age) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN person_region AS T3 ON T2.person_id = T3.person_id INNER JOIN noc_region AS T4 ON T3.region_id = T4.id WHERE T1.games_name = '2016 Summer' AND T4.region_name = 'USA'"
+  },
+  {
+    "question": "Where was the 1920 Summer held?",
+    "evidence": "where it was held refers to city_name; the 1920 Summer refers to games_name = '1920 Summer';",
+    "sql": "SELECT T2.city_name FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id INNER JOIN games AS T3 ON T1.games_id = T3.id WHERE T3.games_name = '1920 Summer'"
+  },
+  {
+    "question": "How many Summer games are there that were held in Paris?",
+    "evidence": "Summer games refer to games_id where season = 'Summer'; Paris refers to city_name = 'Paris';",
+    "sql": "SELECT COUNT(T3.id) FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id INNER JOIN games AS T3 ON T1.games_id = T3.id WHERE T2.city_name = 'Paris' AND T3.season = 'Summer'"
+  },
+  {
+    "question": "What is the average age of the people who participated in the winter season?",
+    "evidence": "AVG(age) where season = 'Winter';",
+    "sql": "SELECT AVG(T2.age) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id WHERE T1.season = 'Winter'"
+  },
+  {
+    "question": "Who is the heaviest athlete?",
+    "evidence": "Who refers to full_name; the heaviest refers to MAX(weight);",
+    "sql": "SELECT full_name FROM person ORDER BY weight DESC LIMIT 1"
+  },
+  {
+    "question": "How many athletes took part in the Olympic games held in Barcelona?",
+    "evidence": "Barcelona refers to city_name = 'Barcelona';",
+    "sql": "SELECT COUNT(T1.person_id) FROM games_competitor AS T1 INNER JOIN games_city AS T2 ON T1.games_id = T2.games_id INNER JOIN city AS T3 ON T2.city_id = T3.id WHERE T3.city_name = 'Barcelona'"
+  },
+  {
+    "question": "In Barcelona, how many Olympic games were held?",
+    "evidence": "Barcelona refers to city_name = 'Barcelona';",
+    "sql": "SELECT COUNT(T1.games_id) FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id WHERE T2.city_name = 'Barcelona'"
+  },
+  {
+    "question": "Provide the name of competitors from Greece.",
+    "evidence": "name refers to full_name; Greece refers to region_name = 'Greece';",
+    "sql": "SELECT T3.full_name FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.region_name = 'Greece'"
+  },
+  {
+    "question": "Compute the average height of competitors whose age ranges from 22 to 28.",
+    "evidence": "AVG(height) where age BETWEEN 22 AND 28;",
+    "sql": "SELECT AVG(T1.height) FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id WHERE T2.age BETWEEN 22 AND 28"
+  },
+  {
+    "question": "Show the name of the competitor id 90991.",
+    "evidence": "name of the competitor refers to full_name;",
+    "sql": "SELECT T1.full_name FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id WHERE T2.id = 90991"
+  },
+  {
+    "question": "Calculate the bmi of the competitor id 147420.",
+    "evidence": "DIVIDE(weight), MULTIPLY(height, height) where id = 147420;",
+    "sql": "SELECT CAST(T1.weight AS REAL) / (T1.height * T1.height) FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id WHERE T2.id = 147420"
+  },
+  {
+    "question": "In which cities beginning with the letter M have the Olympic Games been held?",
+    "evidence": "cities beginning with the letter M refer to city_name LIKE 'M%';",
+    "sql": "SELECT city_name FROM city WHERE city_name LIKE 'M%'"
+  },
+  {
+    "question": "How many Olympics games were held during the 90s?",
+    "evidence": "games refer to id; during the 90s refers to games_year BETWEEN 1990 AND 1999;",
+    "sql": "SELECT COUNT(games_year) FROM games WHERE games_year BETWEEN '1990' AND '1999'"
+  },
+  {
+    "question": "How many Olympic games were held in London?",
+    "evidence": "London refers to city_name = 'London';",
+    "sql": "SELECT COUNT(T1.games_id) FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id WHERE T2.city_name = 'London'"
+  },
+  {
+    "question": "How many 20 years old athletes were there in the 1984 Summer Olympic Games?",
+    "evidence": "20 years old athletes refer to person_id where age = 20; 1984 Summer Olympic Games refer to games_name = '1984 Summer';",
+    "sql": "SELECT COUNT(T2.person_id) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id WHERE T1.games_name = '1984 Summer' AND T2.age = 20"
+  },
+  {
+    "question": "State the name of the city that held game id 3.",
+    "evidence": "name of city refers to city_name",
+    "sql": "SELECT T2.city_name FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id WHERE T1.games_id = 3"
+  },
+  {
+    "question": "List out the name of the game that the people participated in games id 13.",
+    "evidence": "name of games refers to games_name;",
+    "sql": "SELECT DISTINCT T1.games_name FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id WHERE T2.games_id = 13"
+  },
+  {
+    "question": "What is the percentage of the people who are under 35 and participated in the summer season?",
+    "evidence": "DIVIDE(COUNT(age < 35) / COUNT(person_id)) as percentage where season = 'Summer';",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T2.age < 35 THEN 1 END) AS REAL) * 100 / COUNT(T2.games_id) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id WHERE T1.season = 'Summer'"
+  },
+  {
+    "question": "What is the average height of the male Olympic competitors from Finland?",
+    "evidence": "DIVIDE(SUM(height), COUNT(id)) where region_name = 'Finland' and gender = 'M';",
+    "sql": "SELECT AVG(T3.height) FROM noc_region AS T1 INNER JOIN person_region AS T2 ON T1.id = T2.region_id INNER JOIN person AS T3 ON T2.person_id = T3.id WHERE T1.region_name = 'Finland' AND T3.gender = 'M'"
+  },
+  {
+    "question": "How many Olympic Games has London hosted?",
+    "evidence": "London refers to city_name = 'London';",
+    "sql": "SELECT COUNT(T3.id) FROM games_city AS T1 INNER JOIN city AS T2 ON T1.city_id = T2.id INNER JOIN games AS T3 ON T1.games_id = T3.id WHERE T2.city_name = 'London'"
+  },
+  {
+    "question": "How many Olympic events did Michael Phelps II join in total? Find the percentage of the events where he won a gold medal.",
+    "evidence": "DIVIDE(COUNT(event_id where medal_name = 'Gold'), COUNT(event_id)) as percentage where full_name = 'Michael Fred Phelps, II';",
+    "sql": "SELECT COUNT(T3.event_id) , CAST(COUNT(CASE WHEN T4.id = '1' THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(T4.id) FROM person AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.person_id INNER JOIN competitor_event AS T3 ON T2.id = T3.competitor_id INNER JOIN medal AS T4 ON T3.medal_id = T4.id WHERE T1.full_name = 'Michael Fred Phelps, II'"
+  },
+  {
+    "question": "Among the Olympic games held in Los Angeles, what is the name of the Olympic game that has the most number of competitors?",
+    "evidence": "Los Angeles refers to city_name = 'Lost Angeles'; the Olympic game refers to games_name; the most number of competitors refers to MAX(COUNT(games_name));",
+    "sql": "SELECT T1.games_name FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id INNER JOIN games_city AS T3 ON T2.games_id = T3.games_id INNER JOIN city AS T4 ON T3.city_id = T4.id WHERE T4.city_name = 'Los Angeles' GROUP BY T1.id ORDER BY COUNT(T2.person_id) DESC LIMIT 1"
+  },
+  {
+    "question": "Tell the weight of Dagfinn Sverre Aarskog.",
+    "evidence": "",
+    "sql": "SELECT weight FROM person WHERE full_name = 'Dagfinn Sverre Aarskog'"
+  },
+  {
+    "question": "What is the percentage of people whose age greater than 24 and participate in winter season?",
+    "evidence": "DIVIDE(COUNT(season = 'Winter' and age > 24), COUNT(person_id)) as percentage;",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T2.age > 24 AND T1.season = 'Winter' THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(T2.games_id) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id"
+  },
+  {
+    "question": "How many people who are below 30 and participated in the summer season?",
+    "evidence": "people who are below 30 refer to person_id where age < 30; the summer season refers to season = 'Summer';",
+    "sql": "SELECT COUNT(T2.person_id) FROM games AS T1 INNER JOIN games_competitor AS T2 ON T1.id = T2.games_id WHERE T1.season = 'Summer' AND T2.age < 30"
+  }
+]

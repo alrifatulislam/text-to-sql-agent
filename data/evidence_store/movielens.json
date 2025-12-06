@@ -1,0 +1,352 @@
+[
+  {
+    "question": "Among the users who gave a rating of 5, how many of them are male?",
+    "evidence": "Male users mean that u_gender = 'M'",
+    "sql": "SELECT COUNT(T1.userid) FROM u2base AS T1 INNER JOIN users AS T2 ON T1.userid = T2.userid WHERE T1.rating = 5 AND T2.u_gender = 'M'"
+  },
+  {
+    "question": "List the top 10 USA movies, by descending order, from the highest to the lowest, the user rating.",
+    "evidence": "USA is a country",
+    "sql": "SELECT T1.movieid FROM u2base AS T1 INNER JOIN movies AS T2 ON T1.movieid = T2.movieid WHERE T2.country = 'USA' GROUP BY T1.movieid ORDER BY AVG(T1.rating) DESC LIMIT 10"
+  },
+  {
+    "question": "What is the average number of casts of movies that are from the USA?",
+    "evidence": "USA is a country",
+    "sql": "SELECT AVG(T2.cast_num) FROM movies AS T1 INNER JOIN movies2actors AS T2 ON T1.movieid = T2.movieid WHERE T1.country = 'USA'"
+  },
+  {
+    "question": "What are the ID of actors that had worked together with director 22397? What was the genre of that movie?",
+    "evidence": "",
+    "sql": "SELECT T2.actorid, T4.genre FROM movies AS T1 INNER JOIN movies2actors AS T2 ON T1.movieid = T2.movieid INNER JOIN actors AS T3 ON T2.actorid = T3.actorid INNER JOIN movies2directors AS T4 ON T1.movieid = T4.movieid WHERE T4.directorid = 22397"
+  },
+  {
+    "question": "Please list down the ID of actors and directors in action movies.",
+    "evidence": "",
+    "sql": "SELECT T2.actorid, T1.directorid FROM movies2directors AS T1 INNER JOIN movies2actors AS T2 ON T1.movieid = T2.movieid WHERE T1.genre = 'Action'"
+  },
+  {
+    "question": "What are the ID of actors with quality rating of 3 acted in English USA movies?",
+    "evidence": "English movies refers to isEnglish = 'T'; USA is a country",
+    "sql": "SELECT T2.actorid FROM movies AS T1 INNER JOIN movies2actors AS T2 ON T1.movieid = T2.movieid INNER JOIN actors AS T3 ON T2.actorid = T3.actorid WHERE T3.a_quality = 3 AND T1.country = 'USA' AND T1.isEnglish = 'T'"
+  },
+  {
+    "question": "List down the ID of movies with running time of 3 and average revenue of 1?",
+    "evidence": "",
+    "sql": "SELECT T1.movieid FROM movies AS T1 INNER JOIN movies2directors AS T2 ON T1.movieid = T2.movieid INNER JOIN directors AS T3 ON T2.directorid = T3.directorid WHERE T1.runningtime = 3 AND T3.avg_revenue = 1"
+  },
+  {
+    "question": "UK produced what genre of movies?",
+    "evidence": "UK is a country",
+    "sql": "SELECT T2.genre FROM movies AS T1 INNER JOIN movies2directors AS T2 ON T1.movieid = T2.movieid WHERE T1.country = 'UK'"
+  },
+  {
+    "question": "Action movies are mostly directed by directors of which country?",
+    "evidence": "",
+    "sql": "SELECT T3.country FROM movies2directors AS T1 INNER JOIN directors AS T2 ON T1.directorid = T2.directorid INNER JOIN movies AS T3 ON T1.movieid = T3.movieid WHERE T1.genre = 'Action' GROUP BY T3.country ORDER BY COUNT(T3.country) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the percentage of female audiences who viewed movies with rating 2?",
+    "evidence": "The audience and users are the same meaning; Female users refers to u_gender = 'F'; Percentage of female users = count(female users) / count(all users); count(all users) = count(female users) + count(male users)",
+    "sql": "SELECT CAST(SUM(IIF(T2.u_gender = 'F', 1, 0)) AS REAL) * 100 / COUNT(T2.userid) FROM u2base AS T1 INNER JOIN users AS T2 ON T1.userid = T2.userid WHERE T1.rating = 2"
+  },
+  {
+    "question": "Among divergent movies that got the highest rating, how many of them are from the UK?",
+    "evidence": "UK is a country",
+    "sql": "SELECT COUNT(DISTINCT T1.movieid) FROM u2base AS T1 INNER JOIN movies AS T2 ON T1.movieid = T2.movieid WHERE T2.country = 'UK' AND T1.rating = 5"
+  },
+  {
+    "question": "For the movies in English that are the oldest, how many of them have the lowest rating?",
+    "evidence": "Year contains relative value, higer year value refers to newer date; Year = 4 refers to newest date, Year = 1 refer to oldest date; Lowest rating = 1\uff1bisEnglish = 'T' means English movie",
+    "sql": "SELECT COUNT(DISTINCT T1.movieid) FROM movies AS T1 INNER JOIN u2base AS T2 ON T1.movieid = T2.movieid WHERE T1.year = 1 AND T2.rating = 1 AND T1.isEnglish = 'T'"
+  },
+  {
+    "question": "Please list the country of the movie that stars an actress who acts the worse.",
+    "evidence": "a_quality = 5 refers to act the best, a_quality = 0 refers to act the worst",
+    "sql": "SELECT T3.country FROM actors AS T1 INNER JOIN movies2actors AS T2 ON T1.actorid = T2.actorid INNER JOIN movies AS T3 ON T2.movieid = T3.movieid WHERE T1.a_gender = 'F' AND T1.a_quality = 0"
+  },
+  {
+    "question": "What is the highest average rating for action movies made in the USA?",
+    "evidence": "USA is a country",
+    "sql": "SELECT AVG(T2.rating) FROM movies AS T1 INNER JOIN u2base AS T2 ON T1.movieid = T2.movieid INNER JOIN movies2directors AS T3 ON T1.movieid = T3.movieid WHERE T1.country = 'USA' AND T3.genre = 'Action' GROUP BY T1.movieid ORDER BY AVG(T2.rating) DESC LIMIT 1"
+  },
+  {
+    "question": "Among the films directed by directors who direct the best, how many of them have an average rating of over 3.5?",
+    "evidence": "d_quality = 5 refers to direct the best, d_quality = 0 refers to direct the worst",
+    "sql": "SELECT COUNT(*) FROM ( SELECT DISTINCT T2.movieid FROM directors AS T1 INNER JOIN movies2directors AS T2 ON T1.directorid = T2.directorid INNER JOIN u2base AS T3 ON T2.movieid = T3.movieid WHERE T1.d_quality = 5 GROUP BY T2.movieid HAVING AVG(T3.rating) > 3.5 ) AS T1"
+  },
+  {
+    "question": "Which adventure movie has the highest average rating?",
+    "evidence": "",
+    "sql": "SELECT T1.movieid FROM movies2directors AS T1 INNER JOIN u2base AS T2 ON T1.movieid = T2.movieid WHERE T1.genre = 'Adventure' GROUP BY T1.movieid ORDER BY AVG(T2.rating) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the most distinct rated movie with a running time of 0?",
+    "evidence": "",
+    "sql": "SELECT DISTINCT T1.movieid FROM movies AS T1 INNER JOIN u2base AS T2 ON T1.movieid = T2.movieid WHERE T1.runningtime = 0 AND T2.rating = ( SELECT MAX(rating) FROM u2base )"
+  },
+  {
+    "question": "Which directors with the best quality directed the most films?",
+    "evidence": "d_quality = 5 refers to direct the best",
+    "sql": "SELECT T1.directorid FROM directors AS T1 INNER JOIN movies2directors AS T2 ON T1.directorid = T2.directorid WHERE T1.d_quality = 5 GROUP BY T1.directorid ORDER BY COUNT(T2.movieid) DESC LIMIT 1"
+  },
+  {
+    "question": "Please list all horror films that have a rating of 1.",
+    "evidence": "",
+    "sql": "SELECT T1.movieid FROM u2base AS T1 INNER JOIN movies2directors AS T2 ON T1.movieid = T2.movieid WHERE T1.rating = 1 AND T2.genre = 'Horror'"
+  },
+  {
+    "question": "List the IDs of all the directors who worked on French films.",
+    "evidence": "France is a country",
+    "sql": "SELECT T2.directorid FROM movies AS T1 INNER JOIN movies2directors AS T2 ON T1.movieid = T2.movieid WHERE T1.country = 'France'"
+  },
+  {
+    "question": "List all of the user ids and ages who rated movies with the id 1695219?",
+    "evidence": "",
+    "sql": "SELECT T2.userid, T2.age FROM u2base AS T1 INNER JOIN users AS T2 ON T1.userid = T2.userid WHERE T1.movieid = 1695219"
+  },
+  {
+    "question": "Which genre contains the greatest number of non-English films?",
+    "evidence": "isEnglish = 'F' means non-English",
+    "sql": "SELECT T2.genre FROM movies AS T1 INNER JOIN movies2directors AS T2 ON T1.movieid = T2.movieid WHERE T1.isEnglish = 'F' GROUP BY T2.genre ORDER BY COUNT(T1.movieid) DESC LIMIT 1"
+  },
+  {
+    "question": "List the cast and the director of the movie with the id 1949144.",
+    "evidence": "",
+    "sql": "SELECT T1.actorid, T2.directorid FROM movies2actors AS T1 INNER JOIN movies2directors AS T2 ON T1.movieid = T2.movieid WHERE T1.movieid = 1949144"
+  },
+  {
+    "question": "Please list the actor IDs whose movies have the newest published date.",
+    "evidence": "Year contains relative value, higher year value refers to newer date; Year = 4 refers to newest date",
+    "sql": "SELECT T1.actorid FROM movies2actors AS T1 INNER JOIN movies AS T2 ON T1.movieid = T2.movieid WHERE T2.year = 4"
+  },
+  {
+    "question": "Who are cast members in an English movie which has a running time equal to 2? Please list their IDs.",
+    "evidence": "isEnglish = 'T' means English movie",
+    "sql": "SELECT T2.actorid FROM movies AS T1 INNER JOIN movies2actors AS T2 ON T1.movieid = T2.movieid WHERE T1.runningtime = 2 AND T1.isEnglish = 'T'"
+  },
+  {
+    "question": "How many American movies have cast number more than 1?",
+    "evidence": "USA is a country",
+    "sql": "SELECT COUNT(T2.actorid) FROM movies AS T1 INNER JOIN movies2actors AS T2 ON T1.movieid = T2.movieid WHERE T1.country = 'USA' AND T2.cast_num > 1"
+  },
+  {
+    "question": "Please list movie IDs which has the oldest publication date and the cast numbers are zero.",
+    "evidence": "Year contains relative value, higher year value refers to newer date; Year = 1 refer to oldest date",
+    "sql": "SELECT DISTINCT T1.movieid FROM movies AS T1 INNER JOIN movies2actors AS T2 ON T1.movieid = T2.movieid WHERE T1.year = 1 AND T2.cast_num = 0"
+  },
+  {
+    "question": "How many American comedies are there?",
+    "evidence": "USA is a country",
+    "sql": "SELECT COUNT(T1.movieid) FROM movies AS T1 INNER JOIN movies2directors AS T2 ON T1.movieid = T2.movieid WHERE T1.country = 'USA' AND T2.genre = 'comedy'"
+  },
+  {
+    "question": "How many latest released dramas and action movies?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T1.movieid) FROM movies2directors AS T1 INNER JOIN movies AS T2 ON T1.movieid = T2.movieid WHERE T2.year = 4 AND T1.genre IN ('Action', 'drama')"
+  },
+  {
+    "question": "What horror movies have a running time of at least 2? Please list movie IDs.",
+    "evidence": "Higher value of running time means running time is longer",
+    "sql": "SELECT T1.movieid FROM movies2directors AS T1 INNER JOIN movies AS T2 ON T1.movieid = T2.movieid WHERE T2.runningtime >= 2 AND T1.genre = 'Horror'"
+  },
+  {
+    "question": "What's different average revenue status for director who directed the movie that got the most 1 ratings?",
+    "evidence": "",
+    "sql": "SELECT DISTINCT T1.avg_revenue FROM directors AS T1 INNER JOIN movies2directors AS T2 ON T1.directorid = T2.directorid WHERE T1.d_quality = 5"
+  },
+  {
+    "question": "List the movie that has been rated most by 25 years old users.",
+    "evidence": "",
+    "sql": "SELECT T2.movieid FROM users AS T1 INNER JOIN u2base AS T2 ON T1.userid = T2.userid WHERE T1.age = 25 GROUP BY T2.movieid ORDER BY COUNT(T1.userid) DESC LIMIT 1"
+  },
+  {
+    "question": "How many separate 35 year-old uesers have rated the movie from UK?",
+    "evidence": "UK is a country",
+    "sql": "SELECT COUNT(DISTINCT T2.userid) FROM movies AS T1 INNER JOIN u2base AS T2 ON T1.movieid = T2.movieid INNER JOIN users AS T3 ON T2.userid = T3.userid WHERE T1.country = 'UK' AND T3.age = 35"
+  },
+  {
+    "question": "List the user ids and ages who gave the rate 2 to the movie No. 2409051.",
+    "evidence": "",
+    "sql": "SELECT T1.userid, T1.age FROM users AS T1 INNER JOIN u2base AS T2 ON T1.userid = T2.userid WHERE T2.movieid = '2409051' AND T2.rating = 2"
+  },
+  {
+    "question": "Please give the ids of the oldest films that got the most ratings.",
+    "evidence": "Films and movies share the same meaning; oldest film refers to the movie with year = 1",
+    "sql": "SELECT DISTINCT T1.movieid FROM u2base AS T1 INNER JOIN movies AS T2 ON T1.movieid = T2.movieid WHERE T1.rating = 5 AND T2.year = 1"
+  },
+  {
+    "question": "Which different movies from France got the least ratings?",
+    "evidence": "France is a country",
+    "sql": "SELECT DISTINCT T1.movieid FROM u2base AS T1 INNER JOIN movies AS T2 ON T1.movieid = T2.movieid WHERE T2.country = 'France' AND T1.rating = 1"
+  },
+  {
+    "question": "How many different actors have played a role in the highest rating movie?",
+    "evidence": "highest rating of a movie is 5",
+    "sql": "SELECT COUNT(DISTINCT T2.actorid) FROM u2base AS T1 INNER JOIN movies2actors AS T2 ON T1.movieid = T2.movieid WHERE T1.rating = 5"
+  },
+  {
+    "question": "Which Crime film got the lowest average rating?",
+    "evidence": "",
+    "sql": "SELECT T2.movieid FROM u2base AS T2 INNER JOIN movies2directors AS T3 ON T2.movieid = T3.movieid WHERE T3.genre = 'Crime' GROUP BY T2.movieid ORDER BY AVG(T2.rating) LIMIT 1"
+  },
+  {
+    "question": "What's the ratio of gender in actors to actress in all the UK movies?",
+    "evidence": "UK is a country; Male actors mean that a_gender = 'M'; Female actors mean that a_gender = 'F'; ratio; ratio of gender in actors = count(a_gender = 'M') / a_gender = 'F'",
+    "sql": "SELECT CAST(SUM(IIF(T3.a_gender = 'M', 1, 0)) AS REAL) / SUM(IIF(T3.a_gender = 'F', 1, 0)) FROM movies AS T1 INNER JOIN movies2actors AS T2 ON T1.movieid = T2.movieid INNER JOIN actors AS T3 ON T2.actorid = T3.actorid WHERE T1.country = 'UK'"
+  },
+  {
+    "question": "How many 35-year-old female users gave the movie 1711133 a rating of 3?",
+    "evidence": "Female users mean that u_gender = 'F'",
+    "sql": "SELECT COUNT(T1.userid) FROM users AS T1 INNER JOIN u2base AS T2 ON T1.userid = T2.userid WHERE T2.rating = 3 AND T2.movieid = '1711133' AND T1.age = 35 AND T1.u_gender = 'F'"
+  },
+  {
+    "question": "How many unique directors with an average earnings of 2 and a quality of 3 have not made comedy films? List them.",
+    "evidence": "",
+    "sql": "SELECT DISTINCT T1.directorid FROM directors AS T1 INNER JOIN movies2directors AS T2 ON T1.directorid = T2.directorid WHERE T1.d_quality = 3 AND T1.avg_revenue = 2 AND T2.genre != 'Comedy'"
+  },
+  {
+    "question": "How many of the worst actors are men and how many of the worst actors are women? Indicate your answer in ratio form.",
+    "evidence": "The worst actors means a_quality = 0; Men and male share the same meaning; men actors refers to a_gender = 'M'",
+    "sql": "SELECT CAST(SUM(IIF(a_gender = 'M', 1, 0)) AS REAL) / SUM(IIF(a_gender = 'F', 1, 0)) FROM actors WHERE a_quality = 0"
+  },
+  {
+    "question": "Which actor has appeared in the most films?",
+    "evidence": "",
+    "sql": "SELECT actorid FROM movies2actors GROUP BY actorid ORDER BY COUNT(movieid) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the most popular genre of film directed by directors?",
+    "evidence": "Most popular genre indicates that the genre has the most number of movies",
+    "sql": "SELECT genre FROM movies2directors GROUP BY genre ORDER BY COUNT(movieid) DESC LIMIT 1"
+  },
+  {
+    "question": "What are the most common film genres made by the worst directors?",
+    "evidence": "d_quality = 5 refers to the best directors, d_quality = 0 refers to the worst directors",
+    "sql": "SELECT T2.genre FROM directors AS T1 INNER JOIN movies2directors AS T2 ON T1.directorid = T2.directorid WHERE T1.d_quality = 0 GROUP BY T2.genre ORDER BY COUNT(T2.movieid) DESC LIMIT 1"
+  },
+  {
+    "question": "What non-English American film/s has received the lowest user ratings? Mention the movie's I.D.",
+    "evidence": "USA is a country; non-English means isEnglish = 'F'",
+    "sql": "SELECT T2.movieid FROM movies AS T1 INNER JOIN u2base AS T2 ON T1.movieid = T2.movieid WHERE T1.isEnglish = 'F' AND T1.country = 'USA' ORDER BY T2.rating LIMIT 1"
+  },
+  {
+    "question": "What are the genres of all the English-language foreign films having a runtime of two hours or less? List each one.",
+    "evidence": "isEnglish = 'T' means films in English; Film and movie share the same meaning",
+    "sql": "SELECT T2.genre FROM movies AS T1 INNER JOIN movies2directors AS T2 ON T1.movieid = T2.movieid WHERE T1.runningtime <= 2 AND T1.isEnglish = 'T' AND T1.country = 'other'"
+  },
+  {
+    "question": "What is the total amount male and female actors who were casted in movie ID 1684910 and what is the proportion between the highest quality actors against the worst quality of actors? Indicate your answer in percentage. List the the director as well as the genre.",
+    "evidence": "Female actors mean that a_gender = 'F'; Male actors mean that a_gender = 'M'; a_quality = 5 refers to act the best, a_quality = 0 refers to act the worst",
+    "sql": "SELECT SUM(IIF(a_gender = 'M', 1, 0)) , SUM(IIF(a_gender = 'F', 1, 0)) , CAST(SUM(IIF(a_quality = 5, 1, 0)) AS REAL) * 100 / COUNT(*) , CAST(SUM(IIF(a_quality = 0, 1, 0)) AS REAL) * 100 / COUNT(*), ( SELECT directorid FROM movies2directors WHERE movieid = 1684910 ) , ( SELECT genre FROM movies2directors WHERE movieid = 1684910 ) FROM actors WHERE actorid IN ( SELECT actorid FROM movies2actors WHERE movieid = 1684910 )"
+  },
+  {
+    "question": "List the different director IDs of the movies whose user rating is more than 4.",
+    "evidence": "",
+    "sql": "SELECT DISTINCT T2.directorid FROM u2base AS T1 INNER JOIN movies2directors AS T2 ON T1.movieid = T2.movieid WHERE T1.rating > 4"
+  },
+  {
+    "question": "List the genres of the movies which actor id 851 is the star.",
+    "evidence": "",
+    "sql": "SELECT T2.genre FROM movies2actors AS T1 INNER JOIN movies2directors AS T2 ON T1.movieid = T2.movieid INNER JOIN actors AS T3 ON T1.actorid = T3.actorid WHERE T3.actorid = 851"
+  },
+  {
+    "question": "How many movies from the USA which user rating is less than 3?",
+    "evidence": "",
+    "sql": "SELECT COUNT(T1.movieid) FROM u2base AS T1 INNER JOIN movies AS T2 ON T1.movieid = T2.movieid WHERE T2.country = 'USA' AND T1.rating < 3"
+  },
+  {
+    "question": "List the top 5 movies from other countries which to language is not in English.",
+    "evidence": "not in English can be represented by isEnglish = 'F'",
+    "sql": "SELECT DISTINCT T1.movieid FROM u2base AS T1 INNER JOIN movies AS T2 ON T1.movieid = T2.movieid WHERE T2.country = 'other' AND T2.isEnglish = 'F' LIMIT 5"
+  },
+  {
+    "question": "What is the ID of audiences that gave the most rating of 5?",
+    "evidence": "The audience and users are the same meaning",
+    "sql": "SELECT userid FROM u2base WHERE rating = 5 GROUP BY userid ORDER BY COUNT(movieid) DESC LIMIT 1"
+  },
+  {
+    "question": "List down 5 non English adventure movies from UK?",
+    "evidence": "not English refers to isEnglish = 'F'; UK is a country",
+    "sql": "SELECT T1.movieid FROM movies2directors AS T1 INNER JOIN movies AS T2 ON T1.movieid = T2.movieid WHERE T2.country = 'UK' AND T1.genre = 'Adventure' AND T2.isEnglish = 'F' LIMIT 5"
+  },
+  {
+    "question": "Please list the genre of the movies that are the newest and is in English.",
+    "evidence": "Year contains relative value, higher year value refers to newer date; Year = 4 refers to newest date, Year = 1 refer to oldest date; In English means isEnglish = T",
+    "sql": "SELECT T2.genre FROM movies AS T1 INNER JOIN movies2directors AS T2 ON T1.movieid = T2.movieid WHERE T1.year = 4 AND T1.isEnglish = 'T'"
+  },
+  {
+    "question": "Among the action movies from the USA, how many of them are not in English?",
+    "evidence": "USA is a country; not in English can be represented by isEnglish = 'F'",
+    "sql": "SELECT COUNT(T1.movieid) FROM movies AS T1 INNER JOIN movies2directors AS T2 ON T1.movieid = T2.movieid WHERE T1.country = 'USA' AND T1.isEnglish = 'F' AND T2.genre = 'Action'"
+  },
+  {
+    "question": "Please list different IDs of movies that are the newest and have gotten the lowest rating.",
+    "evidence": "Year contains relative value, higer year value refers to newer date; Year = 4 refers to newest date, Year = 1 refer to oldest date; Lowest rating = 1",
+    "sql": "SELECT DISTINCT T1.movieid FROM u2base AS T1 INNER JOIN movies AS T2 ON T1.movieid = T2.movieid WHERE T2.year = 4 AND T1.rating = 1"
+  },
+  {
+    "question": "Please list the genre of the movies that are directed by the directors with the highest level of average revenue.",
+    "evidence": "",
+    "sql": "SELECT T2.genre FROM directors AS T1 INNER JOIN movies2directors AS T2 ON T1.directorid = T2.directorid WHERE T1.avg_revenue = 4"
+  },
+  {
+    "question": "List the ids and ratings of each actors played in the movie with the id 1722327?",
+    "evidence": "",
+    "sql": "SELECT T1.actorid, T1.a_quality FROM actors AS T1 INNER JOIN movies2actors AS T2 ON T1.actorid = T2.actorid WHERE T2.movieid = 1722327"
+  },
+  {
+    "question": "What is the proportion of action movies directors who are called 'box office success paradox'?",
+    "evidence": "'box office success paradox' means average revenue exceeds their quality; The proportion can be computed by [(avg_revenue > d_quality) / ()] * 100%",
+    "sql": "SELECT CAST(SUM(IIF(T2.avg_revenue > T2.d_quality, 1, 0)) AS REAL) * 100 / COUNT(T1.movieid) FROM movies2directors AS T1 INNER JOIN directors AS T2 ON T1.directorid = T2.directorid WHERE T1.genre = 'Action'"
+  },
+  {
+    "question": "What is the total average movie directed by the directors who's quality and revenue is 4?",
+    "evidence": "",
+    "sql": "SELECT CAST(SUM(CASE WHEN T1.d_quality = 4 AND T1.avg_revenue = 4 THEN 1 ELSE 0 END) AS REAL) / COUNT(T2.movieid) FROM directors AS T1 INNER JOIN movies2directors AS T2 ON T1.directorid = T2.directorid"
+  },
+  {
+    "question": "How many female actresses appeared in the movie 2312852, what country was it in, and what was it's running time?",
+    "evidence": "female actresses mean that a_gender = 'F'",
+    "sql": "SELECT SUM(IIF(T1.a_gender = 'F', 1, 0)) , T3.country, T3.runningtime FROM actors AS T1 INNER JOIN movies2actors AS T2 ON T1.actorid = T2.actorid INNER JOIN movies AS T3 ON T2.movieid = T3.movieid WHERE T2.movieid = 2312852 GROUP BY T3.country, T3.runningtime"
+  },
+  {
+    "question": "How many female actors acted in the movies of year 4?",
+    "evidence": "Female actors mean that a_gender = 'F'",
+    "sql": "SELECT COUNT(T2.actorid) FROM movies AS T1 INNER JOIN movies2actors AS T2 ON T1.movieid = T2.movieid INNER JOIN actors AS T3 ON T2.actorid = T3.actorid WHERE T3.a_gender = 'F' AND T1.year = 4"
+  },
+  {
+    "question": "Among the actors who acted in UK movies, what percentage of actors received a rating of at least 3?",
+    "evidence": "UK is a country",
+    "sql": "SELECT CAST(SUM(IIF(T3.a_quality >= 3, 1, 0)) AS REAL) * 100 / COUNT(T1.movieid) FROM movies AS T1 INNER JOIN movies2actors AS T2 ON T1.movieid = T2.movieid INNER JOIN actors AS T3 ON T2.actorid = T3.actorid WHERE T1.country = 'UK'"
+  },
+  {
+    "question": "Please calculate negative critical reception of American movies",
+    "evidence": "'negative critical reception' refers to percentage of movies with a rating of 1, which = [count(rating = 1) / count(all movies)] * 100% ",
+    "sql": "SELECT CAST(SUM(IIF(T1.rating = 1, 1, 0)) AS REAL) * 100 / COUNT(T1.movieid) FROM u2base AS T1 INNER JOIN movies AS T2 ON T1.movieid = T2.movieid WHERE T2.country = 'USA'"
+  },
+  {
+    "question": "Among the English comedy movies produced in the UK, how many movies with a running time of 3 was rated the highest by users between the age 45-50? Indicate the movie names.",
+    "evidence": "UK is a country",
+    "sql": "SELECT DISTINCT T1.movieid FROM movies AS T1 INNER JOIN movies2directors AS T2 ON T1.movieid = T2.movieid INNER JOIN u2base AS T3 ON T1.movieid = T3.movieid INNER JOIN users AS T4 ON T3.userid = T4.userid WHERE T1.country = 'UK' AND T2.genre = 'Comedy' AND T1.runningtime = 3 AND T3.rating = 5 AND T4.age BETWEEN 45 AND 50 AND T1.isEnglish = 'T'"
+  },
+  {
+    "question": "Please list the ID of the movie that has been mostly rated by female users.",
+    "evidence": "Female users refers to u_gender = 'F'",
+    "sql": "SELECT T1.movieid FROM u2base AS T1 INNER JOIN users AS T2 ON T1.userid = T2.userid WHERE T2.u_gender = 'F' GROUP BY T1.movieid ORDER BY COUNT(T2.userid) DESC LIMIT 1"
+  },
+  {
+    "question": "How many different female users have rated movies from France?",
+    "evidence": "France is a country; Female users mean that u_gender = 'F'",
+    "sql": "SELECT COUNT(DISTINCT T2.userid) FROM users AS T1 INNER JOIN u2base AS T2 ON T1.userid = T2.userid INNER JOIN movies AS T3 ON T2.movieid = T3.movieid WHERE T1.u_gender = 'F' AND T3.country = 'France'"
+  },
+  {
+    "question": "For different directors who direct well, how many of them have directed an action film?",
+    "evidence": "direct well means the quality of directing is good, which means d_quality = 4.",
+    "sql": "SELECT COUNT(DISTINCT T2.directorid) FROM movies2directors AS T2 INNER JOIN directors AS T3 ON T2.directorid = T3.directorid WHERE T2.genre = 'Action' AND T3.d_quality = 4"
+  },
+  {
+    "question": "Which actor has acted in at least 2 French films? Please list their IDs.",
+    "evidence": "France is a country",
+    "sql": "SELECT T2.actorid FROM movies AS T1 INNER JOIN movies2actors AS T2 ON T1.movieid = T2.movieid WHERE T1.country = 'France' GROUP BY T2.actorid HAVING COUNT(T1.movieid) > 2"
+  }
+]

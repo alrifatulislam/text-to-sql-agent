@@ -1,0 +1,307 @@
+[
+  {
+    "question": "What is the text of the tweet that got the most `likes`?",
+    "evidence": "got the most like refers to Max(Likes)",
+    "sql": "SELECT text FROM twitter WHERE Likes = ( SELECT MAX( Likes) FROM twitter )"
+  },
+  {
+    "question": "Please list all the cities in Argentina.",
+    "evidence": "\"Argentina\" is the Country",
+    "sql": "SELECT City FROM location WHERE City IS NOT NULL AND Country = 'Argentina'"
+  },
+  {
+    "question": "Users in which city of Argentina post the most tweets?",
+    "evidence": "\"Argentina\" is the Country; post the most tweets refers to Max(Count(TweetID))",
+    "sql": "SELECT T2.City FROM twitter AS T1 INNER JOIN location AS T2 ON T2.LocationID = T1.LocationID WHERE T2.Country = 'Argentina' GROUP BY T2.City ORDER BY COUNT(T1.TweetID) DESC LIMIT 1"
+  },
+  {
+    "question": "Among all the tweets that are reshared, how many of them are posted by a user in Buenos Aires?",
+    "evidence": "reshared refers to Isreshare = 'TRUE'; 'Buenos Aires' is the City",
+    "sql": "SELECT COUNT(T1.TweetID) FROM twitter AS T1 INNER JOIN location AS T2 ON T2.LocationID = T1.LocationID WHERE T2.City = 'Buenos Aires' AND T1.IsReshare = 'TRUE'"
+  },
+  {
+    "question": "Users in which country has posted more numbers of positive tweets, Argentina or Australia?",
+    "evidence": "\"Argentina\" and \"Australia\" are both Country; positive tweets refers to Sentiment > 0; Country posted more number of tweets refers to Country where Max(Count(TweetID))",
+    "sql": "SELECT T2.Country FROM twitter AS T1 INNER JOIN location AS T2 ON T2.LocationID = T1.LocationID WHERE T2.Country IN ('Argentina', 'Australia') AND T1.Sentiment > 0 GROUP BY T2.Country ORDER BY COUNT(T1.TweetID) DESC LIMIT 1"
+  },
+  {
+    "question": "Among all the tweets posted from Buenos Aires, how many of them were posted on Thursdays?",
+    "evidence": "\"Buenos Aires\" is the City; posted on Thursday refers to Weekday = 'Thursday'",
+    "sql": "SELECT COUNT(T1.TweetID) FROM twitter AS T1 INNER JOIN location AS T2 ON T2.LocationID = T1.LocationID WHERE T2.City = 'Buenos Aires' AND T1.Weekday = 'Thursday'"
+  },
+  {
+    "question": "What is the gender of the user who has posted the tweet that is seen by the most number of unique users?",
+    "evidence": "seen by the most number of unique users refers to Max(Reach)",
+    "sql": "SELECT T2.Gender FROM twitter AS T1 INNER JOIN user AS T2 ON T1.UserID = T2.UserID ORDER BY T1.Reach DESC LIMIT 1"
+  },
+  {
+    "question": "How many tweets are posted by male users in Argentina?",
+    "evidence": "\"Argentina\" is the Country; male user refers to Gender = 'Male'",
+    "sql": "SELECT COUNT(T1.TweetID) FROM twitter AS T1 INNER JOIN location AS T2 ON T2.LocationID = T1.LocationID INNER JOIN user AS T3 ON T1.UserID = T3.UserID WHERE T3.Gender = 'Male' AND T2.Country = 'Argentina'"
+  },
+  {
+    "question": "What is the code of Gwynedd State?",
+    "evidence": "code refers to StateCode",
+    "sql": "SELECT DISTINCT StateCode FROM location WHERE State = 'Gwynedd'"
+  },
+  {
+    "question": "Give the location id of West Sussex State.",
+    "evidence": "",
+    "sql": "SELECT DISTINCT LocationID FROM location WHERE State = 'West Sussex'"
+  },
+  {
+    "question": "Show the text of the tweet with the highest klout from Connecticut.",
+    "evidence": "highest klout refers to Max(Klout); 'Connecticut' is the State",
+    "sql": "SELECT T1.text FROM twitter AS T1 INNER JOIN location AS T2 ON T2.LocationID = T1.LocationID WHERE T2.State = 'Connecticut' ORDER BY T1.Klout DESC LIMIT 1"
+  },
+  {
+    "question": "How many female Twitter users are there from Wisconsin?",
+    "evidence": "female users refers to Gender = 'Female'; 'Wisconsin' is the State",
+    "sql": "SELECT COUNT(T1.Likes) FROM twitter AS T1 INNER JOIN location AS T2 ON T2.LocationID = T1.LocationID INNER JOIN user AS T3 ON T3.UserID = T1.UserID WHERE T2.State = 'Wisconsin' AND T3.Gender = 'Female'"
+  },
+  {
+    "question": "What is the gender of the user who tweeted `tw-715909161071091712`?",
+    "evidence": "\"tw-715909161071091712\" is the TweetID",
+    "sql": "SELECT T2.Gender FROM twitter AS T1 INNER JOIN user AS T2 ON T1.UserID = T2.UserID WHERE T1.TweetID = 'tw-715909161071091712'"
+  },
+  {
+    "question": "Give the gender of the user who made the highest klout tweet on Wednesdays.",
+    "evidence": "highest klout refers to Max(Klout); 'Wednesday' is the Weekday",
+    "sql": "SELECT T2.Gender FROM twitter AS T1 INNER JOIN user AS T2 ON T1.UserID = T2.UserID WHERE T1.Weekday = 'Wednesday' ORDER BY T1.Klout DESC LIMIT 1"
+  },
+  {
+    "question": "State the number of tweets from Michigan on Thursdays.",
+    "evidence": "\"Michigan\" is the State; 'Thursday' is the Weekday; number of tweets refers to Count(TweetID)",
+    "sql": "SELECT COUNT(T1.TweetID) FROM twitter AS T1 INNER JOIN location AS T2 ON T2.LocationID = T1.LocationID WHERE T1.Weekday = 'Thursday' AND T2.State = 'Michigan'"
+  },
+  {
+    "question": "Which state was the tweet `tw-685681052912873473` from? Give the state code.",
+    "evidence": "tw-685681052912873473' is the TweetID",
+    "sql": "SELECT T2.StateCode FROM twitter AS T1 INNER JOIN location AS T2 ON T2.LocationID = T1.LocationID WHERE T1.TweetID = 'tw-685681052912873473'"
+  },
+  {
+    "question": "Is 3751 the location ID for tweet with ID tw-682714048199311366?",
+    "evidence": "\"tw-682714048199311366\" is the TweetID",
+    "sql": "SELECT LocationID FROM twitter WHERE TweetID = 'tw-682714048199311366'"
+  },
+  {
+    "question": "What is the gender of the user who posted a tweet with ID tw-682714583044243456?",
+    "evidence": "\"tw-682714583044243456\" is the TweetID",
+    "sql": "SELECT T2.Gender FROM twitter AS T1 INNER JOIN user AS T2 ON T1.UserID = T2.UserID WHERE T1.TweetID = 'tw-682714583044243456'"
+  },
+  {
+    "question": "What gender of users posted the most tweets in `en`?",
+    "evidence": "\"en\" is the language and refers to Lang = 'en'; most tweet in 'en' refers to Max(Count(text where Lang = 'en'))",
+    "sql": "SELECT T.Gender FROM ( SELECT T2.Gender, COUNT( text) AS num FROM twitter AS T1 INNER JOIN user AS T2 ON T1.UserID = T2.UserID WHERE T1.Lang = 'en' GROUP BY T2.Gender ) T ORDER BY T.num DESC LIMIT 1"
+  },
+  {
+    "question": "What gender of users retweet more than 30 times?",
+    "evidence": "retweet more than 30 times refers to RetweetCount > 30",
+    "sql": "SELECT DISTINCT T2.Gender FROM twitter AS T1 INNER JOIN user AS T2 ON T1.UserID = T2.UserID WHERE T1.RetweetCount > 30"
+  },
+  {
+    "question": "Which country's tweets collected the most likes?",
+    "evidence": "country collected the most likes refers to Country where Max(Sum(Likes))",
+    "sql": "SELECT T.Country FROM ( SELECT T2.Country, SUM(T1.Likes) AS num FROM twitter AS T1 INNER JOIN location AS T2 ON T1.LocationID = T2.LocationID GROUP BY T2.Country ) T ORDER BY T.num DESC LIMIT 1"
+  },
+  {
+    "question": "Write down the tweet text posted from Rawang, Selangor, Malaysia.",
+    "evidence": "\"Rawang\" is the City; \"Selangor\" is the State; \"Malaysia\" is the Country",
+    "sql": "SELECT T1.text FROM twitter AS T1 INNER JOIN location AS T2 ON T1.LocationID = T2.LocationID WHERE T2.City = 'Rawang' AND T2.State = 'Selangor' AND T2.Country = 'Malaysia'"
+  },
+  {
+    "question": "Tweets that were posted from Brazil are in what languague?",
+    "evidence": "\"Brazil\" is the Country; language refers to Lang",
+    "sql": "SELECT DISTINCT T1.Lang FROM twitter AS T1 INNER JOIN location AS T2 ON T1.LocationID = T2.LocationID WHERE T2.Country = 'Brazil'"
+  },
+  {
+    "question": "State the country where the most positive sentiment tweets were posted.",
+    "evidence": "country with the most positive sentiment tweet refers to Country where Max(Count(Sentiment > 0))",
+    "sql": "SELECT T.Country FROM ( SELECT T2.Country, SUM(T1.Sentiment) AS num FROM twitter AS T1 INNER JOIN location AS T2 ON T1.LocationID = T2.LocationID WHERE T1.Sentiment > 0 GROUP BY T2.Country ) T ORDER BY T.num DESC LIMIT 1"
+  },
+  {
+    "question": "Please give the user ID of the user who has posted the most tweets.",
+    "evidence": "users with the most tweet refers to UserID where Max(Count (TweetID))",
+    "sql": "SELECT UserID FROM twitter GROUP BY UserID ORDER BY COUNT(DISTINCT TweetID) DESC LIMIT 1"
+  },
+  {
+    "question": "What is the gender of the user who has posted the tweet that got the most likes?",
+    "evidence": "tweet got the most likes refers to Max(Likes)",
+    "sql": "SELECT T2.Gender FROM twitter AS T1 INNER JOIN user AS T2 ON T1.UserID = T2.UserID ORDER BY T1.Likes DESC LIMIT 1"
+  },
+  {
+    "question": "Among all the tweets with a positive sentiment, how many of them were posted by male users in Australia?",
+    "evidence": "tweet with positive sentiment refers to Sentiment > 0; male user refers to Gender = 'Male'; 'Australia' is the Country",
+    "sql": "SELECT COUNT(T1.TweetID) FROM twitter AS T1 INNER JOIN location AS T2 ON T2.LocationID = T1.LocationID INNER JOIN user AS T3 ON T3.UserID = T1.UserID WHERE T2.Country = 'Australia' AND T3.Gender = 'Male' AND T1.Sentiment > 0"
+  },
+  {
+    "question": "How many more tweets with a positive sentiment than the tweets with a neutral sentiment were posted by male users?",
+    "evidence": "positive sentiment tweet refers to Sentiment > 0; neutral sentiment refers to Sentiment = 0; male user refers to Gender = 'Male'; difference = Subtract (Count (TweetID where Sentiment > 0), Count (TweetID where Sentiment = 0))",
+    "sql": "SELECT SUM(CASE WHEN T1.Sentiment > 0 THEN 1 ELSE 0 END) - SUM(CASE WHEN T1.Sentiment = 0 THEN 1 ELSE 0 END) AS diff FROM twitter AS T1 INNER JOIN user AS T2 ON T1.UserID = T2.UserID WHERE T2.Gender = 'Male'"
+  },
+  {
+    "question": "Among the tweets posted from Santa Fe state in Argentina, how many of them were posted on 31st?",
+    "evidence": "\"Sante Fe\" is the State; \"Argentina\" is the Country; posted on 31st refers to Day = 31",
+    "sql": "SELECT COUNT(T1.TweetID) FROM twitter AS T1 INNER JOIN location AS T2 ON T1.LocationID = T2.LocationID WHERE T1.Day = 31 AND T2.State = 'Santa' AND T2.Country = 'Argentina'"
+  },
+  {
+    "question": "Please list the top 3 cities with the most number of tweets posted in Canada.",
+    "evidence": "\"Canada\" is the Country; city with most number of tweets refers to City where Max(Count(TweetID))",
+    "sql": "SELECT T.City FROM ( SELECT T2.City, COUNT(T1.TweetID) AS num FROM twitter AS T1 INNER JOIN location AS T2 ON T1.LocationID = T2.LocationID WHERE T2.Country = 'Canada' GROUP BY T2.City ) T ORDER BY T.num DESC LIMIT 3"
+  },
+  {
+    "question": "Please list all the cities from where tweets with neutral sentiments were posted.",
+    "evidence": "neutral sentiment refers to Sentiment = 0",
+    "sql": "SELECT DISTINCT T2.City FROM twitter AS T1 INNER JOIN location AS T2 ON T1.LocationID = T2.LocationID WHERE Sentiment = 0"
+  },
+  {
+    "question": "Please list the texts of all the tweets that are reshared.",
+    "evidence": "reshared refers to Isreshare = 'TRUE'",
+    "sql": "SELECT text FROM twitter WHERE IsReshare = 'TRUE'"
+  },
+  {
+    "question": "How many tweets are seen by more than 1000 unique users?",
+    "evidence": "seen by more than 1000 unique users refers to Reach > 1000",
+    "sql": "SELECT COUNT(TweetID) AS tweet_number FROM twitter WHERE Reach > 1000"
+  },
+  {
+    "question": "Please list the texts of all the tweets posted from Buenos Aires with a positive sentiment.",
+    "evidence": "\"Buenos Aires\" is the City; positive sentiment refers to Sentiment > 0",
+    "sql": "SELECT T1.text FROM twitter AS T1 INNER JOIN location AS T2 ON T2.LocationID = T1.LocationID WHERE T1.Sentiment > 0 AND T2.City = 'Buenos Aires'"
+  },
+  {
+    "question": "Please list the texts of all the tweets posted by male users from Buenos Aires.",
+    "evidence": "\"Buenos Aires\" is the City; male user refers to Gender = 'Male'",
+    "sql": "SELECT T1.text FROM twitter AS T1 INNER JOIN location AS T2 ON T2.LocationID = T1.LocationID INNER JOIN user AS T2 ON T2.UserID = T1.UserID INNER JOIN user AS T3 ON T1.UserID = T3.UserID WHERE T2.City = 'Buenos Aires' AND T3.Gender = 'Male'"
+  },
+  {
+    "question": "Give the number of users who do not show their genders.",
+    "evidence": "do not show their gender refers to Gender = 'Unknown'",
+    "sql": "SELECT COUNT(UserID) AS user_number FROM user WHERE Gender = 'Unknown'"
+  },
+  {
+    "question": "State the number of states in the United Kingdom.",
+    "evidence": "\"United Kingdom\" is the Country",
+    "sql": "SELECT COUNT(State) AS State_number FROM location WHERE Country = 'United Kingdom'"
+  },
+  {
+    "question": "How many reshared tweets are there in Texas?",
+    "evidence": "reshared tweet refers to IsReshare = 'TRUE'; 'Texas' is the State",
+    "sql": "SELECT COUNT(T1.TweetID) FROM twitter AS T1 INNER JOIN location AS T2 ON T2.LocationID = T1.LocationID WHERE T2.State = 'Texas' AND T1.IsReshare = 'TRUE'"
+  },
+  {
+    "question": "State the number of positive tweets from Ha Noi.",
+    "evidence": "positive tweet refers to Sentiment > 0; 'Ha Noi' is the State",
+    "sql": "SELECT COUNT(T1.TweetID) FROM twitter AS T1 INNER JOIN location AS T2 ON T2.LocationID = T1.LocationID WHERE T1.Sentiment > 0 AND T2.State = 'Ha Noi'"
+  },
+  {
+    "question": "Give the name of the city of the user who tweeted `One of our favorite stories is @FINRA_News's move to the cloud with AWS Enterprise Support! https://amp.twimg.com/v/991837f1-4815-4edc-a88f-e68ded09a02a`.",
+    "evidence": "\"One of our favorite stories is @FINRA_News's move to the cloud with AWS Enterprise Support! https://amp.twimg.com/v/991837f1-4815-4edc-a88f-e68ded09a02a\" is the text",
+    "sql": "SELECT T2.City FROM twitter AS T1 INNER JOIN location AS T2 ON T2.LocationID = T1.LocationID WHERE T1.text = 'One of our favorite stories is @FINRA_News''s move to the cloud with AWS Enterprise Support! https://amp.twimg.com/v/991837f1-4815-4edc-a88f-e68ded09a02a'"
+  },
+  {
+    "question": "What is the gender of the user whose tweet got 535 retweets?",
+    "evidence": "tweet got 535 retweets refers to RetweetCount = 535",
+    "sql": "SELECT T2.Gender FROM twitter AS T1 INNER JOIN user AS T2 ON T1.UserID = T2.UserID WHERE T1.RetweetCount = 535"
+  },
+  {
+    "question": "How many unique users have seen tweet with text `Happy New Year to all those AWS instances of ours!`?",
+    "evidence": "\"Happy New Year to all those AWS instances of ours!\" is the text; seen unique users refers to Reach",
+    "sql": "SELECT Reach FROM twitter WHERE text = 'Happy New Year to all those AWS instances of ours!'"
+  },
+  {
+    "question": "Count the total number of tweet IDs in `en`.",
+    "evidence": "\"en\" is the language and refers to Lang = 'en'",
+    "sql": "SELECT COUNT(DISTINCT TweetID) FROM twitter WHERE Lang = 'en'"
+  },
+  {
+    "question": "How many tweets have been posted on Wednesday?",
+    "evidence": "\"Wednesday\" is the Weekday",
+    "sql": "SELECT COUNT(TweetID) FROM twitter WHERE Weekday = 'Wednesday'"
+  },
+  {
+    "question": "List down all of the texts posted on Twitter on Thursday.",
+    "evidence": "\"Thursday\" is the Weekday",
+    "sql": "SELECT text FROM twitter WHERE Weekday = 'Thursday'"
+  },
+  {
+    "question": "Calculate the total number of male tweet IDs.",
+    "evidence": "\"Male\" is the Gender",
+    "sql": "SELECT COUNT(T1.TweetID) FROM twitter AS T1 INNER JOIN user AS T2 ON T1.UserID = T2.UserID WHERE T2.Gender = 'Male'"
+  },
+  {
+    "question": "Calculate the total likes collected by tweets in `ru` posted by male users.",
+    "evidence": "'ru' refers to Lang = 'ru'; male user refers to Gender = 'Male'",
+    "sql": "SELECT SUM(T1.Likes) FROM twitter AS T1 INNER JOIN user AS T2 ON T1.UserID = T2.UserID WHERE T1.Lang = 'ru' AND T2.Gender = 'Male'"
+  },
+  {
+    "question": "How many tweets have a klout of over 50?",
+    "evidence": "klout of over 50 refers to Klout > 50",
+    "sql": "SELECT COUNT(DISTINCT TweetID) FROM twitter WHERE Klout > 50"
+  },
+  {
+    "question": "Please list the texts of the top 3 tweets with the most number of unique users seeing the tweet.",
+    "evidence": "the most number of unique users seeing refers to Max(Reach)",
+    "sql": "SELECT text FROM twitter ORDER BY Reach DESC LIMIT 3"
+  },
+  {
+    "question": "What is the total number of tweets sent by male users on Mondays?",
+    "evidence": "male user refers to Gender = 'Male; 'Monday' is the Weekday; total number of tweet refers to Count (TweetID)",
+    "sql": "SELECT COUNT(DISTINCT T1.TweetID) FROM twitter AS T1 INNER JOIN user AS T2 ON T1.UserID = T2.UserID WHERE T2.Gender = 'Male' AND T1.Weekday = 'Monday'"
+  },
+  {
+    "question": "What is the average number of likes for a tweet posted by a male user on Mondays?",
+    "evidence": "male user refers to Gender = 'Male'; 'Monday' is the Weekday; average number of likes = Divide (Sum(Likes), Count(TweetID))",
+    "sql": "SELECT SUM(T1.Likes) / COUNT(T1.TweetID) FROM twitter AS T1 INNER JOIN user AS T2 ON T1.UserID = T2.UserID WHERE T2.Gender = 'Male' AND T1.Weekday = 'Monday'"
+  },
+  {
+    "question": "For the tweet which got a reach number of 547851, which country did it come from?",
+    "evidence": "reach number of 547851 refers to Reach = 547851",
+    "sql": "SELECT T2.Country FROM twitter AS T1 INNER JOIN location AS T2 ON T2.LocationID = T1.LocationID WHERE T1.Reach = 547851"
+  },
+  {
+    "question": "How many female users reshared their tweets?",
+    "evidence": "female users refers to Gender = 'Female'; reshare refers to IsReshare = 'TRUE'",
+    "sql": "SELECT COUNT(T1.UserID) FROM twitter AS T1 INNER JOIN user AS T2 ON T1.UserID = T2.UserID WHERE T2.Gender = 'Female' AND T1.IsReshare = 'TRUE'"
+  },
+  {
+    "question": "How many tweets in French were posted from Australia?",
+    "evidence": "\"French\" is the language and refers to Lang = 'fr'; 'Australia' is the Country",
+    "sql": "SELECT COUNT(DISTINCT T1.TweetID) FROM twitter AS T1 INNER JOIN location AS T2 ON T1.LocationID = T2.LocationID WHERE T1.Lang = 'fr' AND T2.Country = 'Australia'"
+  },
+  {
+    "question": "How many tweets are in English?",
+    "evidence": "english is the language and refers to Lang = 'en'",
+    "sql": "SELECT COUNT(TweetID) AS tweet_number FROM twitter WHERE Lang = 'en'"
+  },
+  {
+    "question": "List down the text of tweets posted by unknown gender users.",
+    "evidence": "unknown gender user refers to Gender = 'Unknown'",
+    "sql": "SELECT T1.text FROM twitter AS T1 INNER JOIN user AS T2 ON T1.UserID = T2.UserID WHERE T2.Gender = 'Unknown'"
+  },
+  {
+    "question": "Please list the texts of all the tweets that are not in English.",
+    "evidence": "not in English refers to Lang <> en'",
+    "sql": "SELECT text FROM twitter WHERE Lang != 'en'"
+  },
+  {
+    "question": "How many reshared tweets have over 100 likes?",
+    "evidence": "over 100 likes refers to Likes > 100; reshare tweet refers to IsReshare = 'TRUE'",
+    "sql": "SELECT COUNT(DISTINCT TweetID) FROM twitter WHERE IsReshare = 'TRUE' AND Likes > 100"
+  },
+  {
+    "question": "From which city was the tweet with the most number of retweets posted?",
+    "evidence": "tweet with most number of retweet post refers to Max(RetweetCount)",
+    "sql": "SELECT T2.City FROM twitter AS T1 INNER JOIN location AS T2 ON T1.LocationID = T2.LocationID ORDER BY T1.RetweetCount DESC LIMIT 1"
+  },
+  {
+    "question": "Among all the tweets sent by male users in Argentina, what is the text of the one with the most number of likes?",
+    "evidence": "male user refers to Gender = 'Male'; 'Argentina' is the Country; most number of likes refers to Max(Likes)",
+    "sql": "SELECT T2.text FROM user AS T1 INNER JOIN twitter AS T2 ON T1.UserID = T2.UserID INNER JOIN location AS T3 ON T2.LocationID = T3.LocationID WHERE T3.Country = 'Argentina' AND T1.Gender = 'Male' ORDER BY T2.Likes DESC LIMIT 1"
+  },
+  {
+    "question": "Tweets posted from which city has a higher number of average likes, Bangkok or Chiang Mai?",
+    "evidence": "\"Bangkok\" and \"Chiang Mai\" are both City; average number of like = Divide (Sum(Likes), Count(TweetID))",
+    "sql": "SELECT SUM(CASE WHEN T2.City = 'Bangkok' THEN Likes ELSE NULL END) / COUNT(CASE WHEN T2.City = 'Bangkok' THEN 1 ELSE 0 END) AS bNum , SUM(CASE WHEN City = 'Chiang Mai' THEN Likes ELSE NULL END) / COUNT(CASE WHEN City = 'Chiang Mai' THEN TweetID ELSE NULL END) AS cNum FROM twitter AS T1 INNER JOIN location AS T2 ON T1.LocationID = T2.LocationID WHERE T2.City IN ('Bangkok', 'Chiang Mai')"
+  }
+]
